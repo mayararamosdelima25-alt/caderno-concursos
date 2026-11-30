@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#142033">
+<meta name="description" content="Estudo para concursos: ciclo, teoria, questões, flashcards, caderno de erros e discursiva.">
+<title>Caderno de Concursos</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="top-row">
+      <div>
+        <div class="label">Caderno de estudos</div>
+        <h1 id="titulo">Caderno de Concursos</h1>
+        <div class="muted small" id="subtitulo"></div>
+        <div id="conc-sel" style="margin-top:6px"></div>
+      </div>
+      <div class="status" id="status"><i></i><span>Carregando…</span></div>
+    </div>
+  </header>
+  <nav class="tabs" aria-label="Seções"><div class="in" id="tabs"></div></nav>
+  <main id="view" aria-live="polite"></main>
+</div>
+<div id="timer"><div class="in" id="timer-in"></div></div>
+<div id="modal" role="dialog" aria-modal="true"><div class="box" id="modal-box"></div></div>
+<div id="tip"></div>
+
+<script src="js/questoes-base.js"></script>
+<script src="js/nucleo.js"></script>
+<script src="js/armazenamento.js"></script>
+<script src="js/telas.js"></script>
+<script src="js/flashcards.js"></script>
+<script src="js/ajustes.js"></script>
+<script src="js/inicio.js"></script>
+</body>
+</html>

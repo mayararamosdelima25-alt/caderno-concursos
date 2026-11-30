@@ -1,0 +1,6 @@
+{
+  "appId": "br.estudos.cadernoconcursos",
+  "appName": "Caderno de Concursos",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

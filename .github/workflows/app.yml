@@ -1,0 +1,63 @@
+name: Gerar APK e publicar versão web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Dependências
+        run: npm ci || npm install
+      - name: Copiar o app para o projeto Android
+        run: npx cap sync android
+      - name: Compilar APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Renomear APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk caderno-concursos.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: caderno-concursos-apk
+          path: caderno-concursos.apk
+      - name: Publicar na página de Releases (link fixo para baixar no tablet)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-latest
+          name: Caderno de Concursos (última versão)
+          body: |
+            Baixe o arquivo caderno-concursos.apk no tablet e toque nele para instalar.
+            Na primeira vez, o Android pede para permitir "instalar apps desconhecidos" para o navegador ou o app de arquivos.
+            Para atualizar, instale o APK novo por cima: os dados são mantidos.
+          files: caderno-concursos.apk
+          make_latest: true
+
+  web:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: www
+      - id: deploy
+        uses: actions/deploy-pages@v4
