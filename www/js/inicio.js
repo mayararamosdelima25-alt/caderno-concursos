@@ -2,6 +2,7 @@
 (async function boot() {
   await carregarLocal();
   if (migrarV4()) save('plano');
+  jgInicial(); verificaCongelamento();
   if (!location.hash) history.replaceState(null, '', '#hoje');
   render();
   const nativo = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());

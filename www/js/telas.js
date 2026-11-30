@@ -161,7 +161,7 @@ RENDER.hoje = () => {
   ${cardConcursos()}
   <div class="grid g4">
     <div class="card tile"><div class="label">Hoje · ${dow}</div><div class="big">${fmtMin(mh)}</div><div class="bar" style="margin-top:8px"><i style="width:${Math.min(100, pct(mh, meta))}%"></i></div><div class="sub">meta ${fmtMin(meta)}${mh >= meta ? ' · batida' : ''}</div></div>
-    <div class="card tile"><div class="label">Sequência</div><div class="big">${seq}</div><div class="sub">${seq === 1 ? 'dia seguido' : 'dias seguidos'} (domingo é descanso)</div></div>
+    <div class="card tile"><div class="label">Ofensiva</div><div class="big">${seq}</div><div class="sub">${seq === 1 ? "dia" : "dias"} com pelo menos 10 XP</div></div>
     <div class="card tile"><div class="label">Ciclos completos</div><div class="big">${P.ciclo.concluidos}</div><div class="sub">${pct(feitoCiclo(), totalCiclo())}% do ciclo ${P.ciclo.numero}</div></div>
     <div class="card tile"><div class="label">Tiro certo coberto</div><div class="big">${pct(cp.f, cp.n)}%</div><div class="sub">${cp.f} de ${cp.n} tópicos prioritários</div></div>
   </div>

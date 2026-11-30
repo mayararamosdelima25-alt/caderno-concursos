@@ -1,7 +1,7 @@
 /* ================= AJUSTES: sincronização, backup, dados da versão antiga ================= */
-const APP_VERSAO = '2.0.0';
+const APP_VERSAO = '2.1.0';
 let AJ = { msg: '', msgB: '', uso: '' };
-function backupObj() { return { app: 'caderno-concursos', versao: APP_VERSAO, data: new Date().toISOString(), plano: P, sessoes: SES, simulados: SIM, banco: BANCO, discursiva: DS, qstat: QST, caderno: CD, flash: FC }; }
+function backupObj() { return { app: 'caderno-concursos', versao: APP_VERSAO, data: new Date().toISOString(), plano: P, sessoes: SES, simulados: SIM, banco: BANCO, discursiva: DS, qstat: QST, caderno: CD, flash: FC, jogo: JG }; }
 function restaurarBackup(o) {
   if (!o || !o.plano || !Array.isArray(o.sessoes)) throw new Error('formato');
   APPLY.plano(o.plano); APPLY.sessoes({ lista: o.sessoes });
@@ -11,6 +11,7 @@ function restaurarBackup(o) {
   if (o.qstat) QPFX.forEach(p => { if (o.qstat[p]) QST[p] = o.qstat[p]; });
   if (o.caderno) APPLY.caderno(o.caderno);
   if (o.flash) APPLY.flash(o.flash);
+  if (o.jogo) APPLY.jogo(o.jogo);
   migrarV4();
   Object.keys(DOCS).forEach(save);
 }

@@ -1,6 +1,6 @@
 {
   "name": "caderno-concursos",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "App de estudo para concursos: ciclo, teoria, questões, flashcards (SM-2), caderno de erros, discursiva e sincronização.",
   "scripts": {
