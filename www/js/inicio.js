@@ -2,6 +2,7 @@
 (async function boot() {
   await carregarLocal();
   if (migrarV4()) save('plano');
+  if (aplicarOrdemMateriais()) save('plano');
   jgInicial(); verificaCongelamento();
   if (!location.hash) history.replaceState(null, '', '#hoje');
   render();
