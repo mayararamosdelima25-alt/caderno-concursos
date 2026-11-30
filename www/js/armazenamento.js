@@ -48,7 +48,8 @@ async function flush(name) {
     if (IDB.db) await IDB.set(name, { data, t });
     else localStorage.setItem('ce_' + name, JSON.stringify(data));
     SMETA[name] = Object.assign(SMETA[name] || {}, { dirty: true, t }); saveMeta();
-    setStatus(SYNC.ativo() ? (navigator.onLine ? 'salvando' : 'offline') : 'local');
+    if (CLD.db) { try { await CLD.db.doc(`data/users/${CLD.uid}/${name}`).set(data); } catch (e) { console.warn('claude db', name, e); } }
+    setStatus(CLD.db ? 'nuvem' : SYNC.ativo() ? (navigator.onLine ? 'salvando' : 'offline') : 'local');
     SYNC.agendar();
   } catch (e) { console.warn('save', name, e); setStatus('erro'); }
 }
@@ -65,7 +66,27 @@ async function carregarLocal() {
       if (l) { APPLY[name](JSON.parse(l)); if (IDB.db) await IDB.set(name, { data: JSON.parse(l), t: Date.now() }); }
     } catch (e) { console.warn('carregar', name, e); }
   }
-  setStatus(SYNC.ativo() ? 'offline' : 'local');
+  await carregarClaude();
+  setStatus(CLD.db ? 'nuvem' : SYNC.ativo() ? 'offline' : 'local');
+}
+/* Quando o app abre dentro do claude.ai, os dados ficam salvos na sua conta Claude
+   (os mesmos documentos do caderno antigo, que são lidos e convertidos automaticamente). */
+const CLD = { db: null, uid: null };
+async function carregarClaude() {
+  try {
+    if (!(window.claude && window.claude.use)) return;
+    const to = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('timeout')), ms))]);
+    const [db, user] = await to(Promise.all([claude.use('db'), claude.use('user')]), 6000);
+    const id = user ? await user.id() : null; if (!db || !id) return;
+    CLD.db = db; CLD.uid = id; STATUS_TXT.nuvem = 'Salvo na sua conta';
+    for (const name of Object.keys(DOCS)) {
+      try {
+        const snap = await to(db.doc(`data/users/${id}/${name}`).get(), 8000);
+        if (snap.exists) { const d = snap.data(); APPLY[name](d); if (IDB.db) await IDB.set(name, { data: d, t: Date.now() }); }
+        else ST.subir = (ST.subir || []).concat(name);
+      } catch (e) { console.warn('claude db leitura', name, e); }
+    }
+  } catch (e) { console.warn('claude db', e); CLD.db = null; }
 }
 
 /* ---------- sincronização (Supabase, via REST, sem bibliotecas) ---------- */

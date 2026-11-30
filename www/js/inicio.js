@@ -4,6 +4,7 @@
   if (migrarV4()) save('plano');
   if (aplicarOrdemMateriais()) save('plano');
   jgInicial(); verificaCongelamento();
+  (ST.subir || []).forEach(save);
   if (!location.hash) history.replaceState(null, '', '#hoje');
   render();
   const nativo = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
