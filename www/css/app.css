@@ -305,3 +305,20 @@ main{padding-bottom:20px}
 .fc-b .small{color:var(--muted);font-weight:700}
 @media (max-width:520px){.fc-btns{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:16px}.hero h2{font-size:1.25rem}}
 @media (prefers-reduced-motion:reduce){.confete{display:none}.festa-ic{animation:none}}
+
+/* ================= LEI SECA, ARTIGOS E ESTATÍSTICAS ================= */
+.ls-u{display:flex;align-items:center;gap:12px;width:100%;border:2px solid var(--line);border-bottom-width:4px;background:#fff;border-radius:16px;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.ls-u:hover{border-color:#D5D5D5}
+.ls-u.ok{border-color:#A7E4BA;background:#F6FCF8}
+.ls-ic{width:38px;height:38px;border-radius:12px;background:var(--azul-soft);color:var(--azul-d);display:flex;align-items:center;justify-content:center;font-weight:900;flex:none;font-size:1.1rem}
+.ls-u.ok .ls-ic{background:var(--accent);color:#fff}
+.art{line-height:1.65}
+.art.lido{border-color:#A7E4BA;background:#FBFEFC}
+.art-t{white-space:normal;font-weight:600;overflow-wrap:anywhere}
+.art-n{color:var(--azul-d)}
+.art-box{border:2px solid #CFE3FB;background:#F5F9FF;border-radius:14px;padding:10px 12px;margin-top:10px}
+.art-box summary{font-weight:900;color:var(--azul-d);margin:0;font-size:.9rem}
+.art-box .art-t{margin-top:6px;line-height:1.6}
+.cmp{display:grid;grid-template-columns:1fr;gap:4px;padding:10px 0;border-top:2px solid var(--line);cursor:pointer}
+.cmp-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#qz-clock.bad{background:var(--bad-soft);color:var(--bad);border-color:#F4B4B6}

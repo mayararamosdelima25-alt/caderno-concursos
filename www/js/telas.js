@@ -522,7 +522,7 @@ function simRes() {
   </div>
   <div class="card"><h3>Por disciplina</h3>${Object.entries(s.porDisc).map(([d, v]) => `<div class="hbar" style="--c:${discCor(d)}"><span><i class="dot" style="--c:${discCor(d)}"></i> ${esc(curto(discById(d) || { nome: d }))}</span><div class="bar"><i style="width:${pct(v.ac, v.n)}%"></i></div><span class="num small">${v.ac}/${v.n}</span></div>`).join('')}</div>
   <div class="row"><button class="btn ${SU.filtro === 'erros' ? 'primary' : ''}" data-act="sim-filtro" data-f="erros">Só erros e brancos</button><button class="btn ${SU.filtro === 'todas' ? 'primary' : ''}" data-act="sim-filtro" data-f="todas">Todas</button><span class="sp"></span><button class="btn" data-act="sim-refaz">Refazer os erros</button><button class="btn" data-act="sim-novo">Novo simulado</button></div>
-  ${flt.map(q => { const i = s.qs.indexOf(q); const sel = s.resp[q.id]; return `<div class="card stack"><div class="row between"><b>Questão ${i + 1}</b><span class="chip ${sel === q.resp ? 'good' : sel ? 'bad' : 'warn'}">${sel === q.resp ? 'certa' : sel ? 'errada' : 'em branco'}</span></div>${sBloco(q, sel, true)}<div class="hint"><b>Gabarito: ${q.tipo === 'CE' ? (q.resp === 'C' ? 'Certo' : 'Errado') : q.resp}.</b> ${esc(q.com || '')}</div></div>`; }).join('') || '<div class="empty">Nada para revisar neste filtro.</div>'}
+  ${flt.map(q => { const i = s.qs.indexOf(q); const sel = s.resp[q.id]; return `<div class="card stack"><div class="row between"><b>Questão ${i + 1}</b><span class="chip ${sel === q.resp ? 'good' : sel ? 'bad' : 'warn'}">${sel === q.resp ? 'certa' : sel ? 'errada' : 'em branco'}</span></div>${sBloco(q, sel, true)}<div class="hint"><b>Gabarito: ${q.tipo === 'CE' ? (q.resp === 'C' ? 'Certo' : 'Errado') : q.resp}.</b> ${esc(q.com || '')}${artigosHtml(q.com, discNome(q.disc))}</div></div>`; }).join('') || '<div class="empty">Nada para revisar neste filtro.</div>'}
   </div>`;
 }
 RENDER.simulados_depois = () => { simTick(); };
@@ -749,6 +749,8 @@ const A_DS = {
 };
 /* ================= QUESTÕES (banco por tema) ================= */
 const QFONTE = {
+  trf: 'Estratégia Concursos · Questões recentes de Direito Administrativo para o TRF-3 (com comentários)',
+  por: 'Prof. Ferraz · Exercícios de Português por assunto (gabarito do próprio material)',
   oab: 'Saraiva · 11.000 questões comentadas (Coleção Passe em Concursos)',
   anp: 'Elsevier · Macroeconomia: questões ANPEC 2003–2012 (2ª ed.)',
   fcc: 'Estratégia Concursos · Provas comentadas FCC (Contabilidade), Prof. Julio Cardozo',
@@ -793,9 +795,10 @@ async function qIndice() {
 }
 function qTodas() { return Object.values(QZ.dados).flat(); }
 function qFiltra() {
+  const susp = new Set(P.qsusp || []);
   const toks = norm(QZ.txt).split(/\s+/).filter(Boolean);
   const phrase = norm(QZ.txt);
-  let L = qTodas();
+  let L = qTodas().filter(q => !susp.has(q.i));
   if (QZ.m) L = L.filter(q => q.m === QZ.m);
   if (QZ.tema) L = L.filter(q => q.t === QZ.tema);
   if (QZ.banca) L = L.filter(q => q.b === QZ.banca);
@@ -830,7 +833,8 @@ function qFonteLinha(q) {
 function qH(t) {
   return esc(t || '').replace(/\ue000/g, '<b class="gr">').replace(/\ue001/g, '</b>').replace(/\ue002/g, '<i>').replace(/\ue003/g, '</i>').replace(/\ue004/g, '<sup class="ln">').replace(/\ue005/g, '</sup>');
 }
-function qExpl(q) {
+function qExpl(q) { return qExpl0(q) + artigosHtml((q.r || ''), q.m, q.a || q.h); }
+function qExpl0(q) {
   return q.r ? `<div class="small" style="margin-top:8px;line-height:1.5"><b>Por que está certa:</b> ${esc(q.r)}</div>` : '';
 }
 function qBloco(q, sel, rev, act) {
@@ -866,6 +870,8 @@ RENDER.questoes = () => {
       <label class="f">Estilo<select id="qz-t"><option value="">Todos</option><option value="CE" ${QZ.tipo === 'CE' ? 'selected' : ''}>Certo ou Errado</option><option value="ME" ${QZ.tipo === 'ME' ? 'selected' : ''}>Múltipla escolha</option></select></label>
       <label class="f">Situação<select id="qz-s"><option value="">Todas</option><option value="nova" ${QZ.status === 'nova' ? 'selected' : ''}>Ainda não fiz</option><option value="erro" ${QZ.status === 'erro' ? 'selected' : ''}>Errei na última vez</option><option value="acerto" ${QZ.status === 'acerto' ? 'selected' : ''}>Acertei na última vez</option></select></label>
       <label class="f">Quantas praticar<input type="number" id="qz-n" min="1" max="100" value="${QZ.n}"></label>
+      <label class="f">Cronômetro<select id="qz-crono"><option value="off" ${QZ.crono === 'off' ? 'selected' : ''}>Desligado</option><option value="livre" ${QZ.crono === 'livre' ? 'selected' : ''}>Mostrar o tempo</option><option value="lim" ${QZ.crono === 'lim' ? 'selected' : ''}>Com meta de tempo por questão</option></select></label>
+      <label class="f">Meta por questão (min)<input type="number" id="qz-lim" min="0.5" max="15" step="0.5" value="${QZ.lim || 3}"></label>
       <label class="f">Correção<select id="qz-modo"><option value="imediato" ${QZ.modo === 'imediato' ? 'selected' : ''}>Imediata, a cada questão</option><option value="final" ${QZ.modo === 'final' ? 'selected' : ''}>Só no final</option></select></label>
       <label class="f">Ordem<select id="qz-ord"><option value="relev" ${QZ.ordem === 'relev' ? 'selected' : ''}>Mais relevantes primeiro (sorteio entre iguais)</option><option value="sorteio" ${QZ.ordem === 'sorteio' ? 'selected' : ''}>Sorteio total</option><option value="material" ${QZ.ordem === 'material' ? 'selected' : ''}>Ordem do material</option></select></label>
     </div>
@@ -892,7 +898,7 @@ RENDER.questoes_depois = () => { };
 function qLeFiltros() {
   const g = id => { const e = $('#' + id); return e ? e.value : ''; };
   QZ.txt = g('qz-q').trim(); QZ.m = g('qz-m'); QZ.banca = g('qz-b'); QZ.tipo = g('qz-t'); QZ.status = g('qz-s');
-  QZ.n = Math.max(1, Math.min(100, +g('qz-n') || 10)); QZ.modo = g('qz-modo') || 'imediato'; QZ.ordem = g('qz-ord') || 'relev';
+  QZ.n = Math.max(1, Math.min(100, +g('qz-n') || 10)); QZ.modo = g('qz-modo') || 'imediato'; QZ.ordem = g('qz-ord') || 'relev'; QZ.crono = g('qz-crono') || 'off'; QZ.lim = Math.max(.5, +g('qz-lim') || 3); lsSet('qz_crono', { crono: QZ.crono, lim: QZ.lim });
 }
 async function qBusca(manter) {
   if (!manter) qLeFiltros(); QZ.msg = '';
@@ -911,16 +917,16 @@ function qPratica(lista) {
     else if (QZ.ordem === 'material') qs = qs.slice().sort((a, b) => (a.f === b.f ? a.p - b.p : 0));
     qs = qs.slice(0, QZ.n);
   }
-  QZ.run = { qs, i: 0, resp: {}, t0: Date.now(), modo: QZ.modo, travada: {} };
+  QZ.run = { qs, i: 0, resp: {}, t0: Date.now(), modo: QZ.modo, travada: {}, crono: QZ.crono || 'off', lim: (QZ.lim || 3) * 60, tq: Date.now(), acc: {}, sec: {} };
   QZ.view = 'run'; render();
 }
 function qRun() {
   const r = QZ.run, q = r.qs[r.i], sel = r.resp[q.i], rev = r.modo === 'imediato' && sel !== undefined;
   const ok = sel !== undefined && sel === q.g;
   return `<div class="stack"><div class="card stack">
-    <div class="row between"><b class="num">Questão ${r.i + 1} de ${r.qs.length}</b><button class="btn sm ghost" data-act="qz-sai">Encerrar</button></div>
+    <div class="row between"><b class="num">Questão ${r.i + 1} de ${r.qs.length}</b>${r.crono !== 'off' ? `<span class="chip num" id="qz-clock">${qClockTxt()}</span>` : ''}<button class="btn sm ghost" data-act="qz-sai">Encerrar</button></div>
     ${qBloco(q, sel, rev, 'qz-resp')}
-    ${rev ? `<div class="hint ${ok ? '' : 'warn'}"><b>${ok ? 'Certo.' : 'Errado.'}</b> Gabarito: ${Array.isArray(q.x) ? 'ABCDE'[q.g] : (q.g === 'C' ? 'Certo' : 'Errado')}.${qExpl(q)}<div class="small muted" style="margin-top:6px">Fonte: ${qFonteLinha(q)}.</div></div>${cdPainelResp(q, sel, ok)}` : ''}
+    ${rev ? `<div class="hint ${ok ? '' : 'warn'}"><b>${ok ? 'Certo.' : 'Errado.'}</b> Gabarito: ${Array.isArray(q.x) ? 'ABCDE'[q.g] : (q.g === 'C' ? 'Certo' : 'Errado')}.${qExpl(q)}<div class="small muted" style="margin-top:6px">Fonte: ${qFonteLinha(q)}. <button class="btn sm ghost" data-act="qz-susp" data-qi="${esc(q.i)}">Gabarito parece errado? Ocultar esta questão</button></div></div>${cdPainelResp(q, sel, ok)}` : ''}
     <div class="row"><button class="btn" data-act="qz-ant" ${r.i === 0 ? 'disabled' : ''}>Anterior</button>${r.i === r.qs.length - 1 ? '<button class="btn primary" data-act="qz-fim">Finalizar</button>' : '<button class="btn primary" data-act="qz-prox">Próxima</button>'}</div>
     <div class="dots">${r.qs.map((x, k) => `<button data-act="qz-vai" data-k="${k}" class="${k === r.i ? 'cur' : ''} ${r.resp[x.i] !== undefined ? 'done' : ''}">${k + 1}</button>`).join('')}</div>
   </div></div>`;
@@ -934,7 +940,7 @@ function qFim() {
     <div class="card tile"><div class="label">Acertos</div><div class="big" style="color:var(--good)">${certas.length}</div></div>
     <div class="card tile"><div class="label">Erros</div><div class="big" style="color:var(--bad)">${erradas.length}</div></div>
     <div class="card tile"><div class="label">Em branco</div><div class="big">${br.length}</div></div>
-    <div class="card tile"><div class="label">Aproveitamento</div><div class="big">${pct(certas.length, certas.length + erradas.length)}%</div><div class="sub">tempo ${fmtMin(Math.round(f.seg / 60))}</div></div>
+    <div class="card tile"><div class="label">Aproveitamento</div><div class="big">${pct(certas.length, certas.length + erradas.length)}%</div><div class="sub">tempo ${fmtMin(Math.round(f.seg / 60))}</div></div>${qTempoResumo(f)}
   </div>
   <div class="card"><h3>Por tema</h3>${Object.entries(porTema).map(([t, v]) => `<div class="hbar"><span>${esc(t)}</span><div class="bar"><i style="width:${pct(v.a, v.n)}%"></i></div><span class="num">${v.a}/${v.n}</span></div>`).join('')}</div>
   <div class="row"><button class="btn primary" data-act="qz-regfim">Registrar no histórico</button>${erradas.length + br.length ? `<button class="btn" data-act="qz-refaz">Refazer erradas e em branco (${erradas.length + br.length})</button>` : ''}<button class="btn" data-act="qz-volta">Nova busca</button></div>
@@ -950,7 +956,7 @@ function qGrava(q, resp) {
 function qFinaliza() {
   const r = QZ.run;
   if (r.modo === 'final') r.qs.forEach(q => { if (r.resp[q.i] !== undefined) qGrava(q, r.resp[q.i]); });
-  QZ.fim = { qs: r.qs, resp: r.resp, seg: Math.round((Date.now() - r.t0) / 1000) };
+  qAcumula(); QZ.fim = { qs: r.qs, resp: r.resp, seg: Math.round((Date.now() - r.t0) / 1000), sec: Object.assign({}, r.acc), crono: r.crono, lim: r.lim };
   QZ.view = 'fim'; render();
 }
 const A_QZ = {
@@ -1291,7 +1297,7 @@ function cdNovo(o) {
 }
 function cdDeBanco(q, resp, res) {
   const me = Array.isArray(q.x);
-  return cdNovo({ origem: 'banco', qid: 'bq:' + q.i, disc: QDISC(q.m), mat: q.m, tema: q.t || '', banca: [q.b, q.a].filter(Boolean).join(' '), enun: q.e, bt: q.bt || '', alts: me ? q.x.slice() : null, gab: me ? 'ABCDE'[q.g] : q.g, minha: resp === undefined ? '' : (me ? 'ABCDE'[resp] : resp), res, expl: '', fonte: qFonteLinha(q).replace(/<[^>]+>/g, '') });
+  return cdNovo({ origem: 'banco', qid: 'bq:' + q.i, disc: QDISC(q.m), mat: q.m, tema: q.t || '', banca: [q.b, q.a].filter(Boolean).join(' '), enun: q.e, bt: q.bt || '', alts: me ? q.x.slice() : null, gab: me ? 'ABCDE'[q.g] : q.g, minha: resp === undefined ? '' : (me ? 'ABCDE'[resp] : resp), res, expl: '', rq: q.r || '', fonte: qFonteLinha(q).replace(/<[^>]+>/g, '') });
 }
 function cdDeSim(q, resp) {
   return cdNovo({ origem: 'simulado', qid: 'sq:' + q.id, disc: q.disc, mat: discNome(q.disc), tema: q.top || '', banca: q.banca || '', enun: q.enun, alts: q.tipo === 'ME' ? q.alts.slice() : null, gab: q.resp, minha: resp || '', res: resp ? 'erro' : 'branco', expl: q.com || '' });
@@ -1327,7 +1333,7 @@ function cdCard(it) {
     <button class="btn sm" data-act="cd-abre" data-id="${it.id}">${ab ? 'Fechar' : 'Abrir'}</button></div>
     ${it.enun ? `<div class="small" style="margin-top:8px;${ab ? '' : 'max-height:3.2em;overflow:hidden'}">${cdTxt(it.enun)}</div>` : ''}
     ${it.expl && !ab ? `<div class="hint" style="margin-top:8px"><b>Por quê:</b> ${esc(it.expl)}</div>` : ''}
-    ${ab ? `${cdAltsHtml(it, it.minha, true)}<div class="small" style="margin-top:6px">Minha resposta: <b>${esc(it.minha || '—')}</b> · Gabarito: <b>${esc(it.gab || '—')}</b>${it.fonte ? ' · ' + esc(it.fonte) : ''}</div>${cdMotivos(it)}
+    ${ab ? `${cdAltsHtml(it, it.minha, true)}<div class="small" style="margin-top:6px">Minha resposta: <b>${esc(it.minha || '—')}</b> · Gabarito: <b>${esc(it.gab || '—')}</b>${it.fonte ? ' · ' + esc(it.fonte) : ''}</div>${artigosHtml((it.expl || '') + ' ' + (it.rq || ''), it.mat, it.banca)}${cdMotivos(it)}
       <div class="row" style="margin-top:8px"><button class="btn sm" data-act="cd-flash" data-id="${it.id}">Virar flashcard</button><button class="btn sm" data-act="cd-dom" data-id="${it.id}">${it.dom ? 'Voltar para revisão' : 'Marcar como dominada'}</button><button class="btn sm danger" data-act="cd-del" data-id="${it.id}">Excluir</button></div>` : ''}
   </div>`;
 }

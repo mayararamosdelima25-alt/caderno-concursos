@@ -156,6 +156,6 @@ const APPLY = {
   discursiva: d => { if (d && Array.isArray(d.tentativas)) DS = Object.assign({ casos: [] }, d); }
 };
 
-const QPFX = ['oab', 'anp', 'fcc', 'dir', 'ver', 'ceb', 'mat', 'ves'], QST = {};
+const QPFX = ['oab', 'anp', 'fcc', 'dir', 'ver', 'ceb', 'mat', 'ves', 'trf', 'por'], QST = {};
 QPFX.forEach(p => { QST[p] = {}; DOCS['qs_' + p] = () => ({ d: QST[p] }); APPLY['qs_' + p] = d => { if (d && d.d && typeof d.d === 'object') QST[p] = d.d; }; });
 

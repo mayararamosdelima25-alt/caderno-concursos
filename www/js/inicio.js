@@ -3,6 +3,7 @@
   await carregarLocal();
   if (migrarV4()) save('plano');
   if (aplicarOrdemMateriais()) save('plano');
+  if (migrarV6()) save('plano');
   jgInicial(); verificaCongelamento();
   (ST.subir || []).forEach(save);
   if (!location.hash) history.replaceState(null, '', '#hoje');
