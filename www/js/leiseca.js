@@ -1,6 +1,6 @@
 /* ================= LEI SECA DO EDITAL (TJSP) + TEXTO DOS ARTIGOS NAS QUESTÕES ================= */
 const LS = { dados: null, leis: {}, carregando: {}, erro: '' };
-const LEI_ARQ = { CF: 'data/cf.json', CPC: 'data/cpc.json', CP: 'data/cp.json', L8112: 'data/l8112.json', L9784: 'data/l9784.json', L14133: 'data/l14133.json' }; // leis com texto literal no app
+const LEI_ARQ = { CF: 'data/cf.json', CPC: 'data/cpc.json', CP: 'data/cp.json', L8112: 'data/l8112.json', L9784: 'data/l9784.json', L14133: 'data/l14133.json', CPP: 'data/cpp.json', CC: 'data/cc.json', LINDB: 'data/lindb.json', L9099: 'data/l9099.json', L10261: 'data/l10261.json', L8429: 'data/l8429.json', L6830: 'data/l6830.json', CNJ354: 'data/cnj354.json', L11608: 'data/l11608.json', NSCGJ: 'data/nscgj.json', L13146: 'data/l13146.json' }; // leis com texto literal no app
 const LEI_NOME = { CF: 'Constituição Federal', CPC: 'CPC', CP: 'Código Penal', CPP: 'CPP', CC: 'Código Civil', CLT: 'CLT', CTN: 'CTN', CDC: 'CDC', ECA: 'ECA', LINDB: 'LINDB', LGPD: 'LGPD', L9099: 'Lei 9.099/95', L10261: 'Estatuto SP (Lei 10.261/68)', L8429: 'Lei 8.429/92', L6830: 'Lei 6.830/80', CNJ354: 'Res. CNJ 354/2020', L11608: 'Lei 11.608/2003', NSCGJ: 'NSCGJ', L13146: 'Lei 13.146/2015', L8112: 'Lei 8.112/90', L9784: 'Lei 9.784/99', L14133: 'Lei 14.133/21' };
 const doLei = l => { const n = LEI_NOME[l] || l; return (/^(Lei|Res\.|Constituição|NSCGJ)/.test(n) ? 'da ' : 'do ') + (l === 'CF' ? 'Constituição' : n); };
 const artKey = (k, s) => k + (s ? '-' + String(s).toUpperCase() : '');
@@ -66,12 +66,12 @@ RENDER.leiseca = () => {
   if (!LS.dados) return `<div class="empty">${esc(LS.erro || 'Carregando a lei seca do edital…')}</div>`;
   if (LSU.unid) return lsUnidadeHtml(LS.dados.unidades.find(u => u.id === LSU.unid));
   if (LSU.modo === 'bib') return bibHtml();
-  ['CF', 'CPC', 'CP'].forEach(l => { if (!LS.leis[l] && !LS.carregando[l]) lsCarregaLei(l).then(() => aba === 'leiseca' && render()); });
+  ['CF', 'CPC', 'CP', 'CPP', 'CC'].forEach(l => { if (!LS.leis[l] && !LS.carregando[l]) lsCarregaLei(l).then(() => aba === 'leiseca' && render()); });
   const ordem = [['pcivil', 'Processo Civil'], ['const', 'Constitucional'], ['penal', 'Penal'], ['ppenal', 'Processo Penal'], ['adm', 'Administrativo'], ['civil', 'Civil'], ['nscgj', 'Legislação especial e NSCGJ'], ['atual', 'Conhecimentos Gerais']];
   const tot = LS.dados.unidades.reduce((a, u) => { const p = lsProg(u); a.n += p.n; a.f += p.f; a.u += p.feita ? 1 : 0; return a; }, { n: 0, f: 0, u: 0 });
   return `<div class="stack">${lsModos()}
   <div class="card stack"><h2>Lei seca do edital · TJSP Oficial de Justiça</h2>
-    <p class="small ink2" style="margin:0">Só os artigos que o Anexo VIII do edital cobra, divididos em unidades de estudo na ordem do edital. Constituição, CPC e Código Penal estão com o texto literal (versões que você enviou). Nas outras leis há um resumo meu até você me mandar o PDF oficial. A aba Biblioteca tem as leis completas.</p>
+    <p class="small ink2" style="margin:0">Só os artigos que o Anexo VIII do edital cobra, divididos em unidades de estudo na ordem do edital. Todas as leis do edital estão com o texto das versões que você enviou. Atenção: o Código Civil enviado é de 2008 (os artigos do edital que mudaram já estão atualizados e marcados) e a LINDB não traz os arts. 20 a 30. A aba Biblioteca tem as leis completas.</p>
     <div class="grid g3"><div class="card tile"><div class="label">Unidades concluídas</div><div class="big">${tot.u}/${LS.dados.unidades.length}</div></div><div class="card tile"><div class="label">Artigos lidos</div><div class="big">${tot.f}</div><div class="sub">de ${tot.n} com texto ou número</div></div><div class="card tile"><div class="label">Próxima unidade</div><div class="small" style="font-weight:800;margin-top:6px">${esc((lsProxima('') || {}).titulo || 'Tudo lido')}</div></div></div>
   </div>
   ${ordem.map(([d, n]) => { const us = lsUnidades(d); if (!us.length) return ''; return `<div class="card"><div class="row between"><h3><i class="dot" style="--c:${discCor(d)};margin-right:8px"></i>${n}</h3><span class="small muted num">${us.filter(u => lsProg(u).feita).length}/${us.length} unidades</span></div>
@@ -128,15 +128,17 @@ Object.assign(A, A_LS);
 
 /* ---------- "O que diz o artigo" nas explicações das questões ---------- */
 const LEI_POR_MATERIA = { 'Direito Constitucional': 'CF', 'Direito Processual Civil': 'CPC', 'Direito Penal': 'CP', 'Direito Processual Penal': 'CPP', 'Direito Civil': 'CC', 'Direito do Trabalho': 'CLT', 'Direito Tributário': 'CTN', 'Direito do Consumidor': 'CDC', 'ECA (Estatuto da Criança e do Adolescente)': 'ECA', 'LGPD e proteção de dados': 'LGPD' };
-const LEI_RE = [['L8112', /Lei\s*(?:n\.?\s*[º°o]?\s*)?8\.?112/i], ['L9784', /Lei\s*(?:n\.?\s*[º°o]?\s*)?9\.?784/i], ['L14133', /Lei\s*(?:n\.?\s*[º°o]?\s*)?14\.?133/i], ['CPC', /\b(CPC|NCPC|C[óo]digo de Processo Civil)\b/i], ['CPP', /\b(CPP|C[óo]digo de Processo Penal)\b/i], ['CF', /\b(CF|CR|CRFB|Constitui[çc][ãa]o)\b/i], ['CP', /\b(CP|C[óo]digo Penal)\b/], ['CC', /\b(CC|C[óo]digo Civil)\b/], ['CLT', /\bCLT\b/], ['CTN', /\bCTN\b/], ['CDC', /\bCDC\b/], ['ECA', /\bECA\b/], ['LGPD', /\bLGPD\b/], ['LINDB', /\bLINDB\b/]];
+const LEI_RE = [['L6830', /Lei\s*(?:n\.?\s*[º°o]?\s*)?6\.?830|LEF\b/i], ['L13146', /Lei\s*(?:n\.?\s*[º°o]?\s*)?13\.?146|Estatuto da Pessoa com Defici/i], ['L9099', /Lei\s*(?:n\.?\s*[º°o]?\s*)?9\.?099/i], ['L8429', /Lei\s*(?:n\.?\s*[º°o]?\s*)?8\.?429/i], ['L10261', /Lei\s*(?:n\.?\s*[º°o]?\s*)?10\.?261/i], ['L8112', /Lei\s*(?:n\.?\s*[º°o]?\s*)?8\.?112/i], ['L9784', /Lei\s*(?:n\.?\s*[º°o]?\s*)?9\.?784/i], ['L14133', /Lei\s*(?:n\.?\s*[º°o]?\s*)?14\.?133/i], ['CPC', /\b(CPC|NCPC|C[óo]digo de Processo Civil)\b/i], ['CPP', /\b(CPP|C[óo]digo de Processo Penal)\b/i], ['CF', /\b(CF|CR|CRFB|Constitui[çc][ãa]o)\b/i], ['CP', /\b(CP|C[óo]digo Penal)\b/], ['CC', /\b(CC|C[óo]digo Civil)\b/], ['CLT', /\bCLT\b/], ['CTN', /\bCTN\b/], ['CDC', /\bCDC\b/], ['ECA', /\bECA\b/], ['LGPD', /\bLGPD\b/], ['LINDB', /\bLINDB\b/]];
 function artRefs(texto, materia) {
   const out = [], vistos = new Set(), t = String(texto || '');
   const re = /\bart(?:igo)?s?\.?\s*(\d{1,2}\.\d{3}|\d{1,4})\s*[ºo°]?(?:-([A-Z]))?/gi; let m;
   while ((m = re.exec(t)) && out.length < 3) {
     const k = +m[1].replace('.', ''), s = m[2] || '';
     const viz = t.slice(m.index, m.index + 70), antes = t.slice(Math.max(0, m.index - 30), m.index);
-    let lei = null; for (const [l, r] of LEI_RE) if (r.test(viz) || r.test(antes)) { lei = l; break; }
-    if (/\bLei\s*n?[º°]?\s*\d/.test(viz) && !lei) continue; // lei extravagante que o app não tem
+    let lei = null, pos = 1e9; // a lei citada mais perto depois do artigo; se não houver, a citada logo antes
+    for (const [l, r] of LEI_RE) { const mm = viz.slice(m[0].length).match(r); if (mm && mm.index < pos) { pos = mm.index; lei = l; } }
+    if (!lei) for (const [l, r] of LEI_RE) if (r.test(antes)) { lei = l; break; }
+    if (/\bLei\s*n?[º°]?\s*\d/.test(viz.slice(0, 40)) && !lei) continue; // lei extravagante que o app não tem
     lei = lei || LEI_POR_MATERIA[materia]; if (!lei) continue;
     const key = lei + ':' + artKey(k, s); if (vistos.has(key)) continue; vistos.add(key); out.push({ lei, k, s });
   }
