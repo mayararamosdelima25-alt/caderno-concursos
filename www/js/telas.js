@@ -1519,37 +1519,41 @@ const A_TE = {
 };
 
 /* ================= PROVAS ANTERIORES ================= */
-const PROVAS = [{ id: 'mpes-eco', arq: 'data/prova_mpes.json', nome: 'MPES · Agente Técnico (Economista) · FGV · tipo 1', desc: '60 objetivas: 20 de conhecimentos básicos e 40 específicas. Sem gabarito no PDF enviado: cole o gabarito oficial da FGV para corrigir.' }];
+const PROVAS = [{ id: 'tjsp-oj-2024', arq: 'data/prova_tjsp2024.json', nome: 'TJSP · Oficial de Justiça (Capital) · VUNESP 2024 · versão 1', desc: '100 objetivas, gabarito oficial embutido: responda e toque em Corrigir. Questões de Direito com comentário e texto do artigo.', gab: 'DBCEABECDDACBEBDACEBBCEADAEBCCADDEBDECEADBDDCAEBCADEABCBDEADCBEDADCBEEAACBDECBDAECABDEBCEDAABBECADEA', ano: 2024 }, { id: 'mpes-eco', arq: 'data/prova_mpes.json', nome: 'MPES · Agente Técnico (Economista) · FGV · tipo 1', desc: '60 objetivas: 20 de conhecimentos básicos e 40 específicas. Sem gabarito no PDF enviado: cole o gabarito oficial da FGV para corrigir.' }];
 let PV = { id: null, dados: {}, i: 0, msg: '' };
 async function pvAbre(id) {
   const p = PROVAS.find(x => x.id === id);
   if (!PV.dados[id]) { try { PV.dados[id] = await (await fetch(p.arq)).json(); } catch (e) { SU.msg = 'Não consegui carregar a prova.'; render(); return; } }
   CD.provas[id] = CD.provas[id] || { resp: {}, gab: '', t0: Date.now() }; PV.id = id; SU.view = 'prova'; render();
 }
-function pvGab(id) { return (CD.provas[id].gab || '').toUpperCase().replace(/[^A-EX*]/g, ''); }
+function pvGab(id) { const st = CD.provas[id]; return ((st && st.gab) || '').toUpperCase().replace(/[^A-EX*]/g, ''); }
+function pvDisc(q) { return q.disc || (q.sec === 'Conhecimentos Específicos' ? 'econ' : 'rev'); }
+function pvTexto(Q, k) { const q = Q[k]; if (!q.bt || (k > 0 && Q[k - 1].bt === q.bt)) return ''; return `<details class="card"><summary><b>Texto-base</b> <span class="small muted">(toque para abrir)</span></summary><div class="q-enun" style="white-space:pre-wrap;margin-top:8px">${esc(q.bt)}</div></details>`; }
 function pvHtml() {
   const p = PROVAS.find(x => x.id === PV.id), Q = PV.dados[PV.id], st = CD.provas[PV.id], gab = pvGab(PV.id), corr = gab.length >= Q.length;
   let ac = 0, er = 0, br = 0; if (corr) Q.forEach((q, k) => { const g = gab[k], r = st.resp[q.n]; if (g === 'X' || g === '*') return; if (!r) br++; else if (r === g) ac++; else er++; });
   return `<div class="stack"><div class="card stack"><div class="row between"><h2>${esc(p.nome)}</h2><button class="btn sm" data-act="pv-sai">Voltar</button></div>
     <p class="small muted" style="margin:0">${esc(p.desc)} Respostas salvas automaticamente. ${Object.keys(st.resp).length} de ${Q.length} respondidas.</p>
     ${corr ? `<div class="grid g4"><div class="card tile"><div class="label">Acertos</div><div class="big" style="color:var(--good)">${ac}</div></div><div class="card tile"><div class="label">Erros</div><div class="big" style="color:var(--bad)">${er}</div></div><div class="card tile"><div class="label">Em branco</div><div class="big">${br}</div></div><div class="card tile"><div class="label">Aproveitamento</div><div class="big">${pct(ac, ac + er + br)}%</div></div></div>` : ''}
-    <label class="f">Gabarito oficial (${Q.length} letras na ordem; use X para anulada)<input type="text" id="pv-gab" value="${esc(st.gab || '')}" placeholder="Ex.: ABDCE EBCAD ..."></label>
-    <div class="row"><button class="btn primary" data-act="pv-corrige">Corrigir e mandar erros para o caderno</button><span class="small muted">${esc(PV.msg)}</span></div></div>
-    ${Q.map((q, k) => { const r = st.resp[q.n], g = corr ? gab[k] : null; return `<div class="card stack" id="pv-${q.n}"><div class="row between"><b>Questão ${q.n}</b><span class="small muted">${esc(q.sec)}</span>${g ? `<span class="chip ${g === 'X' || g === '*' ? '' : r === g ? 'good' : r ? 'bad' : 'warn'}">${g === 'X' || g === '*' ? 'anulada' : r === g ? 'certa' : r ? 'errada' : 'em branco'}</span>` : ''}</div>
+    ${p.gab ? '' : `<label class="f">Gabarito oficial (${Q.length} letras na ordem; use X para anulada)<input type="text" id="pv-gab" value="${esc(st.gab || '')}" placeholder="Ex.: ABDCE EBCAD ..."></label>`}
+    <div class="row">${corr && p.gab ? `<button class="btn" data-act="pv-refaz">Refazer a prova</button>` : `<button class="btn primary" data-act="pv-corrige">${p.gab ? 'Finalizar e corrigir' : 'Corrigir'} (erros vão para o caderno)</button>`}<span class="small muted">${esc(PV.msg)}</span></div></div>
+    ${Q.map((q, k) => { const r = st.resp[q.n], g = corr ? gab[k] : null; return `${pvTexto(Q, k)}<div class="card stack" id="pv-${q.n}"><div class="row between"><b>Questão ${q.n}</b><span class="small muted">${esc(q.sec)}</span>${g ? `<span class="chip ${g === 'X' || g === '*' ? '' : r === g ? 'good' : r ? 'bad' : 'warn'}">${g === 'X' || g === '*' ? 'anulada' : r === g ? 'certa' : r ? 'errada' : 'em branco'}</span>` : ''}</div>
       <div class="q-enun">${esc(q.e)}</div>
-      ${q.x.map((t, i) => { const l = 'ABCDE'[i]; let c = r === l ? 'sel' : ''; if (g && g !== 'X') { c = l === g ? 'ok' : r === l ? 'no' : ''; } return `<div class="alt ${c}" data-act="pv-resp" data-n="${q.n}" data-l="${l}" role="button" tabindex="0"><b>${l}</b><span>${esc(t)}</span></div>`; }).join('')}</div>`; }).join('')}
+      ${q.x.map((t, i) => { const l = 'ABCDE'[i]; let c = r === l ? 'sel' : ''; if (g && g !== 'X') { c = l === g ? 'ok' : r === l ? 'no' : ''; } return `<div class="alt ${c}" data-act="pv-resp" data-n="${q.n}" data-l="${l}" role="button" tabindex="0"><b>${l}</b><span>${esc(t)}</span></div>`; }).join('')}
+      ${g && g !== 'X' && g !== '*' ? `<div class="hint"><b>Gabarito: ${g}.</b> ${q.r ? esc(q.r) : '<span class="muted">Sem comentário para esta questão.</span>'}${q.r ? artigosHtml(q.r, q.sec, p.ano || '') : ''}</div>` : ''}</div>`; }).join('')}
   </div>`;
 }
 const A_PV = {
   'pv-abre': el => pvAbre(el.dataset.id),
+  'pv-refaz': () => { if (!confirm('Apagar suas respostas desta prova e começar de novo?')) return; CD.provas[PV.id] = { resp: {}, gab: '', t0: Date.now() }; PV.msg = ''; save('caderno'); render(); window.scrollTo(0, 0); },
   'pv-sai': () => { SU.view = 'home'; PV.id = null; render(); },
   'pv-resp': el => { const st = CD.provas[PV.id]; if (pvGab(PV.id).length >= PV.dados[PV.id].length) return; st.resp[el.dataset.n] = st.resp[el.dataset.n] === el.dataset.l ? undefined : el.dataset.l; if (!st.resp[el.dataset.n]) delete st.resp[el.dataset.n]; save('caderno'); const y = window.scrollY; render(); window.scrollTo(0, y); },
   'pv-corrige': () => {
-    const st = CD.provas[PV.id], Q = PV.dados[PV.id]; st.gab = $('#pv-gab').value; const gab = pvGab(PV.id);
+    const st = CD.provas[PV.id], Q = PV.dados[PV.id], pp = PROVAS.find(x => x.id === PV.id); st.gab = pp.gab || $('#pv-gab').value; const gab = pvGab(PV.id);
     if (gab.length < Q.length) { PV.msg = `O gabarito tem ${gab.length} letras; são necessárias ${Q.length}.`; save('caderno'); render(); return; }
     let n = 0; const p = PROVAS.find(x => x.id === PV.id);
-    Q.forEach((q, k) => { const g = gab[k], r = st.resp[q.n]; if (g === 'X' || g === '*' || r === g) return; cdNovo({ origem: 'prova', qid: 'pv:' + PV.id + ':' + q.n, disc: q.sec === 'Conhecimentos Específicos' ? 'econ' : 'rev', mat: q.sec, tema: 'Questão ' + q.n, banca: p.nome, enun: q.e, alts: q.x.slice(), gab: g, minha: r || '', res: r ? 'erro' : 'branco' }); n++; });
-    PV.msg = `${n} questão(ões) foram para o caderno de erros.`; save('caderno'); const y = window.scrollY; render(); window.scrollTo(0, y);
+    const poucas = Object.keys(st.resp).length < Q.length / 2; Q.forEach((q, k) => { const g = gab[k], r = st.resp[q.n]; if (g === 'X' || g === '*' || r === g || (!r && poucas)) return; cdNovo({ origem: 'prova', qid: 'pv:' + PV.id + ':' + q.n, disc: pvDisc(q), mat: q.sec, tema: 'Questão ' + q.n, banca: p.nome, enun: q.e, alts: q.x.slice(), gab: g, minha: r || '', res: r ? 'erro' : 'branco', rq: q.r || '', bt: q.bt || '' }); n++; });
+    PV.msg = `${n} questão(ões) foram para o caderno de erros.${poucas ? ' Como você respondeu menos da metade, as em branco não foram enviadas.' : ''}`; save('caderno'); const y = window.scrollY; render(); window.scrollTo(0, y);
   }
 };
 Object.assign(A, A_CD, A_TE, A_PV);
