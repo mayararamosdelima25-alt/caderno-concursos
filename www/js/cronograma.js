@@ -3,10 +3,11 @@
    Progresso: minutos registrados no bloco (cronômetro ou registro manual) ou marcação "feito". */
 const CR = { dados: null, carregando: false, ver: null };
 const CR_FASES = [
-  { ini: '2026-12-13', fim: '2027-02-22', nome: '1ª passada do OJ + módulos da ANPD', desc: 'Lei seca do edital do OJ em blocos de 50 min, Português, CF e Adm, gerais do OJ e os três blocos da ANPD. Sábado: bateria/simulado ANPD. Domingo: bateria/simulado OJ.' },
-  { ini: '2027-02-23', fim: '2027-03-14', nome: 'Revisão do OJ', desc: 'Cada bloco do OJ revisa artigos já vistos (flashcards + erros). Simulados completos aos domingos. Prova do OJ em 14/03 à tarde.' },
-  { ini: '2027-03-15', fim: '2027-04-10', nome: 'ANPD final', desc: '8 h só de ANPD: os blocos do OJ viram questões Cebraspe. Domingo: simulado discursivo. Prova da ANPD em 10/04 (data provisória).' }
+  { ini: '2026-12-13', fim: '2027-02-21', nome: '1ª passada do OJ + módulos da ANPD', desc: '6 h por dia, de segunda a sábado; domingo é folga. Dias úteis: Português, três blocos de lei seca do OJ, CF/Adm, gerais do OJ, revisão e dois blocos da ANPD. Sábado: bateria de questões e discursiva do OJ; a partir de 23/01, simulado completo.' },
+  { ini: '2027-02-22', fim: '2027-03-14', nome: 'Revisão do OJ', desc: 'Cada bloco do OJ revisa artigos já vistos (flashcards, caderno de erros e questões VUNESP). Simulados aos sábados. Prova do OJ em 14/03 à tarde.' },
+  { ini: '2027-03-15', fim: '2027-04-10', nome: 'ANPD final', desc: '6 h só de ANPD, de segunda a sábado: LGPD, regulação, TI, CF/Adm, Cebraspe C/E e discursiva. Prova da ANPD em 10/04 (data estimada).' }
 ];
+const CR_V = 2; // versão do Plano (6 h/dia): ao mudar, as fases são refeitas
 const crOn = () => !!(P.crono && P.crono.on);
 const crId = (d, i) => 'cr-' + d + '-' + i;
 const crDia = d => CR.dados && CR.dados.dias.find(x => x.d === d);
@@ -19,14 +20,15 @@ async function crCarrega() {
   if (['hoje', 'plano'].includes(aba)) render();
 }
 function crFasesApp() {
-  const T = [bk('port', 'Português (45 min)', 45), bk('const', 'CF (30 min)', 30), bk('adm', 'Adm (30 min)', 30), bk('rev', 'OJ 1 · lei seca do dia (50 min)', 50), bk('rev', 'OJ 2 · lei seca do dia (50 min)', 50), bk('rev', 'OJ 3 · lei seca do dia (50 min)', 50), bk('rl', 'Gerais do OJ (30 min)', 30), bk('rev', 'Revisão e flashcards (45 min)', 45), bk('lgpd', 'ANPD 1 · LGPD e ANPD (60 min)', 60), bk('reg', 'ANPD 2 · regulação e leis (45 min)', 45), bk('info', 'ANPD 3 · TI sem programar (45 min)', 45)];
-  return CR_FASES.map((f, i) => ({ id: 'crono', nome: f.nome, semanas: i < 2 ? Math.ceil((difDias(f.fim, f.ini) + 1) / 7) : 0, desc: f.desc + ' Os blocos de cada dia vêm do Plano.', blocos: T }));
+  const T = [bk('port', 'Português (45 min)', 45), bk('rev', 'OJ 1 · lei seca do dia (50 min)', 50), bk('rev', 'OJ 2 · lei seca do dia (50 min)', 50), bk('rev', 'OJ 3 · lei seca do dia (50 min)', 50), bk('const', 'CF/Adm (30 min)', 30), bk('rl', 'Gerais do OJ (30 min)', 30), bk('rev', 'Revisão e flashcards (30 min)', 30), bk('lgpd', 'ANPD 1 · LGPD e ANPD (45 min)', 45), bk('reg', 'ANPD 2 · regulação ou TI (30 min)', 30)];
+  return CR_FASES.map((f, i) => ({ id: 'crono', v: CR_V, nome: f.nome, semanas: i < 2 ? Math.ceil((difDias(f.fim, f.ini) + 1) / 7) : 0, desc: f.desc + ' Os blocos de cada dia vêm do Plano.', blocos: T }));
 }
 function crSinc() { // monta o ciclo de hoje a partir da planilha; true se mudou algo
   if (!crOn() || !CR.dados) return false;
   let mudou = false;
   const C = P.concursos && P.concursos.tjsp;
-  if (P.ativo === 'tjsp' ? (!P.fases[0] || P.fases[0].id !== 'crono') : (C && (!C.fases[0] || C.fases[0].id !== 'crono'))) {
+  const velho = fs => !fs || !fs[0] || fs[0].id !== 'crono' || fs[0].v !== CR_V;
+  if (P.ativo === 'tjsp' ? velho(P.fases) : (C && velho(C.fases))) {
     if (P.ativo === 'tjsp') { P.fases = crFasesApp(); P.cfg.inicio = '2026-12-14'; } else if (C) { C.fases = crFasesApp(); C.inicio = '2026-12-14'; }
     mudou = true;
   }

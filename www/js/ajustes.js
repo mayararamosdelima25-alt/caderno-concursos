@@ -1,5 +1,5 @@
 /* ================= AJUSTES: sincronização, backup, dados da versão antiga ================= */
-const APP_VERSAO = '3.3.1';
+const APP_VERSAO = '3.4.0';
 let AJ = { msg: '', msgB: '', uso: '' };
 function backupObj() { return { app: 'caderno-concursos', versao: APP_VERSAO, data: new Date().toISOString(), plano: P, sessoes: SES, simulados: SIM, banco: BANCO, discursiva: DS, qstat: QST, caderno: CD, flash: FC, jogo: JG }; }
 function restaurarBackup(o) {
