@@ -1,0 +1,133 @@
+/* ================= CRONOGRAMA PESSOAL (planilha TJSP OJ + ANPD) =================
+   Cada dia da planilha vira o ciclo do dia: os blocos de hoje são os itens daquela data.
+   Progresso: minutos registrados no bloco (cronômetro ou registro manual) ou marcação "feito". */
+const CR = { dados: null, carregando: false, ver: null };
+const CR_FASES = [
+  { ini: '2026-12-12', fim: '2027-02-22', nome: '1ª passada do OJ + módulos da ANPD', desc: 'Lei seca do edital do OJ em blocos de 50 min, Português, CF e Adm, gerais do OJ e os três blocos da ANPD. Sábado: bateria/simulado ANPD. Domingo: bateria/simulado OJ.' },
+  { ini: '2027-02-23', fim: '2027-03-14', nome: 'Revisão do OJ', desc: 'Cada bloco do OJ revisa artigos já vistos (flashcards + erros). Simulados completos aos domingos. Prova do OJ em 14/03 à tarde.' },
+  { ini: '2027-03-15', fim: '2027-04-10', nome: 'ANPD final', desc: '8 h só de ANPD: os blocos do OJ viram questões Cebraspe. Domingo: simulado discursivo. Prova da ANPD em 10/04 (data provisória).' }
+];
+const crOn = () => !!(P.crono && P.crono.on);
+const crId = (d, i) => 'cr-' + d + '-' + i;
+const crDia = d => CR.dados && CR.dados.dias.find(x => x.d === d);
+async function crCarrega() {
+  if (CR.dados || CR.carregando) return; CR.carregando = true;
+  try { CR.dados = await (await fetch('data/cronograma_tjsp.json')).json(); } catch (e) { CR.erro = 'Não consegui carregar o cronograma.'; }
+  CR.carregando = false;
+  if (CR.dados && !P.crono) P.crono = { on: true, feitos: {}, dia: '' };
+  if (crSinc()) { save('plano'); }
+  if (['hoje', 'plano'].includes(aba)) render();
+}
+function crFasesApp() {
+  const T = [bk('port', 'Português (45 min)', 45), bk('const', 'CF (30 min)', 30), bk('adm', 'Adm (30 min)', 30), bk('rev', 'OJ 1 · lei seca do dia (50 min)', 50), bk('rev', 'OJ 2 · lei seca do dia (50 min)', 50), bk('rev', 'OJ 3 · lei seca do dia (50 min)', 50), bk('rl', 'Gerais do OJ (30 min)', 30), bk('rev', 'Revisão e flashcards (45 min)', 45), bk('lgpd', 'ANPD 1 · LGPD e ANPD (60 min)', 60), bk('reg', 'ANPD 2 · regulação e leis (45 min)', 45), bk('info', 'ANPD 3 · TI sem programar (45 min)', 45)];
+  return CR_FASES.map((f, i) => ({ id: 'crono', nome: f.nome, semanas: i < 2 ? Math.ceil((difDias(f.fim, f.ini) + 1) / 7) : 0, desc: f.desc + ' Os blocos de cada dia vêm do seu cronograma.', blocos: T }));
+}
+function crSinc() { // monta o ciclo de hoje a partir da planilha; true se mudou algo
+  if (!crOn() || !CR.dados) return false;
+  let mudou = false;
+  const C = P.concursos && P.concursos.tjsp;
+  if (P.ativo === 'tjsp' ? (!P.fases[0] || P.fases[0].id !== 'crono') : (C && (!C.fases[0] || C.fases[0].id !== 'crono'))) {
+    if (P.ativo === 'tjsp') { P.fases = crFasesApp(); P.cfg.inicio = '2026-12-14'; } else if (C) { C.fases = crFasesApp(); C.inicio = '2026-12-14'; }
+    mudou = true;
+  }
+  const d = hoje(); if (P.crono.dia === d) return mudou;
+  const dia = crDia(d); P.crono.dia = d; P.ciclo.numero++; P.ciclo.faseAplicada = 'crono';
+  P.ciclo.blocos = dia ? dia.i.map((it, i) => ({ id: crId(d, i), disc: it.d, foco: it.t, min: it.m })).filter(b => b.min > 0) : [];
+  return true;
+}
+function crMinMap() { const m = {}; SES.forEach(s => { if (s.bloco && /^cr-/.test(s.bloco)) m[s.bloco] = (m[s.bloco] || 0) + (s.min || 0); }); return m; }
+function crFeito(d, i, it, mm) { const id = crId(d, i); return !!(P.crono.feitos[id] || (it.m > 0 && (mm[id] || 0) >= it.m)); }
+function crPendentes(ate) { // itens de dias anteriores a "ate" ainda não feitos
+  const mm = crMinMap(), out = [];
+  (CR.dados ? CR.dados.dias : []).forEach(x => { if (x.d >= ate || x.d < '2026-12-13') return; x.i.forEach((it, i) => { if (it.m > 0 && !crFeito(x.d, i, it, mm)) out.push({ d: x.d, i, it }); }); });
+  return out;
+}
+
+/* ganchos no ciclo: marcação manual conta como bloco cumprido; o dia fecha uma vez */
+const _crMpb = minPorBloco;
+minPorBloco = function () { const m = _crMpb(); if (P.crono && P.crono.feitos) P.ciclo.blocos.forEach(b => { if (P.crono.feitos[b.id]) m[b.id] = Math.max(m[b.id] || 0, +b.min || 0); }); return m; };
+const _crVc = verificarCiclo;
+verificarCiclo = function () {
+  if (!crOn() || !P.ciclo.blocos.some(b => /^cr-/.test(b.id))) return _crVc();
+  const m = minPorBloco(), bl = P.ciclo.blocos;
+  if (bl.length && bl.every(b => (m[b.id] || 0) >= (+b.min || 0)) && P.crono.fechado !== P.crono.dia) { P.crono.fechado = P.crono.dia; P.ciclo.concluidos++; save('plano'); toast('Dia do cronograma concluído!', 'ouro'); return true; }
+  return false;
+};
+const _crFa = faseAtual;
+faseAtual = function () {
+  if (!crOn() || P.ativo !== 'tjsp' || !P.fases[0] || P.fases[0].id !== 'crono') return _crFa();
+  const d = hoje(); if (d < CR_FASES[0].ini) return { i: 0, sem: 0, de: P.fases[0].semanas, antes: difDias(CR_FASES[0].ini, d) };
+  let i = CR_FASES.findIndex(f => d >= f.ini && d <= f.fim); if (i < 0) i = CR_FASES.length - 1;
+  const f = CR_FASES[i]; return { i, sem: i < 2 ? Math.floor(difDias(d, f.ini) / 7) + 1 : 0, de: P.fases[i].semanas };
+};
+const _crPth = proxTopicoHtml;
+proxTopicoHtml = function (disc) {
+  const nb = proximoBloco();
+  if (nb && /^cr-/.test(nb.id)) { const m = nb.id.match(/^cr-(\d{4}-\d{2}-\d{2})-(\d+)$/), dia = m && crDia(m[1]), it = dia && dia.i[+m[2]]; return it && it.l ? `<div class="row" style="margin:2px 0 6px"><button class="btn sm" data-act="cr-lei" data-lei="${it.l[0]}" data-k="${esc(it.l[1])}">Abrir na lei seca</button></div>` : ''; }
+  return _crPth(disc);
+};
+
+function crItemHtml(d, i, it, mm, ehHoje) {
+  const id = crId(d, i), ok = crFeito(d, i, it, mm), f = mm[id] || 0;
+  if (!it.m) return `<div class="row" style="border-top:1px solid var(--line);padding-top:6px"><span class="muted">${esc(it.t)}</span></div>`;
+  return `<div class="row" style="border-top:1px solid var(--line);padding-top:6px;gap:8px;align-items:flex-start">
+    <button class="btn sm ${ok ? 'primary' : ''}" data-act="cr-feito" data-id="${id}" aria-label="${ok ? 'Desmarcar' : 'Marcar como feito'}" title="Marcar como feito (sem registrar tempo)" style="min-width:36px">${ok ? '✓' : ''}</button>
+    <div style="flex:1;min-width:0"><div style="${ok ? 'text-decoration:line-through;color:var(--muted)' : ''}"><i class="dot" style="--c:${discCor(it.d)};margin-right:6px"></i>${esc(it.t)}</div>
+      <div class="small muted">${esc(discNome(it.d))} · ${fmtMin(it.m)}${f ? ` · ${fmtMin(f)} registrados` : ''}</div></div>
+    <div class="row" style="gap:4px">${it.l ? `<button class="btn sm ghost" data-act="cr-lei" data-lei="${it.l[0]}" data-k="${esc(it.l[1])}">Lei seca</button>` : ''}${ehHoje && !ok ? `<button class="btn sm" data-act="t-inicia" data-disc="${it.d}" data-bloco="${id}">Iniciar</button>` : ''}</div></div>`;
+}
+function crCardHoje() {
+  if (!CR.dados) { crCarrega(); return ''; }
+  if (!crOn()) return '';
+  const h = hoje(), v = CR.ver || h, dia = crDia(v), mm = crMinMap(), ehHoje = v === h;
+  const prim = CR.dados.dias[0].d, ult = CR.dados.dias[CR.dados.dias.length - 1].d;
+  const nav = `<div class="row" style="gap:4px"><button class="btn sm" data-act="cr-ver" data-n="-1" ${v <= prim ? 'disabled' : ''} aria-label="Dia anterior">‹</button>${ehHoje ? '' : '<button class="btn sm" data-act="cr-ver" data-n="0">Hoje</button>'}<button class="btn sm" data-act="cr-ver" data-n="1" ${v >= ult ? 'disabled' : ''} aria-label="Próximo dia">›</button></div>`;
+  const d0 = new Date(v + 'T12:00:00').getDay();
+  let corpo;
+  if (!dia) corpo = `<p class="muted" style="margin:6px 0 0">${v < prim ? 'O cronograma começa em ' + fmtData(prim) + '.' : 'O cronograma terminou em ' + fmtData(ult) + '.'}</p>`;
+  else {
+    const tot = dia.i.reduce((a, it) => a + it.m, 0), feitos = dia.i.filter((it, i) => it.m && crFeito(v, i, it, mm)), nIt = dia.i.filter(it => it.m).length;
+    corpo = `<div class="small muted" style="margin:4px 0 6px">${esc(dia.f)} · ${feitos.length} de ${nIt} itens · ${fmtMin(tot)} planejados</div>
+      <div class="bar"><i style="width:${pct(feitos.length, nIt || 1)}%"></i></div>
+      <div class="stack" style="gap:6px;margin-top:8px">${dia.i.map((it, i) => crItemHtml(v, i, it, mm, ehHoje)).join('')}</div>`;
+  }
+  let atr = '';
+  if (ehHoje) {
+    const p = crPendentes(h);
+    if (p.length) atr = `<details style="margin-top:10px"><summary><b style="color:var(--bad)">${p.length} ${p.length > 1 ? 'itens atrasados' : 'item atrasado'}</b> <span class="small muted">de dias anteriores (recupere no fim de semana)</span></summary><div class="stack" style="gap:6px;margin-top:8px">${p.slice(-40).reverse().map(x => `<div class="small muted" style="margin-top:4px">${fmtDataCurta(x.d)}</div>` + crItemHtml(x.d, x.i, x.it, mm, false)).join('')}${p.length > 40 ? `<p class="small muted">Mostrando os 40 mais recentes.</p>` : ''}</div></details>`;
+  }
+  return `<div class="card"><div class="row between"><div><div class="label">Seu cronograma</div><h2 style="margin-top:4px">${ehHoje ? 'Hoje' : DIAS_LONGOS[d0][0].toUpperCase() + DIAS_LONGOS[d0].slice(1)} · ${fmtDataCurta(v)}</h2></div>${nav}</div>${corpo}${atr}
+    <p class="small muted" style="margin:8px 0 0">Os itens de hoje são os blocos do ciclo. "Iniciar" liga o cronômetro no bloco; o ✓ marca como feito sem registrar tempo.</p></div>`;
+}
+function crCardPlano() {
+  if (!CR.dados) { crCarrega(); return ''; }
+  if (!P.crono) return '';
+  const mm = crMinMap(), h = hoje();
+  const linhas = CR_FASES.map(f => { let n = 0, ok = 0, min = 0; CR.dados.dias.forEach(x => { if (x.d < f.ini || x.d > f.fim) return; x.i.forEach((it, i) => { if (!it.m) return; n++; min += it.m; if (crFeito(x.d, i, it, mm)) ok++; }); }); const ag = h >= f.ini && h <= f.fim; return `<div class="row between" style="border-top:1px solid var(--line);padding-top:8px"><div style="min-width:0"><b>${esc(f.nome)}</b>${ag ? ' <span class="chip on">agora</span>' : ''}<div class="small muted">${fmtDataCurta(f.ini)} a ${fmtDataCurta(f.fim)} · ${n} itens · ${fmtMin(min)}</div></div><span class="chip ${ok === n && n ? 'good' : ''}">${pct(ok, n)}%</span></div>`; }).join('');
+  const atr = crPendentes(h).length;
+  return `<div class="card stack"><div class="row between"><div><div class="label">Cronograma da planilha</div><h2 style="margin-top:4px">${esc(CR.dados.nome)}</h2></div><button class="btn sm ${crOn() ? '' : 'primary'}" data-act="cr-liga">${crOn() ? 'Desligar' : 'Usar no ciclo'}</button></div>
+    <p class="small ink2" style="margin:0">${crOn() ? 'Ligado: o ciclo de cada dia é o que está na sua planilha para aquela data, e a fase atual segue as datas dela.' : 'Desligado: o ciclo volta às fases automáticas do app (lei seca por unidade).'}${atr ? ` <b style="color:var(--bad)">${atr} itens atrasados.</b>` : ''}</p>${linhas}</div>`;
+}
+
+const crInit = () => { if (CR.dados && !P.crono) { P.crono = { on: true, feitos: {}, dia: '' }; } };
+const _crHoje = RENDER.hoje; RENDER.hoje = () => { crInit(); if (CR.dados && crSinc()) save('plano'); return crCardHoje() + _crHoje(); };
+const _crPlano = RENDER.plano; RENDER.plano = () => { crInit(); if (CR.dados && crSinc()) save('plano'); return crCardPlano() + _crPlano(); };
+
+Object.assign(A, {
+  'cr-feito': el => { const id = el.dataset.id; P.crono.feitos[id] ? delete P.crono.feitos[id] : (P.crono.feitos[id] = 1); verificarCiclo(); save('plano'); const y = window.scrollY; render(); window.scrollTo(0, y); },
+  'cr-ver': el => { const n = +el.dataset.n; CR.ver = n === 0 ? null : addDias(CR.ver || hoje(), n); if (CR.ver === hoje()) CR.ver = null; render(); },
+  'cr-liga': () => {
+    if (!P.crono) P.crono = { on: false, feitos: {}, dia: '' };
+    P.crono.on = !P.crono.on; P.crono.dia = '';
+    if (P.crono.on) crSinc();
+    else { const fs = fasesTJSP6(); if (P.ativo === 'tjsp') P.fases = fs; else if (P.concursos && P.concursos.tjsp) P.concursos.tjsp.fases = fs; const f = P.fases[faseAtual().i] || P.fases[0]; P.ciclo.numero++; P.ciclo.blocos = comIds(f.blocos); P.ciclo.faseAplicada = f.id; }
+    save('plano'); render();
+  },
+  'cr-lei': async el => {
+    const lei = el.dataset.lei, k = String(el.dataset.k).toUpperCase();
+    await lsCarrega(); await lsCarregaLei(lei);
+    const u = LS.dados && LS.dados.unidades.find(x => x.lei === lei && lsExpande(x).includes(k));
+    if (u) { LSU.modo = 'edital'; LSU.unid = u.id; irPara('leiseca'); setTimeout(() => { const e = document.getElementById('art-' + k); if (e) e.scrollIntoView({ block: 'start' }); }, 400); }
+    else { LSU.modo = 'bib'; LSU.unid = null; LSU.lei = lei; LSU.q = 'art. ' + k; irPara('leiseca'); }
+  }
+});
