@@ -1,9 +1,9 @@
-/* ================= CRONOGRAMA PESSOAL (planilha TJSP OJ + ANPD) =================
+/* ================= PLANO DE ESTUDOS POR DATA (TJSP OJ + ANPD) =================
    Cada dia da planilha vira o ciclo do dia: os blocos de hoje são os itens daquela data.
    Progresso: minutos registrados no bloco (cronômetro ou registro manual) ou marcação "feito". */
 const CR = { dados: null, carregando: false, ver: null };
 const CR_FASES = [
-  { ini: '2026-12-12', fim: '2027-02-22', nome: '1ª passada do OJ + módulos da ANPD', desc: 'Lei seca do edital do OJ em blocos de 50 min, Português, CF e Adm, gerais do OJ e os três blocos da ANPD. Sábado: bateria/simulado ANPD. Domingo: bateria/simulado OJ.' },
+  { ini: '2026-12-13', fim: '2027-02-22', nome: '1ª passada do OJ + módulos da ANPD', desc: 'Lei seca do edital do OJ em blocos de 50 min, Português, CF e Adm, gerais do OJ e os três blocos da ANPD. Sábado: bateria/simulado ANPD. Domingo: bateria/simulado OJ.' },
   { ini: '2027-02-23', fim: '2027-03-14', nome: 'Revisão do OJ', desc: 'Cada bloco do OJ revisa artigos já vistos (flashcards + erros). Simulados completos aos domingos. Prova do OJ em 14/03 à tarde.' },
   { ini: '2027-03-15', fim: '2027-04-10', nome: 'ANPD final', desc: '8 h só de ANPD: os blocos do OJ viram questões Cebraspe. Domingo: simulado discursivo. Prova da ANPD em 10/04 (data provisória).' }
 ];
@@ -12,7 +12,7 @@ const crId = (d, i) => 'cr-' + d + '-' + i;
 const crDia = d => CR.dados && CR.dados.dias.find(x => x.d === d);
 async function crCarrega() {
   if (CR.dados || CR.carregando) return; CR.carregando = true;
-  try { CR.dados = await (await fetch('data/cronograma_tjsp.json')).json(); } catch (e) { CR.erro = 'Não consegui carregar o cronograma.'; }
+  try { CR.dados = await (await fetch('data/cronograma_tjsp.json')).json(); } catch (e) { CR.erro = 'Não consegui carregar o Plano.'; }
   CR.carregando = false;
   if (CR.dados && !P.crono) P.crono = { on: true, feitos: {}, dia: '' };
   if (crSinc()) { save('plano'); }
@@ -20,7 +20,7 @@ async function crCarrega() {
 }
 function crFasesApp() {
   const T = [bk('port', 'Português (45 min)', 45), bk('const', 'CF (30 min)', 30), bk('adm', 'Adm (30 min)', 30), bk('rev', 'OJ 1 · lei seca do dia (50 min)', 50), bk('rev', 'OJ 2 · lei seca do dia (50 min)', 50), bk('rev', 'OJ 3 · lei seca do dia (50 min)', 50), bk('rl', 'Gerais do OJ (30 min)', 30), bk('rev', 'Revisão e flashcards (45 min)', 45), bk('lgpd', 'ANPD 1 · LGPD e ANPD (60 min)', 60), bk('reg', 'ANPD 2 · regulação e leis (45 min)', 45), bk('info', 'ANPD 3 · TI sem programar (45 min)', 45)];
-  return CR_FASES.map((f, i) => ({ id: 'crono', nome: f.nome, semanas: i < 2 ? Math.ceil((difDias(f.fim, f.ini) + 1) / 7) : 0, desc: f.desc + ' Os blocos de cada dia vêm do seu cronograma.', blocos: T }));
+  return CR_FASES.map((f, i) => ({ id: 'crono', nome: f.nome, semanas: i < 2 ? Math.ceil((difDias(f.fim, f.ini) + 1) / 7) : 0, desc: f.desc + ' Os blocos de cada dia vêm do Plano.', blocos: T }));
 }
 function crSinc() { // monta o ciclo de hoje a partir da planilha; true se mudou algo
   if (!crOn() || !CR.dados) return false;
@@ -50,7 +50,7 @@ const _crVc = verificarCiclo;
 verificarCiclo = function () {
   if (!crOn() || !P.ciclo.blocos.some(b => /^cr-/.test(b.id))) return _crVc();
   const m = minPorBloco(), bl = P.ciclo.blocos;
-  if (bl.length && bl.every(b => (m[b.id] || 0) >= (+b.min || 0)) && P.crono.fechado !== P.crono.dia) { P.crono.fechado = P.crono.dia; P.ciclo.concluidos++; save('plano'); toast('Dia do cronograma concluído!', 'ouro'); return true; }
+  if (bl.length && bl.every(b => (m[b.id] || 0) >= (+b.min || 0)) && P.crono.fechado !== P.crono.dia) { P.crono.fechado = P.crono.dia; P.ciclo.concluidos++; save('plano'); toast('Plano do dia concluído!', 'ouro'); return true; }
   return false;
 };
 const _crFa = faseAtual;
@@ -84,7 +84,7 @@ function crCardHoje() {
   const nav = `<div class="row" style="gap:4px"><button class="btn sm" data-act="cr-ver" data-n="-1" ${v <= prim ? 'disabled' : ''} aria-label="Dia anterior">‹</button>${ehHoje ? '' : '<button class="btn sm" data-act="cr-ver" data-n="0">Hoje</button>'}<button class="btn sm" data-act="cr-ver" data-n="1" ${v >= ult ? 'disabled' : ''} aria-label="Próximo dia">›</button></div>`;
   const d0 = new Date(v + 'T12:00:00').getDay();
   let corpo;
-  if (!dia) corpo = `<p class="muted" style="margin:6px 0 0">${v < prim ? 'O cronograma começa em ' + fmtData(prim) + '.' : 'O cronograma terminou em ' + fmtData(ult) + '.'}</p>`;
+  if (!dia) corpo = `<p class="muted" style="margin:6px 0 0">${v < prim ? 'O Plano começa em ' + fmtData(prim) + '.' : 'O Plano termina em ' + fmtData(ult) + '.'}</p>`;
   else {
     const tot = dia.i.reduce((a, it) => a + it.m, 0), feitos = dia.i.filter((it, i) => it.m && crFeito(v, i, it, mm)), nIt = dia.i.filter(it => it.m).length;
     corpo = `<div class="small muted" style="margin:4px 0 6px">${esc(dia.f)} · ${feitos.length} de ${nIt} itens · ${fmtMin(tot)} planejados</div>
@@ -96,8 +96,8 @@ function crCardHoje() {
     const p = crPendentes(h);
     if (p.length) atr = `<details style="margin-top:10px"><summary><b style="color:var(--bad)">${p.length} ${p.length > 1 ? 'itens atrasados' : 'item atrasado'}</b> <span class="small muted">de dias anteriores (recupere no fim de semana)</span></summary><div class="stack" style="gap:6px;margin-top:8px">${p.slice(-40).reverse().map(x => `<div class="small muted" style="margin-top:4px">${fmtDataCurta(x.d)}</div>` + crItemHtml(x.d, x.i, x.it, mm, false)).join('')}${p.length > 40 ? `<p class="small muted">Mostrando os 40 mais recentes.</p>` : ''}</div></details>`;
   }
-  return `<div class="card"><div class="row between"><div><div class="label">Seu cronograma</div><h2 style="margin-top:4px">${ehHoje ? 'Hoje' : DIAS_LONGOS[d0][0].toUpperCase() + DIAS_LONGOS[d0].slice(1)} · ${fmtDataCurta(v)}</h2></div>${nav}</div>${corpo}${atr}
-    <p class="small muted" style="margin:8px 0 0">Os itens de hoje são os blocos do ciclo. "Iniciar" liga o cronômetro no bloco; o ✓ marca como feito sem registrar tempo.</p></div>`;
+  return `<div class="card"><div class="row between"><div><div class="label">Plano do dia</div><h2 style="margin-top:4px">${ehHoje ? 'Hoje' : DIAS_LONGOS[d0][0].toUpperCase() + DIAS_LONGOS[d0].slice(1)} · ${fmtDataCurta(v)}</h2></div>${nav}</div>${corpo}${atr}
+    <p class="small muted" style="margin:8px 0 0">Os itens de hoje são os blocos do ciclo (Início › Próximo bloco). "Iniciar" liga o cronômetro no bloco; o ✓ marca como feito sem registrar tempo.</p></div>`;
 }
 function crCardPlano() {
   if (!CR.dados) { crCarrega(); return ''; }
@@ -105,13 +105,13 @@ function crCardPlano() {
   const mm = crMinMap(), h = hoje();
   const linhas = CR_FASES.map(f => { let n = 0, ok = 0, min = 0; CR.dados.dias.forEach(x => { if (x.d < f.ini || x.d > f.fim) return; x.i.forEach((it, i) => { if (!it.m) return; n++; min += it.m; if (crFeito(x.d, i, it, mm)) ok++; }); }); const ag = h >= f.ini && h <= f.fim; return `<div class="row between" style="border-top:1px solid var(--line);padding-top:8px"><div style="min-width:0"><b>${esc(f.nome)}</b>${ag ? ' <span class="chip on">agora</span>' : ''}<div class="small muted">${fmtDataCurta(f.ini)} a ${fmtDataCurta(f.fim)} · ${n} itens · ${fmtMin(min)}</div></div><span class="chip ${ok === n && n ? 'good' : ''}">${pct(ok, n)}%</span></div>`; }).join('');
   const atr = crPendentes(h).length;
-  return `<div class="card stack"><div class="row between"><div><div class="label">Cronograma da planilha</div><h2 style="margin-top:4px">${esc(CR.dados.nome)}</h2></div><button class="btn sm ${crOn() ? '' : 'primary'}" data-act="cr-liga">${crOn() ? 'Desligar' : 'Usar no ciclo'}</button></div>
-    <p class="small ink2" style="margin:0">${crOn() ? 'Ligado: o ciclo de cada dia é o que está na sua planilha para aquela data, e a fase atual segue as datas dela.' : 'Desligado: o ciclo volta às fases automáticas do app (lei seca por unidade).'}${atr ? ` <b style="color:var(--bad)">${atr} itens atrasados.</b>` : ''}</p>${linhas}</div>`;
+  return `<div class="card stack"><div class="row between"><div><div class="label">Plano por data</div><h2 style="margin-top:4px">${esc(CR.dados.nome)}</h2></div><button class="btn sm ${crOn() ? '' : 'primary'}" data-act="cr-liga">${crOn() ? 'Desligar' : 'Usar no ciclo'}</button></div>
+    <p class="small ink2" style="margin:0">${crOn() ? 'Ligado: o ciclo de cada dia segue o Plano daquela data, e a fase atual segue as datas do Plano.' : 'Desligado: o ciclo volta às fases automáticas do app (lei seca por unidade).'}${atr ? ` <b style="color:var(--bad)">${atr} itens atrasados.</b>` : ''}</p>${linhas}</div>`;
 }
 
 const crInit = () => { if (CR.dados && !P.crono) { P.crono = { on: true, feitos: {}, dia: '' }; } };
-const _crHoje = RENDER.hoje; RENDER.hoje = () => { crInit(); if (CR.dados && crSinc()) save('plano'); return crCardHoje() + _crHoje(); };
-const _crPlano = RENDER.plano; RENDER.plano = () => { crInit(); if (CR.dados && crSinc()) save('plano'); return crCardPlano() + _crPlano(); };
+const _crHoje = RENDER.hoje; RENDER.hoje = () => { crInit(); if (!CR.dados) crCarrega(); else if (crSinc()) save('plano'); return _crHoje(); };
+const _crPlano = RENDER.plano; RENDER.plano = () => { crInit(); if (CR.dados && crSinc()) save('plano'); return `<div class="stack">${crCardPlano()}${crCardHoje()}${_crPlano()}</div>`; };
 
 Object.assign(A, {
   'cr-feito': el => { const id = el.dataset.id; P.crono.feitos[id] ? delete P.crono.feitos[id] : (P.crono.feitos[id] = 1); verificarCiclo(); save('plano'); const y = window.scrollY; render(); window.scrollTo(0, y); },
