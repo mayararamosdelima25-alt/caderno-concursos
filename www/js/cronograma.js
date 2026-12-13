@@ -29,14 +29,18 @@ function crSinc() { // monta o ciclo de hoje a partir da planilha; true se mudou
   const C = P.concursos && P.concursos.tjsp;
   const velho = fs => !fs || !fs[0] || fs[0].id !== 'crono' || fs[0].v !== CR_V;
   if (P.ativo === 'tjsp' ? velho(P.fases) : (C && velho(C.fases))) {
+    P.cfg.metaDia = 360; P.cfg.diasEstudo = [1, 2, 3, 4, 5, 6]; // 6 h, segunda a sábado
     if (P.ativo === 'tjsp') { P.fases = crFasesApp(); P.cfg.inicio = '2026-12-14'; } else if (C) { C.fases = crFasesApp(); C.inicio = '2026-12-14'; }
     mudou = true;
   }
-  const d = hoje(); if (P.crono.dia === d) return mudou;
-  const dia = crDia(d); P.crono.dia = d; P.ciclo.numero++; P.ciclo.faseAplicada = 'crono';
-  P.ciclo.blocos = dia ? dia.i.map((it, i) => ({ id: crId(d, i), disc: it.d, foco: it.t, min: it.m })).filter(b => b.min > 0) : [];
+  const d = hoje(); if (P.crono.dia === d && P.ciclo.faseAplicada === 'crono' && P.ciclo.blocos.length) return mudou;
+  // dia sem estudo (domingo, folga): o ciclo já vem montado com o próximo dia de estudo
+  const base = crProxDiaEstudo(d); P.crono.dia = d; P.crono.base = base ? base.d : ''; P.ciclo.numero++; P.ciclo.faseAplicada = 'crono';
+  P.ciclo.blocos = base ? base.i.map((it, i) => ({ id: crId(base.d, i), disc: it.d, foco: it.t, min: it.m })).filter(b => b.min > 0) : [];
   return true;
 }
+function crProxDiaEstudo(d) { return CR.dados ? CR.dados.dias.find(x => x.d >= d && x.i.some(it => it.m > 0)) : null; }
+function crItemDeId(id) { const m = String(id).match(/^cr-(\d{4}-\d{2}-\d{2})-(\d+)$/), dia = m && crDia(m[1]); return dia ? dia.i[+m[2]] : null; }
 function crMinMap() { const m = {}; SES.forEach(s => { if (s.bloco && /^cr-/.test(s.bloco)) m[s.bloco] = (m[s.bloco] || 0) + (s.min || 0); }); return m; }
 function crFeito(d, i, it, mm) { const id = crId(d, i); return !!(P.crono.feitos[id] || (it.m > 0 && (mm[id] || 0) >= it.m)); }
 function crPendentes(ate) { // itens de dias anteriores a "ate" ainda não feitos
@@ -47,13 +51,23 @@ function crPendentes(ate) { // itens de dias anteriores a "ate" ainda não feito
 
 /* ganchos no ciclo: marcação manual conta como bloco cumprido; o dia fecha uma vez */
 const _crMpb = minPorBloco;
-minPorBloco = function () { const m = _crMpb(); if (P.crono && P.crono.feitos) P.ciclo.blocos.forEach(b => { if (P.crono.feitos[b.id]) m[b.id] = Math.max(m[b.id] || 0, +b.min || 0); }); return m; };
+minPorBloco = function () { const m = _crMpb(); if (crOn()) Object.assign(m, crMinMap()); if (P.crono && P.crono.feitos) P.ciclo.blocos.forEach(b => { if (P.crono.feitos[b.id]) m[b.id] = Math.max(m[b.id] || 0, +b.min || 0); }); return m; };
 const _crVc = verificarCiclo;
 verificarCiclo = function () {
   if (!crOn() || !P.ciclo.blocos.some(b => /^cr-/.test(b.id))) return _crVc();
   const m = minPorBloco(), bl = P.ciclo.blocos;
   if (bl.length && bl.every(b => (m[b.id] || 0) >= (+b.min || 0)) && P.crono.fechado !== P.crono.dia) { P.crono.fechado = P.crono.dia; P.ciclo.concluidos++; save('plano'); toast('Plano do dia concluído!', 'ouro'); return true; }
   return false;
+};
+const _crPb = proximoBloco;
+proximoBloco = function () {
+  const nb = _crPb(); if (nb || !crOn() || !CR.dados) return nb;
+  const mm = crMinMap(), h = hoje();
+  for (const x of CR.dados.dias) {           // 1º atrasados (mais antigos primeiro), depois os próximos dias
+    if (x.d < '2026-12-13' || (P.crono.base && x.d === P.crono.base)) continue;
+    for (let i = 0; i < x.i.length; i++) { const it = x.i[i]; if (it.m > 0 && !crFeito(x.d, i, it, mm)) return { id: crId(x.d, i), disc: it.d, foco: it.t, min: it.m, cr: x.d < h ? 'atrasado' : 'adiantar', data: x.d }; }
+  }
+  return null;
 };
 const _crFa = faseAtual;
 faseAtual = function () {
@@ -65,7 +79,12 @@ faseAtual = function () {
 const _crPth = proxTopicoHtml;
 proxTopicoHtml = function (disc) {
   const nb = proximoBloco();
-  if (nb && /^cr-/.test(nb.id)) { const m = nb.id.match(/^cr-(\d{4}-\d{2}-\d{2})-(\d+)$/), dia = m && crDia(m[1]), it = dia && dia.i[+m[2]]; return it && it.l ? `<div class="row" style="margin:2px 0 6px"><button class="btn sm" data-act="cr-lei" data-lei="${it.l[0]}" data-k="${esc(it.l[1])}">Abrir na lei seca</button></div>` : ''; }
+  if (nb && /^cr-/.test(nb.id)) {
+    const it = crItemDeId(nb.id), dt = nb.id.slice(3, 13), h = hoje();
+    const aviso = dt < h ? `<span class="chip bad">atrasado de ${fmtDataCurta(dt)}</span>` : dt > h ? `<span class="chip">${P.crono.base === dt && !nb.cr ? 'próximo dia de estudo' : 'adiantando'}: ${fmtDataCurta(dt)}</span>` : '';
+    const lei = it && it.l ? `<button class="btn sm" data-act="cr-lei" data-lei="${it.l[0]}" data-k="${esc(it.l[1])}">Abrir na lei seca</button>` : '';
+    return aviso || lei ? `<div class="row" style="margin:2px 0 6px;gap:6px">${aviso}${lei}</div>` : '';
+  }
   return _crPth(disc);
 };
 
@@ -113,7 +132,7 @@ function crCardPlano() {
 
 const crInit = () => { if (CR.dados && !P.crono) { P.crono = { on: true, feitos: {}, dia: '' }; } };
 const _crHoje = RENDER.hoje; RENDER.hoje = () => { crInit(); if (!CR.dados) crCarrega(); else if (crSinc()) save('plano'); return _crHoje(); };
-const _crPlano = RENDER.plano; RENDER.plano = () => { crInit(); if (CR.dados && crSinc()) save('plano'); return `<div class="stack">${crCardPlano()}${crCardHoje()}${_crPlano()}</div>`; };
+const _crPlano = RENDER.plano; RENDER.plano = () => { crInit(); if (CR.dados && crSinc()) save('plano'); return `<div class="stack">${crCardPlano()}${crCardHoje()}${crOn() ? `<details class="card"><summary style="margin:0">Ciclo manual e fases (não precisa mexer: com o Plano ligado, o ciclo se monta sozinho todo dia)</summary><div style="margin-top:10px">${_crPlano()}</div></details>` : _crPlano()}</div>`; };
 
 Object.assign(A, {
   'cr-feito': el => { const id = el.dataset.id; P.crono.feitos[id] ? delete P.crono.feitos[id] : (P.crono.feitos[id] = 1); verificarCiclo(); save('plano'); const y = window.scrollY; render(); window.scrollTo(0, y); },

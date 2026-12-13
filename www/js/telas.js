@@ -168,7 +168,7 @@ RENDER.hoje = () => {
   <div class="card"><div class="row between" style="align-items:flex-start"><div><div class="label">Fase atual</div><h3 style="margin-top:4px">${esc(fs.nome)}${fa.antes ? ` · começa em ${difDias(P.cfg.inicio, hoje())} dia${difDias(P.cfg.inicio, hoje()) > 1 ? 's' : ''}` : fa.de ? ` · semana ${fa.sem} de ${fa.de}` : ''}</h3><div class="small muted" style="margin-top:4px">${esc(fs.desc)}</div></div>${aplicada ? '<span class="chip good">no ciclo</span>' : `<button class="btn sm primary" data-act="fase-aplica" data-id="${fs.id}">Aplicar ao ciclo</button>`}</div></div>
   <div class="grid g2">
     <div class="card">
-      <div class="row between"><h2>Ciclo ${P.ciclo.numero}</h2><button class="btn sm" data-go="plano">Editar ciclo</button></div>
+      <div class="row between"><h2>${typeof crOn === 'function' && crOn() && P.crono.base ? (P.crono.base === hoje() ? 'Ciclo de hoje' : 'Ciclo de ' + fmtDataCurta(P.crono.base)) : 'Ciclo ' + P.ciclo.numero}</h2><button class="btn sm" data-go="plano">${typeof crOn === 'function' && crOn() ? 'Ver Plano' : 'Editar ciclo'}</button></div>
       ${dial()}
       <div class="legend" style="margin-top:10px">${P.disciplinas.filter(d => P.ciclo.blocos.some(b => b.disc === d.id)).map(d => `<span><i class="dot" style="--c:var(--s${d.cor})"></i>${esc(d.nome)}</span>`).join('')}</div>
     </div>
