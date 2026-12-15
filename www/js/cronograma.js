@@ -60,13 +60,13 @@ verificarCiclo = function () {
   return false;
 };
 const _crPb = proximoBloco;
-proximoBloco = function () {
-  const nb = _crPb(); if (nb || !crOn() || !CR.dados) return nb;
-  const mm = crMinMap(), h = hoje();
-  for (const x of CR.dados.dias) {           // 1º atrasados (mais antigos primeiro), depois os próximos dias
-    if (x.d < '2026-12-13' || (P.crono.base && x.d === P.crono.base)) continue;
-    for (let i = 0; i < x.i.length; i++) { const it = x.i[i]; if (it.m > 0 && !crFeito(x.d, i, it, mm)) return { id: crId(x.d, i), disc: it.d, foco: it.t, min: it.m, cr: x.d < h ? 'atrasado' : 'adiantar', data: x.d }; }
-  }
+proximoBloco = function () { // com o Plano ligado, o próximo bloco vem direto do Plano: dia do ciclo → atrasados → próximos dias
+  if (!crOn() || !CR.dados) return _crPb();
+  const mm = crMinMap(), h = hoje(), base = P.crono.base || h;
+  const item = (x, i) => { const it = x.i[i]; return { id: crId(x.d, i), disc: it.d, foco: it.t, min: it.m, data: x.d }; };
+  const pend = x => x.i.findIndex((it, i) => it.m > 0 && !crFeito(x.d, i, it, mm));
+  const db = crDia(base); if (db) { const i = pend(db); if (i >= 0) return item(db, i); }
+  for (const x of CR.dados.dias) { if (x.d < '2026-12-13' || x.d === base) continue; const i = pend(x); if (i >= 0) return item(x, i); }
   return null;
 };
 const _crFa = faseAtual;
@@ -95,7 +95,7 @@ function crItemHtml(d, i, it, mm, ehHoje) {
     <button class="btn sm ${ok ? 'primary' : ''}" data-act="cr-feito" data-id="${id}" aria-label="${ok ? 'Desmarcar' : 'Marcar como feito'}" title="Marcar como feito (sem registrar tempo)" style="min-width:36px">${ok ? '✓' : ''}</button>
     <div style="flex:1;min-width:0"><div style="${ok ? 'text-decoration:line-through;color:var(--muted)' : ''}"><i class="dot" style="--c:${discCor(it.d)};margin-right:6px"></i>${esc(it.t)}</div>
       <div class="small muted">${esc(discNome(it.d))} · ${fmtMin(it.m)}${f ? ` · ${fmtMin(f)} registrados` : ''}</div></div>
-    <div class="row" style="gap:4px">${it.l ? `<button class="btn sm ghost" data-act="cr-lei" data-lei="${it.l[0]}" data-k="${esc(it.l[1])}">Lei seca</button>` : ''}${ehHoje && !ok ? `<button class="btn sm" data-act="t-inicia" data-disc="${it.d}" data-bloco="${id}">Iniciar</button>` : ''}</div></div>`;
+    <div class="row" style="gap:4px">${it.l ? `<button class="btn sm ghost" data-act="cr-lei" data-lei="${it.l[0]}" data-k="${esc(it.l[1])}" data-bloco="${ok ? '' : id}" data-disc="${it.d}" title="Abre a lei seca e liga o cronômetro neste bloco">Lei seca</button>` : ''}${ok ? '' : T.on && T.bloco === id ? '<span class="chip on">estudando</span>' : `<button class="btn sm primary" data-act="t-inicia" data-disc="${it.d}" data-bloco="${id}">Iniciar</button>`}</div></div>`;
 }
 function crCardHoje() {
   if (!CR.dados) { crCarrega(); return ''; }
@@ -118,7 +118,7 @@ function crCardHoje() {
     if (p.length) atr = `<details style="margin-top:10px"><summary><b style="color:var(--bad)">${p.length} ${p.length > 1 ? 'itens atrasados' : 'item atrasado'}</b> <span class="small muted">de dias anteriores (recupere no fim de semana)</span></summary><div class="stack" style="gap:6px;margin-top:8px">${p.slice(-40).reverse().map(x => `<div class="small muted" style="margin-top:4px">${fmtDataCurta(x.d)}</div>` + crItemHtml(x.d, x.i, x.it, mm, false)).join('')}${p.length > 40 ? `<p class="small muted">Mostrando os 40 mais recentes.</p>` : ''}</div></details>`;
   }
   return `<div class="card"><div class="row between"><div><div class="label">Plano do dia</div><h2 style="margin-top:4px">${ehHoje ? 'Hoje' : DIAS_LONGOS[d0][0].toUpperCase() + DIAS_LONGOS[d0].slice(1)} · ${fmtDataCurta(v)}</h2></div>${nav}</div>${corpo}${atr}
-    <p class="small muted" style="margin:8px 0 0">Os itens de hoje são os blocos do ciclo (Início › Próximo bloco). "Iniciar" liga o cronômetro no bloco; o ✓ marca como feito sem registrar tempo.</p></div>`;
+    <p class="small muted" style="margin:8px 0 0">"Iniciar" (aqui ou no Início) liga o mesmo cronômetro no bloco; "Lei seca" abre os artigos e também liga o cronômetro. O ✓ conclui o bloco: se o cronômetro estiver rodando nele, registra o tempo; se não houver tempo registrado, registra o tempo planejado (dá para editar no Histórico).</p></div>`;
 }
 function crCardPlano() {
   if (!CR.dados) { crCarrega(); return ''; }
@@ -135,7 +135,19 @@ const _crHoje = RENDER.hoje; RENDER.hoje = () => { crInit(); if (!CR.dados) crCa
 const _crPlano = RENDER.plano; RENDER.plano = () => { crInit(); if (CR.dados && crSinc()) save('plano'); return `<div class="stack">${crCardPlano()}${crCardHoje()}${crOn() ? `<details class="card"><summary style="margin:0">Ciclo manual e fases (não precisa mexer: com o Plano ligado, o ciclo se monta sozinho todo dia)</summary><div style="margin-top:10px">${_crPlano()}</div></details>` : _crPlano()}</div>`; };
 
 Object.assign(A, {
-  'cr-feito': el => { const id = el.dataset.id; P.crono.feitos[id] ? delete P.crono.feitos[id] : (P.crono.feitos[id] = 1); verificarCiclo(); save('plano'); const y = window.scrollY; render(); window.scrollTo(0, y); },
+  'cr-feito': el => {
+    const id = el.dataset.id, it = crItemDeId(id); if (!it) return;
+    if (P.crono.feitos[id]) { // desmarcar: tira o tempo que o ✓ lançou
+      delete P.crono.feitos[id]; for (let k = SES.length - 1; k >= 0; k--) if (SES[k].bloco === id && SES[k].auto === 'cr') SES.splice(k, 1);
+      save('sessoes'); save('plano'); const y = window.scrollY; render(); window.scrollTo(0, y); return;
+    }
+    P.crono.feitos[id] = 1;
+    if (T.on && T.bloco === id) { save('plano'); A['t-para'](); return; } // cronômetro neste bloco: para e abre o registro com o tempo real
+    const ja = crMinMap()[id] || 0;
+    if (ja < it.m) { SES.push({ id: uid('s'), ciclo: P.ciclo.numero, data: hoje(), cat: 'Teoria', disc: it.d, bloco: id, min: it.m - ja, topico: it.t.split(' — ')[0].slice(0, 140), topicoId: '', material: 'Plano (marcado como concluído)', fim: false, ac: '', er: '', p0: '', p1: '', nota: '', conta: true, auto: 'cr', revs: (P.cfg.rev || []).map(n => ({ id: uid('r'), int: n, due: addDias(hoje(), n), feita: null })) }); SES.sort((a, b) => a.data < b.data ? 1 : a.data > b.data ? -1 : 0); save('sessoes'); }
+    verificarCiclo(); save('plano'); if (ja < it.m && typeof ganharXP === 'function') ganharXP(it.m - ja, { min: it.m - ja }, 'estudo');
+    const y = window.scrollY; render(); window.scrollTo(0, y);
+  },
   'cr-ver': el => { const n = +el.dataset.n; CR.ver = n === 0 ? null : addDias(CR.ver || hoje(), n); if (CR.ver === hoje()) CR.ver = null; render(); },
   'cr-liga': () => {
     if (!P.crono) P.crono = { on: false, feitos: {}, dia: '' };
@@ -146,6 +158,7 @@ Object.assign(A, {
   },
   'cr-lei': async el => {
     const lei = el.dataset.lei, k = String(el.dataset.k).toUpperCase();
+    if (el.dataset.bloco && !(T.on && T.bloco === el.dataset.bloco)) iniciarTimer(el.dataset.disc, el.dataset.bloco);
     await lsCarrega(); await lsCarregaLei(lei);
     const u = LS.dados && LS.dados.unidades.find(x => x.lei === lei && lsExpande(x).includes(k));
     if (u) { LSU.modo = 'edital'; LSU.unid = u.id; irPara('leiseca'); setTimeout(() => { const e = document.getElementById('art-' + k); if (e) e.scrollIntoView({ block: 'start' }); }, 400); }

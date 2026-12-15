@@ -322,3 +322,23 @@ main{padding-bottom:20px}
 .cmp{display:grid;grid-template-columns:1fr;gap:4px;padding:10px 0;border-top:2px solid var(--line);cursor:pointer}
 .cmp-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #qz-clock.bad{background:var(--bad-soft);color:var(--bad);border-color:#F4B4B6}
+/* tesoura */
+.alt{position:relative;transition:transform .12s}
+.alt .tes{margin-left:auto;flex:none;border:0;background:transparent;color:var(--muted);font-size:1.15rem;line-height:1;padding:2px 6px;border-radius:8px;cursor:pointer;opacity:.55}
+.alt .tes:hover{opacity:1;background:var(--paper)}
+.alt.cortada{opacity:.5;background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(0,0,0,.03) 8px 16px)}
+.alt.cortada span{text-decoration:line-through;text-decoration-thickness:2px}
+.alt.cortada .tes{opacity:1;color:var(--bad)}
+/* gráfico de colunas: não herdar o espaçamento da coluna do layout (.col) */
+.cols .col{padding:0!important;margin:0!important;max-width:none!important}
+.cols .col .n{font-size:.7rem;color:var(--muted);margin-bottom:2px;font-variant-numeric:tabular-nums}
+/* mnemônicos, anotações e resumos */
+.mn-m{font-size:1.25rem;font-weight:900;color:var(--accent);letter-spacing:.02em;line-height:1.35}
+.mn-b{border-color:#facc15!important;background:#fef9c3!important}
+.nota{background:#eff6ff;border-left:4px solid #3b82f6;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:.92rem;line-height:1.5}
+button.chip{cursor:pointer;border:1px solid var(--line)}
+.rs-item{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;cursor:pointer;width:100%}
+.rs-cor{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}
+.rs-cor.on{box-shadow:0 0 0 3px var(--accent)}
+#rs-cv{display:block;background:#fff;border:1px solid var(--line);border-radius:8px;background-image:repeating-linear-gradient(#fff 0 31px,#eef2f7 31px 32px)}
+.rs-ferr select{width:auto}

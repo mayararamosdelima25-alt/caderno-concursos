@@ -1,7 +1,7 @@
 /* ================= AJUSTES: sincronização, backup, dados da versão antiga ================= */
-const APP_VERSAO = '3.4.1';
+const APP_VERSAO = '3.5.0';
 let AJ = { msg: '', msgB: '', uso: '' };
-function backupObj() { return { app: 'caderno-concursos', versao: APP_VERSAO, data: new Date().toISOString(), plano: P, sessoes: SES, simulados: SIM, banco: BANCO, discursiva: DS, qstat: QST, caderno: CD, flash: FC, jogo: JG }; }
+function backupObj() { return { app: 'caderno-concursos', versao: APP_VERSAO, data: new Date().toISOString(), plano: P, sessoes: SES, simulados: SIM, banco: BANCO, discursiva: DS, qstat: QST, caderno: CD, flash: FC, jogo: JG, qlog: typeof QL !== 'undefined' ? QL : null, mnemo: typeof MN !== 'undefined' ? MN : null, resumos: typeof RS !== 'undefined' ? RS : null }; }
 function restaurarBackup(o) {
   if (!o || !o.plano || !Array.isArray(o.sessoes)) throw new Error('formato');
   APPLY.plano(o.plano); APPLY.sessoes({ lista: o.sessoes });
@@ -12,6 +12,7 @@ function restaurarBackup(o) {
   if (o.caderno) APPLY.caderno(o.caderno);
   if (o.flash) APPLY.flash(o.flash);
   if (o.jogo) APPLY.jogo(o.jogo);
+  ['qlog', 'mnemo', 'resumos'].forEach(k => { if (o[k] && APPLY[k]) APPLY[k](o[k]); });
   migrarV4();
   Object.keys(DOCS).forEach(save);
 }

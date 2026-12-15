@@ -91,7 +91,7 @@ RENDER.flashcards = () => {
   <div class="card"><h3>Baralhos</h3>
     ${ds.length ? `<div class="scroll-x"><table><thead><tr><th>Baralho</th><th style="text-align:right">Novos</th><th style="text-align:right">Aprend.</th><th style="text-align:right">Revisar</th><th></th></tr></thead><tbody>${ds.map(d => `<tr><td><b>${esc(d.nome)}</b><div class="small muted">${d.total} cartões</div></td><td class="num" style="text-align:right;color:var(--accent)">${d.novos}</td><td class="num" style="text-align:right;color:var(--bad)">${d.learn}</td><td class="num" style="text-align:right;color:var(--good)">${d.rev}</td><td style="text-align:right"><button class="btn sm ${d.novos + d.learn + d.rev ? 'primary' : ''}" data-act="fc-estudar" data-deck="${esc(d.nome)}" ${d.novos + d.learn + d.rev ? '' : 'disabled'}>Estudar</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Nenhum cartão ainda. Comece adicionando um baralho pronto abaixo, crie os seus ou transforme erros do caderno em cartões.</div>'}
   </div>
-  <div class="card"><h3>Previsão de revisões, próximos 7 dias</h3>${colunas(prev, { h: 90 })}</div>
+  <div class="card"><h3>Previsão de revisões, próximos 7 dias</h3>${colunas(prev, { h: 110, num: true })}</div>
   <div class="card stack"><h3>Baralhos prontos</h3><p class="small ink2" style="margin:0">Escritos a partir dos resumos da aba Teoria e da lei seca. Ao adicionar, os cartões entram como novos (${FC.cfg.novosDia} novos por dia, ajustável abaixo). Adicionar de novo não duplica.</p>
     <div id="fc-base">${fcBaseHtml()}</div></div>
   <div class="card stack"><h3>Importar e exportar</h3>

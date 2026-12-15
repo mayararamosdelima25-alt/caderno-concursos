@@ -84,11 +84,63 @@ const CONQ = [
   { id: 'lt10', nome: 'Leitor de lei seca', desc: 'Leia 10 resumos ou vídeos', ic: '§', ok: t => t.lt >= 10 },
   { id: 'ciclo', nome: 'Volta completa', desc: 'Complete um ciclo de estudos', ic: '◔', ok: () => P.ciclo.concluidos >= 1 },
   { id: 'n5', nome: 'Nível 5', desc: 'Alcance o nível 5', ic: 'N5', ok: () => nivelDe(JG.xp) >= 5 },
-  { id: 'n10', nome: 'Nível 10', desc: 'Alcance o nível 10', ic: 'N10', ok: () => nivelDe(JG.xp) >= 10 }
+  { id: 'n10', nome: 'Nível 10', desc: 'Alcance o nível 10', ic: 'N10', ok: () => nivelDe(JG.xp) >= 10 },
+  // v3.5: mais conquistas
+  { id: 'q50', nome: 'Meia centena', desc: 'Responda 50 questões', ic: '50', ok: t => t.q >= 50 },
+  { id: 'q500', nome: 'Quinhentas', desc: 'Responda 500 questões', ic: '500', ok: t => t.q >= 500 },
+  { id: 'q2500', nome: 'Banca nenhuma me assusta', desc: 'Responda 2.500 questões', ic: '2,5k', ok: t => t.q >= 2500 },
+  { id: 'q5000', nome: 'Lenda das questões', desc: 'Responda 5.000 questões', ic: '5k', ok: t => t.q >= 5000 },
+  { id: 'qa100', nome: 'Cem acertos', desc: 'Acerte 100 questões', ic: '✓', ok: t => t.qa >= 100 },
+  { id: 'qa2000', nome: 'Atirador de elite', desc: 'Acerte 2.000 questões', ic: '✓✓', ok: t => t.qa >= 2000 },
+  { id: 'qd50', nome: 'Dia produtivo', desc: '50 questões em um dia', ic: '50/d', ok: () => Object.values(JG.dias).some(d => (d.q || 0) >= 50) },
+  { id: 'qd100', nome: 'Rajada', desc: '100 questões em um dia', ic: '100/d', ok: () => Object.values(JG.dias).some(d => (d.q || 0) >= 100) },
+  { id: 'qp80', nome: 'Precisão', desc: '80% de acerto em um dia com 20+ questões', ic: '80%', ok: () => Object.values(JG.dias).some(d => (d.q || 0) >= 20 && d.qa / d.q >= .8) },
+  { id: 'qp90', nome: 'Quase perfeito', desc: '90% de acerto em um dia com 30+ questões', ic: '90%', ok: () => Object.values(JG.dias).some(d => (d.q || 0) >= 30 && d.qa / d.q >= .9) },
+  { id: 's14', nome: 'Duas semanas', desc: 'Ofensiva de 14 dias', ic: '14', ok: () => jgStreak() >= 14 },
+  { id: 's60', nome: 'Hábito formado', desc: 'Ofensiva de 60 dias', ic: '60', ok: () => jgStreak() >= 60 },
+  { id: 's180', nome: 'Meio ano', desc: 'Ofensiva de 180 dias', ic: '180', ok: () => jgStreak() >= 180 },
+  { id: 'min1', nome: 'Primeiro passo', desc: 'Registre a primeira sessão de estudo', ic: '▶', ok: t => t.min >= 1 },
+  { id: 'min3000', nome: '50 horas', desc: 'Estude 50 horas registradas', ic: '50h', ok: t => t.min >= 3000 },
+  { id: 'min12000', nome: '200 horas', desc: 'Estude 200 horas registradas', ic: '200h', ok: t => t.min >= 12000 },
+  { id: 'min30000', nome: '500 horas', desc: 'Estude 500 horas registradas', ic: '500h', ok: t => t.min >= 30000 },
+  { id: 'dia6h', nome: 'Meta cheia', desc: 'Estude 6 horas em um dia', ic: '6h', ok: () => Object.values(JG.dias).some(d => (d.min || 0) >= 360) },
+  { id: 'sem30', nome: 'Semana de 30 horas', desc: '30 horas de estudo em 7 dias seguidos', ic: '30h', ok: () => { const ds = Object.keys(JG.dias).sort(); return ds.some(d0 => { let m = 0; for (let i = 0; i < 7; i++) m += (JG.dias[addDias(d0, i)] || {}).min || 0; return m >= 1800; }); } },
+  { id: 'madr', nome: 'Madrugador', desc: 'Salve uma sessão de estudo antes das 7h', ic: '☀', ok: () => SES.some(s => s.hora && s.hora < '07:00') },
+  { id: 'coruja', nome: 'Coruja', desc: 'Salve uma sessão de estudo depois das 22h', ic: '☾', ok: () => SES.some(s => s.hora && s.hora >= '22:00') },
+  { id: 'plano1', nome: 'Plano em dia', desc: 'Conclua todos os blocos de um dia do Plano', ic: '☑', ok: () => { if (typeof CR === 'undefined' || !CR.dados || typeof crMinMap !== 'function') return false; const mm = crMinMap(); return CR.dados.dias.some(x => x.d <= hoje() && x.i.some(it => it.m > 0) && x.i.every((it, i) => !(it.m > 0) || crFeito(x.d, i, it, mm))); } },
+  { id: 'plano50', nome: 'Bloco a bloco', desc: 'Conclua 50 blocos do Plano', ic: '50▦', ok: () => Object.keys((P.crono || {}).feitos || {}).length >= 50 || (typeof crMinMap === 'function' && typeof CR !== 'undefined' && CR.dados ? (() => { const mm = crMinMap(); let n = 0; CR.dados.dias.forEach(x => x.i.forEach((it, i) => { if (it.m > 0 && crFeito(x.d, i, it, mm)) n++; })); return n >= 50; })() : false) },
+  { id: 'fc100', nome: 'Cem cartões', desc: 'Revise 100 flashcards', ic: '▣100', ok: t => t.fc >= 100 },
+  { id: 'fc2000', nome: 'Memória de elefante', desc: 'Revise 2.000 flashcards', ic: '▣2k', ok: t => t.fc >= 2000 },
+  { id: 'fcd100', nome: 'Sessão de flashcards', desc: 'Revise 100 flashcards em um dia', ic: '▣/d', ok: () => Object.values(JG.dias).some(d => (d.fc || 0) >= 100) },
+  { id: 'fccria', nome: 'Autor de cartões', desc: 'Crie 20 flashcards seus', ic: '✚', ok: () => FC.cards.filter(c => !c.base).length >= 20 },
+  { id: 'fcmad', nome: 'Cartões maduros', desc: 'Tenha 100 flashcards com intervalo de 21+ dias', ic: '⌛', ok: () => FC.cards.filter(c => c.st === 'review' && c.ivl >= 21).length >= 100 },
+  { id: 'cd10', nome: 'Encarando os erros', desc: 'Revise 10 itens do caderno de erros', ic: '↺10', ok: t => t.cd >= 10 },
+  { id: 'cd200', nome: 'Erro vira acerto', desc: 'Revise 200 itens do caderno de erros', ic: '↺200', ok: t => t.cd >= 200 },
+  { id: 'cddom', nome: 'Dominei', desc: 'Marque 25 itens do caderno como dominados', ic: '★', ok: () => CD.itens.filter(x => x.dom).length >= 25 },
+  { id: 'lei50', nome: 'Leitor de artigos', desc: 'Marque 50 artigos da lei seca como lidos', ic: '§50', ok: () => Object.values(P.lsLidos || {}).reduce((a, l) => a + l.filter(k => k !== '*').length, 0) >= 50 },
+  { id: 'lei300', nome: 'Lei seca na veia', desc: 'Marque 300 artigos da lei seca como lidos', ic: '§300', ok: () => Object.values(P.lsLidos || {}).reduce((a, l) => a + l.filter(k => k !== '*').length, 0) >= 300 },
+  { id: 'lei1000', nome: 'Vade mecum ambulante', desc: 'Marque 1.000 artigos da lei seca como lidos', ic: '§1k', ok: () => Object.values(P.lsLidos || {}).reduce((a, l) => a + l.filter(k => k !== '*').length, 0) >= 1000 },
+  { id: 'lt50', nome: 'Rato de biblioteca', desc: 'Leia 50 resumos ou vídeos', ic: '§§', ok: t => t.lt >= 50 },
+  { id: 'mn1', nome: 'Truque de memória', desc: 'Crie seu primeiro mnemônico', ic: '💡', ok: () => typeof MN !== 'undefined' && MN.meus.length >= 1 },
+  { id: 'mn10', nome: 'Fábrica de mnemônicos', desc: 'Crie 10 mnemônicos', ic: '💡10', ok: () => typeof MN !== 'undefined' && MN.meus.length >= 10 },
+  { id: 'an10', nome: 'Lei comentada', desc: 'Faça 10 anotações em artigos', ic: '✎', ok: () => typeof MN !== 'undefined' && Object.keys(MN.notas).length >= 10 },
+  { id: 'rs1', nome: 'Primeiro resumo', desc: 'Crie um resumo na aba Resumos', ic: '✍', ok: () => typeof RS !== 'undefined' && RS.lista.some(r => r.tracos.length || (r.texto || '').length > 30) },
+  { id: 'rs10', nome: 'Caderno cheio', desc: 'Crie 10 resumos', ic: '✍10', ok: () => typeof RS !== 'undefined' && RS.lista.filter(r => r.tracos.length || (r.texto || '').length > 30).length >= 10 },
+  { id: 'sim1', nome: 'Primeiro simulado', desc: 'Termine um simulado', ic: '⏱', ok: () => SIM.tentativas.length >= 1 },
+  { id: 'sim5', nome: 'Treino de prova', desc: 'Termine 5 simulados', ic: '⏱5', ok: () => SIM.tentativas.length >= 5 },
+  { id: 'ds25', nome: 'Redator', desc: 'Salve 25 discursivas', ic: '¶25', ok: t => t.ds >= 25 },
+  { id: 'ciclo5', nome: 'Cinco voltas', desc: 'Complete 5 ciclos de estudos', ic: '◔5', ok: () => P.ciclo.concluidos >= 5 },
+  { id: 'n20', nome: 'Nível 20', desc: 'Alcance o nível 20', ic: 'N20', ok: () => nivelDe(JG.xp) >= 20 },
+  { id: 'n30', nome: 'Nível 30', desc: 'Alcance o nível 30', ic: 'N30', ok: () => nivelDe(JG.xp) >= 30 },
+  { id: 'xp10k', nome: '10 mil XP', desc: 'Acumule 10.000 XP', ic: 'XP', ok: () => JG.xp >= 10000 },
+  { id: 'xp50k', nome: '50 mil XP', desc: 'Acumule 50.000 XP', ic: 'XP+', ok: () => JG.xp >= 50000 },
+  { id: 'dias30', nome: '30 dias de estudo', desc: 'Estude em 30 dias diferentes', ic: '▦30', ok: () => Object.values(JG.dias).filter(d => (d.xp || 0) > 0).length >= 30 },
+  { id: 'dias100', nome: '100 dias de estudo', desc: 'Estude em 100 dias diferentes', ic: '▦100', ok: () => Object.values(JG.dias).filter(d => (d.xp || 0) > 0).length >= 100 },
+  { id: 'missao', nome: 'Missão cumprida', desc: 'Cumpra todas as missões de um dia', ic: '⚑', ok: () => Object.values(JG.missoesOk || {}).some(l => l.length >= 3) }
 ];
 function checarConquistas() {
   const t = totais(), novos = [];
-  CONQ.forEach(c => { if (!JG.conq[c.id] && c.ok(t)) { JG.conq[c.id] = hoje(); novos.push(c); } });
+  CONQ.forEach(c => { let ok = false; try { ok = !JG.conq[c.id] && c.ok(t); } catch (e) { } if (ok) { JG.conq[c.id] = hoje(); novos.push(c); } });
   // a cada 7 dias de ofensiva, ganha um bloqueio (máximo 2)
   const s = jgStreak(); const k = 'cong' + Math.floor(s / 7);
   if (s >= 7 && !JG.conq[k] && JG.cong < 2) { JG.conq[k] = hoje(); JG.cong++; setTimeout(() => toast('Você ganhou um bloqueio de ofensiva: cobre um dia perdido.', 'azul'), 600); }
@@ -157,9 +209,9 @@ function icone(n, s = 24) {
 /* ---------- navegação: barra inferior (celular/tablet em pé) e trilho lateral (tablet deitado) ---------- */
 const GRUPOS = [
   { id: 'inicio', nome: 'Início', ic: 'casa', abas: [['hoje', 'Hoje']] },
-  { id: 'estudar', nome: 'Estudar', ic: 'livro', abas: [['plano', 'Plano'], ['teoria', 'Teoria']] },
+  { id: 'estudar', nome: 'Estudar', ic: 'livro', abas: [['plano', 'Plano'], ['teoria', 'Teoria'], ['resumos', 'Resumos']] },
   { id: 'praticar', nome: 'Praticar', ic: 'alvo', abas: [['questoes', 'Questões'], ['simulados', 'Simulados'], ['discursiva', 'Discursiva']] },
-  { id: 'revisar', nome: 'Revisar', ic: 'cartas', abas: [['flashcards', 'Flashcards'], ['caderno', 'Caderno de erros'], ['revisoes', 'Revisões']] },
+  { id: 'revisar', nome: 'Revisar', ic: 'cartas', abas: [['flashcards', 'Flashcards'], ['mnemonicos', 'Mnemônicos'], ['caderno', 'Caderno de erros'], ['revisoes', 'Revisões']] },
   { id: 'perfil', nome: 'Perfil', ic: 'pessoa', abas: [['perfil', 'Conquistas'], ['estatisticas', 'Estatísticas'], ['historico', 'Histórico'], ['edital', 'Concursos'], ['ajustes', 'Ajustes']] }
 ];
 const grupoDe = a => GRUPOS.find(g => g.abas.some(x => x[0] === a)) || GRUPOS[0];

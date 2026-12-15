@@ -91,7 +91,7 @@ function iniciarTimer(disc, bloco) {
 const confirm_ = () => true; // confirm() é bloqueado no frame; a substituição é imediata
 
 /* ================= roteador ================= */
-const ABAS = [['hoje', 'Hoje'], ['plano', 'Plano'], ['teoria', 'Teoria'], ['questoes', 'Questões'], ['flashcards', 'Flashcards'], ['caderno', 'Caderno de erros'], ['discursiva', 'Discursiva'], ['simulados', 'Simulados e provas'], ['revisoes', 'Revisões'], ['historico', 'Histórico'], ['estatisticas', 'Estatísticas'], ['edital', 'Concursos e edital'], ['ajustes', 'Ajustes']];
+const ABAS = [['hoje', 'Hoje'], ['plano', 'Plano'], ['teoria', 'Teoria'], ['questoes', 'Questões'], ['flashcards', 'Flashcards'], ['mnemonicos', 'Mnemônicos'], ['resumos', 'Resumos'], ['caderno', 'Caderno de erros'], ['discursiva', 'Discursiva'], ['simulados', 'Simulados e provas'], ['revisoes', 'Revisões'], ['historico', 'Histórico'], ['estatisticas', 'Estatísticas'], ['edital', 'Concursos e edital'], ['ajustes', 'Ajustes']];
 const RENDER = {};
 let aba = 'hoje';
 function irPara(a) { if (location.hash !== '#' + a) location.hash = '#' + a; else render(); }
@@ -133,10 +133,10 @@ function dial() {
     <text x="120" y="156" text-anchor="middle" font-size="12" style="fill:var(--muted);font-family:var(--body)">de ${fmtMin(tot)}</text>
   </svg>`;
 }
-function colunas(items, { meta, h = 150 } = {}) {
+function colunas(items, { meta, h = 150, num = false } = {}) {
   const max = Math.max(1, meta ? meta * 1.25 : 0, ...items.map(i => i.v));
   const linha = meta ? `<div class="meta-line" style="bottom:${(meta / max * (h - 8)).toFixed(1)}px"><em>meta ${fmtMin(meta)}</em></div>` : '';
-  return `<div class="cols" style="height:${h}px">${linha}${items.map(i => `<div class="col ${i.hoje ? 'hoje' : ''}" data-tip="${esc(i.tip)}"><div class="b" style="height:${(i.v / max * (h - 8)).toFixed(1)}px;${i.c ? '--c:' + i.c : ''}"></div></div>`).join('')}</div>
+  return `<div class="cols" style="height:${h}px">${linha}${items.map(i => `<div class="col ${i.hoje ? 'hoje' : ''}" data-tip="${esc(i.tip)}">${num ? `<span class="n">${i.v || ''}</span>` : ''}<div class="b" style="height:${(i.v / max * (h - 8)).toFixed(1)}px;${i.c ? '--c:' + i.c : ''}"></div></div>`).join('')}</div>
   <div class="cols-lbl">${items.map(i => `<span>${esc(i.label)}</span>`).join('')}</div>`;
 }
 function tabela(cab, linhas) {
@@ -287,6 +287,7 @@ function abrirRegistro(pre = {}) {
   const ed = pre.id ? SES.find(s => s.id === pre.id) : null;
   const s = ed || { data: hoje(), cat: pre.cat || 'Teoria', disc: pre.disc || (P.disciplinas[0] || {}).id, bloco: pre.bloco || '', min: pre.min || 0, topico: pre.topico || '', material: pre.material || '', fim: false, ac: pre.ac ?? '', er: pre.er ?? '', p0: '', p1: '', nota: pre.nota || '', conta: true };
   if (!ed && !pre.bloco) { const nb = proximoBloco(); if (nb && !pre.disc) { s.bloco = nb.id; s.disc = nb.disc; } }
+  if (!ed && /^cr-/.test(s.bloco) && !s.topico && typeof crItemDeId === 'function') { const it = crItemDeId(s.bloco); if (it) s.topico = it.t.split(' — ')[0].slice(0, 140); }
   RV = (P.cfg.rev || []).slice();
   const h = Math.floor((s.min || 0) / 60), mi = (s.min || 0) % 60;
   abrirModal(`<div class="stack" data-sid="${ed ? ed.id : ''}">
@@ -295,7 +296,7 @@ function abrirRegistro(pre = {}) {
       <label class="f">Data<input type="date" id="r-data" value="${s.data}"></label>
       <label class="f">Categoria<select id="r-cat">${CATS.map(c => `<option ${c === s.cat ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
       <label class="f">Disciplina<select id="r-disc">${optsDisc(s.disc)}</select></label>
-      <label class="f">Bloco do ciclo<select id="r-bloco"><option value="">Fora do ciclo</option>${P.ciclo.blocos.map(b => `<option value="${b.id}" ${b.id === s.bloco ? 'selected' : ''}>${esc(b.foco)}</option>`).join('')}</select></label>
+      <label class="f">Bloco do ciclo<select id="r-bloco"><option value="">Fora do ciclo</option>${(typeof crItemDeId === 'function' && /^cr-/.test(s.bloco) && !P.ciclo.blocos.some(b => b.id === s.bloco) && crItemDeId(s.bloco) ? [{ id: s.bloco, foco: 'Plano ' + fmtDataCurta(s.bloco.slice(3, 13)) + ' · ' + crItemDeId(s.bloco).t }] : []).concat(P.ciclo.blocos).map(b => `<option value="${b.id}" ${b.id === s.bloco ? 'selected' : ''}>${esc(b.foco)}</option>`).join('')}</select></label>
       <label class="f">Horas<input type="number" id="r-h" min="0" value="${h}"></label>
       <label class="f">Minutos<input type="number" id="r-m" min="0" max="59" value="${mi}"></label>
       <label class="f wide">Tópico<input type="text" id="r-top" list="r-tops" value="${esc(s.topico)}" placeholder="Escolha da lista ou digite"><datalist id="r-tops"></datalist></label>
@@ -337,7 +338,7 @@ function salvarRegistro_() {
   if (o.fim && tp) { tp.feito = true; }
   if (sid) { const s = SES.find(x => x.id === sid); Object.assign(s, o); }
   else {
-    const s = { id: uid('s'), ciclo: P.ciclo.numero, ...o, revs: [] };
+    const s = { id: uid('s'), ciclo: P.ciclo.numero, ...o, hora: new Date().toTimeString().slice(0, 5), revs: [] };
     if (g('r-rev') && g('r-rev').checked) s.revs = RV.map(n => ({ id: uid('r'), int: n, due: addDias(data, n), feita: null }));
     SES.push(s);
   }
