@@ -118,7 +118,7 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
 #timer .clock{font-family:var(--display);font-size:1.5rem;font-variant-numeric:tabular-nums lining-nums;font-weight:600}
 #timer .btn{background:transparent;color:var(--paper);border-color:rgba(255,255,255,.35)}
 #timer .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.q-bt{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:0 0 12px;background:var(--paper)}.q-bt summary{cursor:pointer;font-weight:600;font-size:.85rem;color:var(--ink2)}.q-bt div{font-family:Georgia,serif;font-size:.95rem;line-height:1.6;margin-top:6px;max-height:320px;overflow:auto}.q-bt sup.ln{font-size:.65rem;color:var(--ink2);margin-right:2px}b.gr{background:rgba(255,196,0,.38);border-radius:2px;padding:0 1px}.q-enun{font-size:1.05rem;line-height:1.55;white-space:pre-line}
+.q-bt{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:0 0 12px;background:var(--paper)}.q-bt summary{cursor:pointer;font-weight:600;font-size:.85rem;color:var(--ink2)}.q-bt div{white-space:pre-line;font-family:Georgia,serif;font-size:.95rem;line-height:1.6;margin-top:6px;max-height:320px;overflow:auto}.q-bt sup.ln{font-size:.65rem;color:var(--ink2);margin-right:2px}b.gr{background:rgba(255,196,0,.38);border-radius:2px;padding:0 1px}.q-enun{font-size:1.05rem;line-height:1.55;white-space:pre-line}
 .alt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;margin:6px 0;background:var(--paper)}
 .alt:hover{border-color:var(--ink2)}
 .alt.sel{border-color:var(--accent);background:var(--accent-soft)}
@@ -342,3 +342,4 @@ button.chip{cursor:pointer;border:1px solid var(--line)}
 .rs-cor.on{box-shadow:0 0 0 3px var(--accent)}
 #rs-cv{display:block;background:#fff;border:1px solid var(--line);border-radius:8px;background-image:repeating-linear-gradient(#fff 0 31px,#eef2f7 31px 32px)}
 .rs-ferr select{width:auto}
+.alt b.gr{display:inline;width:auto;height:auto;min-width:0;border:0;border-radius:2px;flex:initial;font-size:inherit;padding:0 1px}

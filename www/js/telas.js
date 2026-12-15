@@ -782,8 +782,8 @@ async function qCarrega(slugs) {
     try {
       const r = await fetch('q/' + s + '.json'); if (!r.ok) throw new Error('HTTP ' + r.status);
       const arr = await r.json();
-      arr.forEach(q => { q._n = norm([q.t, q.s, q.m, q.h, q.e, Array.isArray(q.x) ? q.x.join(' ') : ''].join(' ').replace(/[\ue000-\ue005]/g, '')); q._t = norm((q.t || '') + ' ' + (q.s || '')); });
-      QZ.dados[s] = arr;
+      arr.forEach(q => { q._n = norm([q.t, q.s, q.m, q.h, q.e, Array.isArray(q.x) ? q.x.join(' ') : ''].join(' ').replace(/[\ue000-\ue007]/g, '')); q._t = norm((q.t || '') + ' ' + (q.s || '')); });
+      QZ.dados[s] = arr.filter(q => !q.sem); // sem: depende de texto/tabela/figura ausente na fonte
     } catch (e) { QZ.erro = 'Não consegui carregar o banco de questões (' + (e.message || e) + '). Atualize a página e tente de novo.'; QZ.carregando = ''; return false; }
   }
   QZ.carregando = ''; return true;
@@ -832,7 +832,7 @@ function qFonteLinha(q) {
   return `${esc(q.h || '')}${q.p ? ` · ${esc(QFONTE[pre] || '')}, p. ${q.p} do PDF` : ''}`;
 }
 function qH(t) {
-  return esc(t || '').replace(/\ue000/g, '<b class="gr">').replace(/\ue001/g, '</b>').replace(/\ue002/g, '<i>').replace(/\ue003/g, '</i>').replace(/\ue004/g, '<sup class="ln">').replace(/\ue005/g, '</sup>');
+  return esc(t || '').replace(/\ue000/g, '<b class="gr">').replace(/\ue001/g, '</b>').replace(/\ue002/g, '<i>').replace(/\ue003/g, '</i>').replace(/\ue004/g, '<sup class="ln">').replace(/\ue005/g, '</sup>').replace(/\ue006/g, '<u>').replace(/\ue007/g, '</u>');
 }
 function qExpl(q) { return qExpl0(q) + artigosHtml((q.r || ''), q.m, q.a || q.h); }
 function qExpl0(q) {
@@ -1529,7 +1529,7 @@ async function pvAbre(id) {
 }
 function pvGab(id) { const st = CD.provas[id]; return ((st && st.gab) || '').toUpperCase().replace(/[^A-EX*]/g, ''); }
 function pvDisc(q) { return q.disc || (q.sec === 'Conhecimentos Específicos' ? 'econ' : 'rev'); }
-function pvTexto(Q, k) { const q = Q[k]; if (!q.bt || (k > 0 && Q[k - 1].bt === q.bt)) return ''; return `<details class="card"><summary><b>Texto-base</b> <span class="small muted">(toque para abrir)</span></summary><div class="q-enun" style="white-space:pre-wrap;margin-top:8px">${esc(q.bt)}</div></details>`; }
+function pvTexto(Q, k) { const q = Q[k]; if (!q.bt || (k > 0 && Q[k - 1].bt === q.bt)) return ''; return `<details class="card"><summary><b>Texto-base</b> <span class="small muted">(toque para abrir)</span></summary><div class="q-enun" style="white-space:pre-wrap;margin-top:8px">${qH(q.bt)}</div></details>`; }
 function pvHtml() {
   const p = PROVAS.find(x => x.id === PV.id), Q = PV.dados[PV.id], st = CD.provas[PV.id], gab = pvGab(PV.id), corr = gab.length >= Q.length;
   let ac = 0, er = 0, br = 0; if (corr) Q.forEach((q, k) => { const g = gab[k], r = st.resp[q.n]; if (g === 'X' || g === '*') return; if (!r) br++; else if (r === g) ac++; else er++; });
@@ -1539,8 +1539,8 @@ function pvHtml() {
     ${p.gab ? '' : `<label class="f">Gabarito oficial (${Q.length} letras na ordem; use X para anulada)<input type="text" id="pv-gab" value="${esc(st.gab || '')}" placeholder="Ex.: ABDCE EBCAD ..."></label>`}
     <div class="row">${corr && p.gab ? `<button class="btn" data-act="pv-refaz">Refazer a prova</button>` : `<button class="btn primary" data-act="pv-corrige">${p.gab ? 'Finalizar e corrigir' : 'Corrigir'} (erros vão para o caderno)</button>`}<span class="small muted">${esc(PV.msg)}</span></div></div>
     ${Q.map((q, k) => { const r = st.resp[q.n], g = corr ? gab[k] : null; return `${pvTexto(Q, k)}<div class="card stack" id="pv-${q.n}"><div class="row between"><b>Questão ${q.n}</b><span class="small muted">${esc(q.sec)}</span>${g ? `<span class="chip ${g === 'X' || g === '*' ? '' : r === g ? 'good' : r ? 'bad' : 'warn'}">${g === 'X' || g === '*' ? 'anulada' : r === g ? 'certa' : r ? 'errada' : 'em branco'}</span>` : ''}</div>
-      <div class="q-enun">${esc(q.e)}</div>
-      ${q.x.map((t, i) => { const l = 'ABCDE'[i]; let c = r === l ? 'sel' : ''; if (g && g !== 'X') { c = l === g ? 'ok' : r === l ? 'no' : ''; } return `<div class="alt ${c}" data-act="pv-resp" data-n="${q.n}" data-l="${l}" role="button" tabindex="0"><b>${l}</b><span>${esc(t)}</span></div>`; }).join('')}
+      <div class="q-enun">${qH(q.e)}</div>
+      ${q.x.map((t, i) => { const l = 'ABCDE'[i]; let c = r === l ? 'sel' : ''; if (g && g !== 'X') { c = l === g ? 'ok' : r === l ? 'no' : ''; } return `<div class="alt ${c}" data-act="pv-resp" data-n="${q.n}" data-l="${l}" role="button" tabindex="0"><b>${l}</b><span>${qH(t)}</span></div>`; }).join('')}
       ${g && g !== 'X' && g !== '*' ? `<div class="hint"><b>Gabarito: ${g}.</b> ${q.r ? esc(q.r) : '<span class="muted">Sem comentário para esta questão.</span>'}${q.r ? artigosHtml(q.r, q.sec, p.ano || '') : ''}</div>` : ''}</div>`; }).join('')}
   </div>`;
 }

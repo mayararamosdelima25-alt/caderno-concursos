@@ -52,10 +52,10 @@ function bibHtml() {
   if (!mapa) corpo = '<div class="empty">Carregando…</div>';
   else if (toks.length) {
     const r = num ? lista.filter(a => a.k === +num[1].replace('.', '') && (!num[2] || a.s === num[2].toUpperCase())) : lista.filter(a => { const n = a._n || (a._n = norm(a.t)); return toks.every(t => n.includes(t)); });
-    corpo = `<span class="small muted">${r.length} artigo(s)${r.length > 60 ? ', mostrando 60' : ''}</span>` + r.slice(0, 60).map(a => `<div class="card art"><div class="small muted">${esc(a.c.split(' / ').slice(-2).join(' › '))}</div><div class="art-t">${lsTexto(a.t)}</div>${anNota(lei, artKey(a.k, a.s))}<div class="row" style="margin-top:6px">${mnBotoes(lei, artKey(a.k, a.s))}</div></div>`).join('');
+    corpo = `<span class="small muted">${r.length} artigo(s)${r.length > 60 ? ', mostrando 60' : ''}</span>` + r.slice(0, 60).map(a => `<div class="card art"><div class="small muted">${esc(a.c.split(' / ').slice(-2).join(' › '))}</div><div class="art-t">${lsTexto(a.t)}</div>${anNota(lei, artKey(a.k, a.s))}${bibBotoes(lei, a)}</div>`).join('');
   } else {
     const caps = []; lista.forEach(a => { const c = a.c || 'Disposições'; let g = caps[caps.length - 1]; if (!g || g.c !== c) caps.push(g = { c, arts: [] }); g.arts.push(a); });
-    corpo = caps.map((g, i) => `<details class="card bib-cap" ${LSU.cap[lei + i] ? 'open' : ''} data-cap="${lei + i}"><summary style="margin:0"><b>${esc(g.c.split(' / ').slice(-2).join(' › ') || 'Disposições')}</b> <span class="muted small">arts. ${fmtArt(g.arts[0].k, g.arts[0].s)} a ${fmtArt(g.arts[g.arts.length - 1].k, g.arts[g.arts.length - 1].s)}</span></summary>${LSU.cap[lei + i] ? g.arts.map(a => `<div class="art" style="border-top:2px solid var(--line);padding-top:10px;margin-top:10px"><div class="art-t">${lsTexto(a.t)}</div>${anNota(lei, artKey(a.k, a.s))}<div class="row" style="margin-top:6px">${mnBotoes(lei, artKey(a.k, a.s))}</div></div>`).join('') : ''}</details>`).join('');
+    corpo = caps.map((g, i) => `<details class="card bib-cap" ${LSU.cap[lei + i] ? 'open' : ''} data-cap="${lei + i}"><summary style="margin:0"><b>${esc(g.c.split(' / ').slice(-2).join(' › ') || 'Disposições')}</b> <span class="muted small">arts. ${fmtArt(g.arts[0].k, g.arts[0].s)} a ${fmtArt(g.arts[g.arts.length - 1].k, g.arts[g.arts.length - 1].s)}</span></summary>${LSU.cap[lei + i] ? g.arts.map(a => `<div class="art" style="border-top:2px solid var(--line);padding-top:10px;margin-top:10px"><div class="art-t">${lsTexto(a.t)}</div>${anNota(lei, artKey(a.k, a.s))}${bibBotoes(lei, a)}</div>`).join('') : ''}</details>`).join('');
   }
   return `<div class="stack">${lsModos()}<div class="card stack"><h2>Biblioteca de leis</h2><p class="small ink2" style="margin:0">Texto completo das leis que você enviou. Navegue por capítulo ou busque por palavra ou número (ex.: <i>art 37</i>, <i>hora certa</i>, <i>peculato</i>).</p>
     <div class="row">${Object.keys(LEI_ARQ).map(l => `<button class="chip ${l === lei ? 'on' : ''}" data-act="bib-lei" data-l="${l}" style="cursor:pointer">${esc(LEI_NOME[l])}</button>`).join('')}</div>
@@ -100,6 +100,14 @@ function lsUnidadeHtml(u) {
   <div class="row between">${ant ? `<button class="btn" data-act="ls-abre" data-id="${ant.id}">← ${esc(ant.titulo.slice(0, 40))}</button>` : '<span></span>'}${prox ? `<button class="btn primary" data-act="ls-abre" data-id="${prox.id}">Próxima unidade →</button>` : ''}</div>
   </div>`;
 }
+// Biblioteca: os mesmos botões da lei seca do edital (lido, flashcard, questões) + mnemônico e anotação
+const lsUnidDe = (lei, k) => LS.dados ? LS.dados.unidades.find(u => u.lei === lei && lsExpande(u).includes(k)) : null;
+const materiaDaLei = l => (Object.entries(LEI_POR_MATERIA).find(([m, x]) => x === l) || [])[0];
+function bibLidoLista(lei, k) { const u = lsUnidDe(lei, k); return lsLidos(u ? u.id : 'bib:' + lei); }
+function bibBotoes(lei, a) {
+  const k = artKey(a.k, a.s), lido = bibLidoLista(lei, k).includes(k), m = materiaDaLei(lei);
+  return `<div class="row" style="margin-top:8px"><button class="btn sm ${lido ? '' : 'primary'}" data-act="bib-lido" data-lei="${lei}" data-k="${esc(k)}">${lido ? '✓ Lido' : 'Marcar como lido'}</button><button class="btn sm" data-act="bib-flash" data-lei="${lei}" data-k="${esc(k)}">Virar flashcard</button>${m ? `<button class="btn sm" data-act="ls-questoes" data-m="${esc(m)}" data-q="art ${a.k}">Questões do art. ${fmtArt(a.k, a.s)}</button>` : ''}${mnBotoes(lei, k)}</div>`;
+}
 const lsBusca = u => { const a = u.arts[0]; const n = Array.isArray(a) ? a[0] : a; return n ? 'art ' + parseInt(n) : ''; };
 function lsTexto(t) { return esc(t).replace(/^(Art\. [\d\.]+[º]?(?:-[A-Z])?)/, '<b class="art-n">$1</b>').replace(/\n/g, '<br>').replace(/(^|<br>)(§ ?\d+[º]?|Parágrafo único\.)/g, '$1<b>$2</b>'); }
 function lsFlash(u, k) {
@@ -119,6 +127,8 @@ const A_LS = {
   'ls-lido': el => { const l = lsLidos(el.dataset.id), k = el.dataset.k; const i = l.indexOf(k); if (i >= 0) l.splice(i, 1); else { l.push(k); if (typeof ganharXP === 'function') ganharXP(2, {}, 'artigo'); } const u = LS.dados.unidades.find(x => x.id === el.dataset.id); if (lsProg(u).feita && i < 0 && typeof ganharXP === 'function') { ganharXP(15, { lt: 1 }, 'unidade concluída'); toast('Unidade concluída: ' + u.titulo, 'verde'); } save('plano'); const y = window.scrollY; render(); window.scrollTo(0, y); },
   'ls-todos': el => { const u = LS.dados.unidades.find(x => x.id === el.dataset.id); const l = lsLidos(u.id); const novos = lsExpande(u).filter(k => !l.includes(k)); l.push(...novos); if (novos.length && typeof ganharXP === 'function') ganharXP(2 * novos.length + 15, { lt: 1 }, 'leitura'); save('plano'); render(); },
   'ls-feito': el => { const l = lsLidos(el.dataset.id); const i = l.indexOf('*'); if (i >= 0) l.splice(i, 1); else { l.push('*'); if (typeof ganharXP === 'function') ganharXP(15, { lt: 1 }, 'unidade estudada'); } save('plano'); render(); },
+  'bib-lido': el => { const lei = el.dataset.lei, k = el.dataset.k, l = bibLidoLista(lei, k), i = l.indexOf(k); if (i >= 0) l.splice(i, 1); else { l.push(k); if (typeof ganharXP === 'function') ganharXP(2, {}, 'artigo'); } save('plano'); const y = window.scrollY; render(); window.scrollTo(0, y); },
+  'bib-flash': el => { const lei = el.dataset.lei, k = el.dataset.k, u = lsUnidDe(lei, k) || { id: 'bib:' + lei, lei, titulo: LEI_NOME[lei] || lei }; toast(lsFlash(u, k) ? 'Virou flashcard (aba Revisar › Flashcards)' : 'Esse artigo já é um flashcard', 'azul'); save('flash'); },
   'ls-flash': el => { const u = LS.dados.unidades.find(x => x.id === el.dataset.id); toast(lsFlash(u, el.dataset.k) ? 'Virou flashcard (aba Revisar › Flashcards)' : 'Esse artigo já é um flashcard', 'azul'); save('flash'); },
   'ls-flash-todos': el => { const u = LS.dados.unidades.find(x => x.id === el.dataset.id); let n = 0; lsExpande(u).forEach(k => { if (lsFlash(u, k)) n++; }); save('flash'); toast(n + ' artigos viraram flashcards', 'azul'); },
   'ls-questoes': el => { QZ.view = 'home'; QZ.m = el.dataset.m; QZ.tema = ''; QZ.txt = el.dataset.q || ''; QZ.achadas = null; irPara('questoes'); setTimeout(() => qBusca(true), 60); },
