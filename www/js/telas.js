@@ -1,8 +1,9 @@
 /* ================= cálculos derivados ================= */
 const discById = id => P.disciplinas.find(d => d.id === id);
 const curto = d => (d && (d.curto || (d.nome.length > 16 ? d.nome.slice(0, 15) + '…' : d.nome))) || '';
-const discNome = id => (discById(id) || { nome: id || '—' }).nome;
-const discCor = id => { const d = discById(id); return d ? `var(--s${d.cor})` : 'var(--s0)'; };
+const DISC_EXTRA = { peg: { id: 'peg', nome: 'Pegadinhas de prova', curto: 'Pegadinhas', cor: 7, topicos: [] } }; // matérias só de estudo (fora do Plano/ciclo)
+const discNome = id => (discById(id) || DISC_EXTRA[id] || { nome: id || '—' }).nome;
+const discCor = id => { const d = discById(id) || DISC_EXTRA[id]; return d ? `var(--s${d.cor})` : 'var(--s0)'; };
 const blocoById = id => P.ciclo.blocos.find(b => b.id === id);
 function minPorBloco() {
   const m = {};
@@ -1467,7 +1468,7 @@ function md(s) {
   });
   fecha(0); return out;
 }
-const DISC_BANCO = { civil: 'Direito Civil', const: 'Direito Constitucional', adm: 'Direito Administrativo', port: 'Língua Portuguesa', penal: 'Direito Penal', ppenal: 'Direito Processual Penal', pcivil: 'Direito Processual Civil', lgpd: 'LGPD e proteção de dados', matfin: 'Matemática Financeira', cont: 'Contabilidade Geral', econ: 'Economia: Macroeconomia', radar: 'ECA (Estatuto da Criança e do Adolescente)' };
+const DISC_BANCO = { civil: 'Direito Civil', const: 'Direito Constitucional', adm: 'Direito Administrativo', port: 'Língua Portuguesa', penal: 'Direito Penal', ppenal: 'Direito Processual Penal', pcivil: 'Direito Processual Civil', lgpd: 'LGPD e proteção de dados', matfin: 'Matemática Financeira', cont: 'Contabilidade Geral', econ: 'Economia: Macroeconomia', radar: 'ECA (Estatuto da Criança e do Adolescente)', peg: 'Pegadinhas de prova' };
 function cfHit(a, toks) {
   let t = esc(a.t); toks.forEach(k => { if (k.length < 3) return; const re = new RegExp('(' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').split('').map(c => { const b = { a: '[aáàâã]', e: '[eéê]', i: '[ií]', o: '[oóôõ]', u: '[uúü]', c: '[cç]' }[c]; return b || c; }).join('') + ')', 'gi'); t = t.replace(re, '<b class="gr">$1</b>'); });
   return t.replace(/\n/g, '<br>');
