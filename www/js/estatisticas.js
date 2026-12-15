@@ -34,19 +34,19 @@ function qlAdd(mat, tema, a, e, secs, src, disc, id) { if (!(a + e)) return; QL.
   const _f = finalizarSim; finalizarSim = function () { const r = SU.run; _f(); if (!r) return; const seg = (Date.now() - r.t0) / 1000 / Math.max(1, r.qs.length); r.qs.forEach(q => { const x = r.resp[q.id]; if (!x) return; const ok = x === q.resp; qlAdd(discNome(q.disc), q.top, ok ? 1 : 0, ok ? 0 : 1, seg, 'simulado', q.disc); }); };
   const _r = salvarRegistro_; salvarRegistro_ = function () { const ids = new Set(SES.map(s => s.id)); _r(); const s = SES.find(x => !ids.has(x.id)); if (s && s.material !== 'Banco de questões do app') { const a = +s.ac || 0, e = +s.er || 0; if (a + e) qlAdd(discNome(s.disc), s.topico, a, e, 0, 'registro', s.disc); } };
   const o = A['pv-corrige']; if (o) A['pv-corrige'] = (el, ev) => { const st = CD.provas[PV.id]; const ja = st && st.qlog; o(el, ev); const Q = PV.dados[PV.id], gab = pvGab(PV.id); if (st && !ja && Q && gab.length >= Q.length) { st.qlog = 1; Q.forEach((q, k) => { const g = gab[k], r = st.resp[q.n]; if (!r || g === 'X' || g === '*') return; const disc = pvDisc(q); qlAdd(discNome(disc), q.sec, r === g ? 1 : 0, r === g ? 0 : 1, 0, 'prova', disc); }); save('caderno'); } };
-  const c = A['cdr-nota']; if (c) A['cdr-nota'] = (el, ev) => { const it = CU.fila[CU.i]; c(el, ev); if (it) { const ok = el.dataset.ok === '1'; qlAdd(it.mat || discNome(it.disc), it.tema, ok ? 1 : 0, ok ? 0 : 1, 0, 'revisão', it.disc); } };
+  const c = A['cdr-nota']; if (c) A['cdr-nota'] = (el, ev) => { const it = CU.fila[CU.i]; c(el, ev); if (it) { const ok = el.dataset.ok === '1'; qlAdd(it.mat || discNome(it.disc), it.tema, ok ? 1 : 0, ok ? 0 : 1, 0, 'revisão', it.disc, (it.qid || '').replace(/^bq:/, '')); } };
 })();
 async function qlRetro(prog) { // histórico anterior ao registro detalhado
   if (QL.retro) return; const add = [];
   SES.forEach(s => { const a = +s.ac || 0, e = +s.er || 0; if (!(a + e) || s.material === 'Banco de questões do app' || s.cat === 'Simulado') return; add.push([parseISO(s.data).getTime() + 43200000, discNome(s.disc), s.topico || '', a, e, 0, 'registro', s.disc]); });
   SIM.tentativas.forEach(t => Object.entries(t.porDisc || {}).forEach(([d, v]) => add.push([parseISO(t.data).getTime() + 43200000, discNome(d), 'Simulado', v.ac, v.er, 0, 'simulado', d])));
-  const ja = new Set(QL.e.filter(x => x[8]).map(x => x[8])); // respostas já registradas em detalhe não entram de novo
+  const ja = new Set(QL.e.filter(x => x[8] && x[6] === 'banco').map(x => x[8])); // respostas já registradas em detalhe não entram de novo
   const ids = new Set(); QPFX.forEach(p => Object.keys(QST[p] || {}).forEach(id => { if (!ja.has(id)) ids.add(id); }));
   if (ids.size) {
     if (!QZ.idx) await qIndice();
     const slugs = (QZ.idx ? QZ.idx.m : []).map(x => x.s); let k = 0;
     for (const s of slugs) { prog && prog(`Lendo o histórico do banco (${++k}/${slugs.length})…`); if (!(await qCarrega([s]))) break; }
-    qTodas().forEach(q => { if (!ids.has(q.i)) return; const h = qHist(q.i); if (!h) return; add.push([(h[3] || 0) * 864e5 + 43200000, q.m, q.t, h[0], h[1], 0, 'banco', QDISC(q.m)]); });
+    qTodas().forEach(q => { if (!ids.has(q.i)) return; const h = qHist(q.i); if (!h) return; add.push([(h[3] || 0) * 864e5 + 43200000, q.m, q.t, h[0], h[1], 0, 'banco', QDISC(q.m), q.i]); });
   }
   QL.e = add.concat(QL.e).sort((a, b) => a[0] - b[0]); QL.retro = 1; save('qlog');
 }
@@ -55,8 +55,10 @@ async function qlRetro(prog) { // histórico anterior ao registro detalhado
 RENDER.estatisticas_antigo = RENDER.estatisticas;
 const PESO_TJSP = { 'Língua Portuguesa': 15, 'Direito Processual Civil': 40 / 7, 'Direito Processual Penal': 40 / 7, 'Direito Penal': 40 / 7, 'Direito Constitucional': 40 / 7, 'Direito Administrativo': 40 / 7, 'Direito Civil': 40 / 7, 'Legislação especial e Normas da Corregedoria': 40 / 7, 'Matemática e Raciocínio Lógico': 7, 'Informática': 5, 'Atualidades e Estatuto da Pessoa com Deficiência': 3 };
 let ES = { mat: '', msg: '', calc: false };
+// respostas de questões marcadas como "Questão com erro" no caderno não entram em nenhuma estatística
+function qlE() { const s = qErrIds(); return s.size ? QL.e.filter(x => !s.has(x[8])) : QL.e; }
 function agrega(filtro) {
-  const L = QL.e.filter(filtro || (() => true)); let a = 0, e = 0, s = 0, ns = 0;
+  const L = qlE().filter(filtro || (() => true)); let a = 0, e = 0, s = 0, ns = 0;
   L.forEach(x => { a += x[3]; e += x[4]; if (x[5] > 0) { s += x[5]; ns += x[3] + x[4]; } });
   return { a, e, n: a + e, p: pct(a, a + e), seg: ns ? s / ns : 0 };
 }
@@ -72,7 +74,7 @@ RENDER.estatisticas = () => {
   const agora = Date.now(), d7 = agora - 7 * 864e5, d14 = agora - 14 * 864e5, d30 = agora - 30 * 864e5;
   const G = agrega(), g7 = agrega(x => x[0] >= d7), gAnt = agrega(x => x[0] >= d14 && x[0] < d7);
   const delta = g7.n && gAnt.n ? g7.p - gAnt.p : null;
-  const mats = {}; QL.e.forEach(x => { (mats[x[1]] = mats[x[1]] || []).push(x); });
+  const mats = {}; qlE().forEach(x => { (mats[x[1]] = mats[x[1]] || []).push(x); });
   const linhas = Object.keys(mats).map(m => { const g = agrega(x => x[1] === m), r = agrega(x => x[1] === m && x[0] >= d30), v = agrega(x => x[1] === m && x[0] < d30); return { m, g, tend: r.n >= 5 && v.n >= 5 ? r.p - v.p : null, peso: PESO_TJSP[m] || 0 }; }).sort((a, b) => b.g.n - a.g.n);
   const comDado = linhas.filter(l => l.g.n >= 10).sort((a, b) => b.g.p - a.g.p);
   const foco = linhas.filter(l => l.g.n >= 5).map(l => ({ ...l, pri: (100 - l.g.p) * (P.ativo === 'tjsp' ? (l.peso || 1) : 1) })).sort((a, b) => b.pri - a.pri).slice(0, 3);
@@ -108,7 +110,7 @@ function matDetalhe(m, L) {
   // listas disjuntas: metade de cima (acerto) e metade de baixo (erro, em % de erro)
   const ord = T.slice().sort((a, b) => b.p - a.p || b.n - a.n), meio = Math.ceil(ord.length / 2);
   const fortes = ord.slice(0, meio).slice(0, 5), fracos = ord.slice(meio).map(o => ({ ...o, p: 100 - o.p })).sort((a, b) => b.p - a.p || b.n - a.n).slice(0, 5);
-  const disc = (L.find(x => x[7]) || [])[7]; const mot = {}; CD.itens.filter(x => x.mat === m || (disc && x.disc === disc)).forEach(x => { if (x.motivo) mot[x.motivo] = (mot[x.motivo] || 0) + 1; });
+  const disc = (L.find(x => x[7]) || [])[7]; const mot = {}; CD.itens.filter(x => cdConta(x) && (x.mat === m || (disc && x.disc === disc))).forEach(x => { if (x.motivo) mot[x.motivo] = (mot[x.motivo] || 0) + 1; });
   const mx = Math.max(1, ...Object.values(mot));
   const lst = (arr, cor, rot, vazio) => arr.length ? arr.map(o => `<div class="hbar"><span class="small">${esc(o.t)}</span><div class="bar" style="--c:${cor}"><i style="width:${o.p}%"></i></div><span class="num small">${o.p}% ${rot} <span class="muted">(${o.n})</span></span></div>`).join('') : `<div class="small muted">${vazio}</div>`;
   return `<div class="grid g4"><div class="card tile"><div class="label">Questões</div><div class="big">${g.n}</div></div><div class="card tile"><div class="label">Acerto</div><div class="big">${g.p}%</div></div><div class="card tile"><div class="label">Tempo médio</div><div class="big">${g.seg ? fmtSeg(g.seg) : '—'}</div></div><div class="card tile"><div class="label">No caderno de erros</div><div class="big">${CD.itens.filter(x => x.mat === m || (disc && x.disc === disc)).length}</div></div></div>

@@ -217,7 +217,7 @@ const GRUPOS = [
 const grupoDe = a => GRUPOS.find(g => g.abas.some(x => x[0] === a)) || GRUPOS[0];
 let ULT = lsGet('ult_aba', {});
 function pendRevisar() {
-  try { const f = fcFila(''); return f.learn.length + f.rev.length + CD.itens.filter(x => !x.dom && x.prox <= hoje()).length + todasRevisoes().filter(r => !r.feita && r.due <= hoje()).length; } catch (e) { return 0; }
+  try { const f = fcFila(''); return f.learn.length + f.rev.length + CD.itens.filter(x => cdConta(x) && !x.dom && x.prox <= hoje()).length + todasRevisoes().filter(r => !r.feita && r.due <= hoje()).length; } catch (e) { return 0; }
 }
 function renderNav() {
   const g = grupoDe(aba), pend = pendRevisar();

@@ -157,7 +157,7 @@ RENDER.hoje = () => {
   const totSem = semana.reduce((a, s) => a + s.v, 0), metaSem = meta * (P.cfg.diasEstudo || []).length;
   const marcos = (P.edital.marcos || []).filter(x => x.data && difDias(x.data, hoje()) >= -1).sort((a, b) => a.data < b.data ? -1 : 1).slice(0, 3);
   const cp = cobPrio().certo; const fa = faseAtual(), fs = P.fases[fa.i], aplicada = P.ciclo.faseAplicada === fs.id;
-  const cdh = CD.itens.filter(x => !x.dom && x.prox <= hoje()).length;
+  const cdh = CD.itens.filter(x => cdConta(x) && !x.dom && x.prox <= hoje()).length;
   return `<div class="stack">
   ${cardConcursos()}
   <div class="grid g4">
@@ -805,7 +805,8 @@ function qFiltra() {
   if (QZ.tema) L = L.filter(q => q.t === QZ.tema);
   if (QZ.banca) L = L.filter(q => q.b === QZ.banca);
   if (QZ.tipo) L = L.filter(q => qAlvo(q) === QZ.tipo);
-  if (QZ.status) L = L.filter(q => { const h = qHist(q.i); if (QZ.status === 'nova') return !h; if (QZ.status === 'erro') return h && !h[2]; if (QZ.status === 'acerto') return h && h[2]; return true; });
+  const exq = QZ.status === 'erro' ? qErrIds() : null;
+  if (QZ.status) L = L.filter(q => { const h = qHist(q.i); if (QZ.status === 'nova') return !h; if (QZ.status === 'erro') return h && !h[2] && !exq.has(q.i); if (QZ.status === 'acerto') return h && h[2]; return true; });
   if (toks.length) {
     L = L.filter(q => toks.every(t => q._n.includes(t)));
     // relevância: frase exata no tema > no texto > tokens no tema
@@ -816,12 +817,13 @@ function qFiltra() {
 }
 function qResumo(L) {
   const porTema = {};
-  L.forEach(q => { const k = q.m + '||' + q.t; const o = porTema[k] || (porTema[k] = { m: q.m, t: q.t, n: 0, a: 0, e: 0 }); o.n++; const h = qHist(q.i); if (h) { o.a += h[0]; o.e += h[1]; } });
+  const ex = qErrIds();
+  L.forEach(q => { const k = q.m + '||' + q.t; const o = porTema[k] || (porTema[k] = { m: q.m, t: q.t, n: 0, a: 0, e: 0 }); o.n++; const h = qHist(q.i); if (h && !ex.has(q.i)) { o.a += h[0]; o.e += h[1]; } });
   return Object.values(porTema).sort((a, b) => b.n - a.n);
 }
 function qStatsGerais() {
   let a = 0, e = 0, q = 0;
-  QPFX.forEach(p => Object.values(QST[p]).forEach(h => { a += h[0]; e += h[1]; q++; }));
+  const ex = qErrIds(); QPFX.forEach(p => Object.entries(QST[p]).forEach(([id, h]) => { if (ex.has(id)) return; a += h[0]; e += h[1]; q++; }));
   return { a, e, q };
 }
 function qMateriaSelect() {
@@ -837,7 +839,7 @@ function qH(t) {
 }
 function qExpl(q) { return qExpl0(q) + artigosHtml((q.r || ''), q.m, q.a || q.h); }
 function qExpl0(q) {
-  return q.r ? `<div class="small" style="margin-top:8px;line-height:1.5"><b>Por que está certa:</b> ${esc(q.r)}</div>` : '';
+  return q.r ? `<div class="small" style="margin-top:8px;line-height:1.5"><b>Por que está certa:</b> <span style="white-space:pre-line">${esc(q.r)}</span></div>` : '';
 }
 function qBloco(q, sel, rev, act) {
   const me = Array.isArray(q.x);
@@ -1288,8 +1290,11 @@ function cardEscolherBloco() {
 let CD = { itens: [], provas: {} };
 DOCS.caderno = () => CD;
 APPLY.caderno = d => { if (d && Array.isArray(d.itens)) CD = Object.assign({ provas: {} }, d); };
-const MOTIVOS = [['conteudo', 'Não sabia o conteúdo'], ['esqueci', 'Esqueci (já tinha estudado)'], ['confundi', 'Confundi conceitos parecidos'], ['literal', 'Lei seca / literalidade'], ['interp', 'Interpretei mal o enunciado'], ['pegadinha', 'Pegadinha da banca'], ['atencao', 'Desatenção / leitura rápida'], ['calculo', 'Erro de cálculo'], ['tempo', 'Falta de tempo'], ['chute', 'Acertei no chute']];
+const MOTIVOS = [['conteudo', 'Não sabia o conteúdo'], ['esqueci', 'Esqueci (já tinha estudado)'], ['confundi', 'Confundi conceitos parecidos'], ['literal', 'Lei seca / literalidade'], ['interp', 'Interpretei mal o enunciado'], ['pegadinha', 'Pegadinha da banca'], ['atencao', 'Desatenção / leitura rápida'], ['calculo', 'Erro de cálculo'], ['tempo', 'Falta de tempo'], ['chute', 'Acertei no chute'], ['qerro', 'Questão com erro (não conta nas estatísticas)']];
 const MOT = Object.fromEntries(MOTIVOS);
+// "Questão com erro": a questão saiu errada na importação (gabarito, texto etc.). Fica no caderno, mas sai das estatísticas e da revisão. Desmarcar desfaz.
+const cdConta = x => x.motivo !== 'qerro';
+const qErrIds = () => new Set(CD.itens.filter(x => x.motivo === 'qerro' && x.qid && x.qid.startsWith('bq:')).map(x => x.qid.slice(3)));
 const CD_INT = [1, 3, 7, 15, 30, 60];
 function cdNovo(o) {
   const ex = o.qid ? CD.itens.find(x => x.qid === o.qid) : null;
@@ -1319,7 +1324,7 @@ function cdPainelResp(q, resp, ok) {
 let CU = { disc: '', mot: '', st: 'pend', q: '', view: 'home', fila: [], i: 0, sel: null, rev: false, edit: null, msg: '' };
 function cdFiltra() {
   const q = norm(CU.q);
-  return CD.itens.filter(x => (!CU.disc || x.disc === CU.disc) && (!CU.mot || x.motivo === CU.mot || (CU.mot === '-' && !x.motivo)) &&
+  return CD.itens.filter(x => (CU.mot === 'qerro' || cdConta(x)) && (!CU.disc || x.disc === CU.disc) && (!CU.mot || x.motivo === CU.mot || (CU.mot === '-' && !x.motivo)) &&
     (CU.st === 'all' || (CU.st === 'pend' && !x.dom) || (CU.st === 'hoje' && !x.dom && x.prox <= hoje()) || (CU.st === 'dom' && x.dom) || (CU.st === 'acerto' && x.res === 'acerto')) &&
     (!q || norm([x.enun, x.tema, x.mat, x.expl].join(' ')).includes(q)));
 }
@@ -1341,14 +1346,15 @@ function cdCard(it) {
 }
 RENDER.caderno = () => {
   if (CU.view === 'rev') return cdRevisao();
-  const L = cdFiltra(), tot = CD.itens.length, hj = CD.itens.filter(x => !x.dom && x.prox <= hoje()).length, dom = CD.itens.filter(x => x.dom).length;
-  const pm = {}; CD.itens.forEach(x => { const k = x.motivo || '-'; pm[k] = (pm[k] || 0) + 1; });
-  const pd = {}; CD.itens.filter(x => !x.dom).forEach(x => { pd[x.disc] = (pd[x.disc] || 0) + 1; });
+  const CI = CD.itens.filter(cdConta), nqe = CD.itens.length - CI.length;
+  const L = cdFiltra(), tot = CI.length, hj = CI.filter(x => !x.dom && x.prox <= hoje()).length, dom = CI.filter(x => x.dom).length;
+  const pm = {}; CI.forEach(x => { const k = x.motivo || '-'; pm[k] = (pm[k] || 0) + 1; });
+  const pd = {}; CI.filter(x => !x.dom).forEach(x => { pd[x.disc] = (pd[x.disc] || 0) + 1; });
   const maxm = Math.max(1, ...Object.values(pm)), maxd = Math.max(1, ...Object.values(pd));
   const top = Object.entries(pm).filter(([k]) => k !== '-').sort((a, b) => b[1] - a[1])[0];
   return `<div class="stack">
   <div class="grid g4">
-    <div class="card tile"><div class="label">No caderno</div><div class="big">${tot}</div><div class="sub">${tot - dom} pendentes</div></div>
+    <div class="card tile"><div class="label">No caderno</div><div class="big">${tot}</div><div class="sub">${tot - dom} pendentes${nqe ? ` · ${nqe} com erro (fora da conta)` : ''}</div></div>
     <div class="card tile"><div class="label">Revisar hoje</div><div class="big" style="${hj ? 'color:var(--bad)' : ''}">${hj}</div><div class="sub">repetição espaçada</div></div>
     <div class="card tile"><div class="label">Dominadas</div><div class="big" style="color:var(--good)">${dom}</div><div class="sub">${pct(dom, tot)}% do caderno</div></div>
     <div class="card tile"><div class="label">Motivo nº 1</div><div class="big" style="font-size:1.15rem;line-height:1.2">${top ? esc(MOT[top[0]]) : '—'}</div><div class="sub">${top ? top[1] + ' questões' : 'marque os motivos'}</div></div>
@@ -1424,7 +1430,7 @@ const A_CD = {
     if ($('#cf-st').checked) { SES.unshift({ id: uid('s'), ciclo: P.ciclo.numero, data: hoje(), cat: 'Questões', disc, bloco: '', min: 0, topico: g('cf-t') || 'Questão avulsa', topicoId: '', material: g('cf-b') || 'Caderno de erros', fim: false, ac: res === 'acerto' ? '1' : '0', er: res === 'acerto' ? '0' : '1', p0: '', p1: '', nota: '', conta: false, revs: [] }); save('sessoes'); }
     CU.msg = 'Questão salva no caderno.'; render();
   },
-  'cdr-start': el => { const base = el.dataset.all ? cdFiltra() : CD.itens.filter(x => !x.dom && x.prox <= hoje()); CU.fila = qEmbaralha(base).slice(0, 50); CU.i = 0; CU.sel = null; CU.rev = false; CU.view = 'rev'; CU.t0 = Date.now(); CU.acertos = 0; render(); },
+  'cdr-start': el => { const base = el.dataset.all ? cdFiltra() : CD.itens.filter(x => cdConta(x) && !x.dom && x.prox <= hoje()); CU.fila = qEmbaralha(base).slice(0, 50); CU.i = 0; CU.sel = null; CU.rev = false; CU.view = 'rev'; CU.t0 = Date.now(); CU.acertos = 0; render(); },
   'cdr-resp': el => { CU.sel = CU.sel === el.dataset.l ? null : el.dataset.l; render(); },
   'cdr-revela': () => { CU.rev = true; render(); },
   'cdr-nota': el => {
