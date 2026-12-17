@@ -852,7 +852,8 @@ function qExpl(q) { return qExpl0(q) + artigosHtml((q.r || ''), q.m, q.a || q.h)
 function qExpl0(q) {
   return (q.gn ? `<div class="hint warn small" style="margin-top:8px"><b>Gabarito e comentário do app, não oficiais.</b> A fonte não traz gabarito oficial para esta questão; a resposta foi resolvida pelo app. Se discordar, marque "Questão com erro" no caderno.</div>` : '')
     + (q.r ? `<div class="small" style="margin-top:8px;line-height:1.5"><b>Por que está certa:</b> <span style="white-space:pre-line">${esc(q.r)}</span></div>` : '')
-    + (q.nt ? `<div class="small" style="margin-top:6px;line-height:1.5"><b>Nota do app:</b> ${esc(q.nt)}</div>` : '');
+    + (q.nt ? `<div class="small" style="margin-top:6px;line-height:1.5"><b>Nota do app:</b> ${esc(q.nt)}</div>` : '')
+    + (q.ia ? `<div class="small" style="margin-top:8px;line-height:1.5;border-left:3px solid var(--line);padding-left:8px"><b>Comentário da IA:</b> <span style="white-space:pre-line">${esc(q.ia)}</span></div>` : '');
 }
 function qBloco(q, sel, rev, act) {
   const me = Array.isArray(q.x);
@@ -1336,7 +1337,7 @@ function cdNovo(o) {
 }
 function cdDeBanco(q, resp, res) {
   const me = Array.isArray(q.x);
-  return cdNovo({ origem: 'banco', qid: 'bq:' + q.i, disc: QDISC(q.m), mat: q.m, tema: q.t || '', banca: [q.b, q.a].filter(Boolean).join(' '), enun: q.e, bt: q.bt || '', alts: me ? q.x.slice() : null, gab: me ? 'ABCDE'[q.g] : q.g, minha: resp === undefined ? '' : (me ? 'ABCDE'[resp] : resp), res, expl: '', rq: q.r || '', fonte: qFonteLinha(q).replace(/<[^>]+>/g, '') });
+  return cdNovo({ origem: 'banco', qid: 'bq:' + q.i, disc: QDISC(q.m), mat: q.m, tema: q.t || '', banca: [q.b, q.a].filter(Boolean).join(' '), enun: q.e, bt: q.bt || '', alts: me ? q.x.slice() : null, gab: me ? 'ABCDE'[q.g] : q.g, minha: resp === undefined ? '' : (me ? 'ABCDE'[resp] : resp), res, expl: '', rq: (q.r || '') + (q.ia ? '\n\nComentário da IA: ' + q.ia : ''), fonte: qFonteLinha(q).replace(/<[^>]+>/g, '') });
 }
 function cdDeSim(q, resp) {
   return cdNovo({ origem: 'simulado', qid: 'sq:' + q.id, disc: q.disc, mat: discNome(q.disc), tema: q.top || '', banca: q.banca || '', enun: q.enun, alts: q.tipo === 'ME' ? q.alts.slice() : null, gab: q.resp, minha: resp || '', res: resp ? 'erro' : 'branco', expl: q.com || '' });
