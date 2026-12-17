@@ -611,7 +611,7 @@ RENDER.edital = () => {
   </div>`;
 };
 /* ================= DISCURSIVA ================= */
-const EIXOS = ['ANPD · Crianças e adolescentes, ECA Digital', 'ANPD · Tratamento de dados pelo Poder Público', 'ANPD · IA, perfilamento e tecnologias emergentes', 'ANPD · Direitos dos titulares e biometria', 'TJSP · questões discursivas e certidões', 'Prova real · MPES Economista (FGV)', 'Redação dissertativa'];
+const EIXOS = ['ANPD · Crianças e adolescentes, ECA Digital', 'ANPD · Tratamento de dados pelo Poder Público', 'ANPD · IA, perfilamento e tecnologias emergentes', 'ANPD · Direitos dos titulares e biometria', 'TJSP · questões discursivas e certidões', 'Prova real · MPES Economista (FGV)', 'Redação dissertativa', 'Prova real · CEBRASPE TI (SEFAZ-CE 2021, TCE-PR 2016)'];
 const COMANDO = 'Com base na LGPD e na legislação aplicável, redija um texto de até 30 linhas que relate os fatos relevantes, enquadre a conduta, fundamente a análise e indique a medida ou sanção cabível, justificando.';
 const CASOS = [
   { id: 'dc-01', eixo: 0, titulo: 'Jogo online infantil', enun: 'Uma plataforma de jogos voltada a crianças de 9 a 13 anos coleta localização precisa, identificador do dispositivo e histórico de comportamento para recomendar compras dentro do aplicativo. O cadastro exige apenas que a criança declare a idade. Não há pedido de consentimento a pais ou responsáveis, e a política de privacidade usa linguagem técnica, com mais de dez páginas.',
@@ -760,12 +760,21 @@ const QFONTE = {
   ver: 'Veirano Advogados · Privacy Series, cap. 13',
   ceb: 'Estratégia Concursos · 20 questões mais difíceis do Cebraspe (Contabilidade Geral)',
   mat: 'Estratégia Concursos · 50 questões comentadas de Matemática Financeira (Cesgranrio/BB)',
-  ves: 'Vestcon · Questões com gabaritos comentados: Microeconomia (Hélio Socolik)'
+  ves: 'Vestcon · Questões com gabaritos comentados: Microeconomia (Hélio Socolik)',
+  dec: 'Décio Terror · 100 questões CEBRASPE comentadas (Língua Portuguesa)',
+  dal: 'Victor Dalton · 500 questões de Informática CESPE comentadas (Aula 00: Redes e Navegadores)',
+  tqi: 'Tiago Queiroz · 1001 questões de Informática CESPE (2012), gabarito do material',
+  fab: 'Prof. Fabiano Abreu · 111 questões VUNESP de Informática (PC-SP 2018); resoluções do Prof. Arthur Lima (Direção Concursos)',
+  fsj: 'Prof. Fabiano Abreu · Simulado TJ-SP 2024 de Informática, comentado (estilo VUNESP)',
+  pcs: 'Direção Concursos · Prova VUNESP resolvida de Informática (PC-SP), Prof. Arthur Lima',
+  fgv: 'Rômulo Passos · Simulado FGV, caderno de questões de Informática',
+  pgd: 'CEBRASPE · PGDF 2019 (Analista Jurídico/TI), gabarito e justificativas oficiais',
+  agr: 'Direção Concursos · Agências Reguladoras (Erick Alves), questões CEBRASPE comentadas'
 };
-const QDISC = (m) => /^LGPD/.test(m) ? 'lgpd' : m === 'Direito Civil' ? 'civil' : m === 'Direito Penal' ? 'penal' : m === 'Direito Processual Penal' ? 'ppenal' : m === 'Direito Processual Civil' ? 'pcivil' : /^Matemática Fin/.test(m) ? 'matfin' : m === 'Direito Constitucional' ? 'const' : m === 'Direito Administrativo' ? 'adm' : m === 'Língua Portuguesa' ? 'port' :
+const QDISC = (m) => /^LGPD/.test(m) ? 'lgpd' : /^Regulação/.test(m) ? (P.disciplinas && P.disciplinas.some(d => d.id === 'reg') ? 'reg' : 'adm') : m === 'Informática' ? (P.disciplinas && P.disciplinas.some(d => d.id === 'info') ? 'info' : 'rev') : m === 'Direito Civil' ? 'civil' : m === 'Direito Penal' ? 'penal' : m === 'Direito Processual Penal' ? 'ppenal' : m === 'Direito Processual Civil' ? 'pcivil' : /^Matemática Fin/.test(m) ? 'matfin' : m === 'Direito Constitucional' ? 'const' : m === 'Direito Administrativo' ? 'adm' : m === 'Língua Portuguesa' ? 'port' :
   m === 'Contabilidade Geral' ? 'cont' : /^Economia|^Matemática Fin/.test(m) ? 'econ' : /^Direito Financeiro/.test(m) ? 'reg' : /^ECA/.test(m) ? 'radar' : 'rev';
 let QZ = {
-  view: 'home', idx: null, carregando: '', erro: '', dados: {}, txt: '', m: '', banca: '', tipo: '', status: '', tema: '', n: 10, modo: 'imediato', ordem: 'relev',
+  view: 'home', idx: null, carregando: '', erro: '', dados: {}, txt: '', m: '', banca: '', bancas: null, bconc: '', obs: '', tipo: '', status: '', tema: '', n: 10, modo: 'imediato', ordem: 'relev',
   res: null, run: null, fim: null, achadas: null, msg: ''
 };
 const qPfx = id => String(id).slice(0, 3);
@@ -803,7 +812,9 @@ function qFiltra() {
   let L = qTodas().filter(q => !susp.has(q.i));
   if (QZ.m) L = L.filter(q => q.m === QZ.m);
   if (QZ.tema) L = L.filter(q => q.t === QZ.tema);
-  if (QZ.banca) L = L.filter(q => q.b === QZ.banca);
+  qBancaPadrao(); if (QZ.bancas && QZ.bancas.length) { const bs = new Set(QZ.bancas); L = L.filter(q => bs.has(q.b || '—')); }
+  if (QZ.obs === 'ocultar') L = L.filter(q => !q.ob);
+  if (QZ.obs === 'gn') L = L.filter(q => !q.gn);
   if (QZ.tipo) L = L.filter(q => qAlvo(q) === QZ.tipo);
   const exq = QZ.status === 'erro' ? qErrIds() : null;
   if (QZ.status) L = L.filter(q => { const h = qHist(q.i); if (QZ.status === 'nova') return !h; if (QZ.status === 'erro') return h && !h[2] && !exq.has(q.i); if (QZ.status === 'acerto') return h && h[2]; return true; });
@@ -839,13 +850,15 @@ function qH(t) {
 }
 function qExpl(q) { return qExpl0(q) + artigosHtml((q.r || ''), q.m, q.a || q.h); }
 function qExpl0(q) {
-  return q.r ? `<div class="small" style="margin-top:8px;line-height:1.5"><b>Por que está certa:</b> <span style="white-space:pre-line">${esc(q.r)}</span></div>` : '';
+  return (q.gn ? `<div class="hint warn small" style="margin-top:8px"><b>Gabarito e comentário do app, não oficiais.</b> A fonte não traz gabarito oficial para esta questão; a resposta foi resolvida pelo app. Se discordar, marque "Questão com erro" no caderno.</div>` : '')
+    + (q.r ? `<div class="small" style="margin-top:8px;line-height:1.5"><b>Por que está certa:</b> <span style="white-space:pre-line">${esc(q.r)}</span></div>` : '')
+    + (q.nt ? `<div class="small" style="margin-top:6px;line-height:1.5"><b>Nota do app:</b> ${esc(q.nt)}</div>` : '');
 }
 function qBloco(q, sel, rev, act) {
   const me = Array.isArray(q.x);
   const alts = me ? q.x.map((t, i) => [i, t, 'ABCDE'[i]]) : [['C', 'Certo', 'C'], ['E', 'Errado', 'E']];
   const cert = q.g;
-  return `${q.bt ? `<details open class="q-bt"><summary>Texto-base</summary><div>${qH(q.bt)}</div></details>` : ''}<div class="q-enun">${qH(q.e)}</div>
+  return `${q.ob ? `<div class="hint warn small" style="margin-bottom:8px"><b>Questão desatualizada.</b> ${esc(q.ob)}</div>` : ''}${q.bt ? `<details open class="q-bt"><summary>Texto-base</summary><div>${qH(q.bt)}</div></details>` : ''}<div class="q-enun">${qH(q.e)}</div>
   <div class="small muted" style="margin:6px 0 10px">${esc(q.m)} · ${esc(q.t)}${q.s ? ' · ' + esc(q.s) : ''}${q.b ? ' · ' + esc(q.b) : ''}${q.a ? ' · ' + q.a : ''}</div>
   ${alts.map(([k, t, l]) => { let c = !rev && sel === k ? 'sel' : ''; if (rev) { if (k === cert) c = 'ok'; else if (sel === k) c = 'no'; } return `<div class="alt ${c}" ${rev ? '' : `data-act="${act}" data-k="${k}" role="button" tabindex="0"`}><b>${l}</b><span>${me ? qH(t) : ''}${me ? '' : esc(t)}</span></div>`; }).join('')}`;
 }
@@ -868,9 +881,10 @@ RENDER.questoes = () => {
     ${QZ.erro ? `<div class="hint warn">${esc(QZ.erro)}</div>` : ''}
     <label class="f">Tema ou palavra-chave<input type="search" id="qz-q" list="qz-tl" value="${esc(QZ.txt)}" placeholder="Ex.: poder de polícia" autocomplete="off"><datalist id="qz-tl">${temasDatalist}</datalist></label>
     ${QZ.tema ? `<div class="row"><span class="chip on">Tema exato: ${esc(QZ.tema)}</span><button class="btn sm" data-act="qz-tema-x">Limpar tema</button></div>` : ''}
+    ${qBancaChips(bancas)}
     <div class="fields">
       <label class="f">Matéria<select id="qz-m">${qMateriaSelect()}</select></label>
-      <label class="f">Banca<select id="qz-b"><option value="">Todas</option>${bancas.map(b => `<option ${QZ.banca === b ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select></label>
+      <label class="f">Questões desatualizadas<select id="qz-ob"><option value="">Mostrar com aviso</option><option value="ocultar" ${QZ.obs === 'ocultar' ? 'selected' : ''}>Ocultar desatualizadas</option><option value="gn" ${QZ.obs === 'gn' ? 'selected' : ''}>Ocultar também as de gabarito do app</option></select></label>
       <label class="f">Estilo<select id="qz-t"><option value="">Todos</option><option value="CE" ${QZ.tipo === 'CE' ? 'selected' : ''}>Certo ou Errado</option><option value="ME" ${QZ.tipo === 'ME' ? 'selected' : ''}>Múltipla escolha</option></select></label>
       <label class="f">Situação<select id="qz-s"><option value="">Todas</option><option value="nova" ${QZ.status === 'nova' ? 'selected' : ''}>Ainda não fiz</option><option value="erro" ${QZ.status === 'erro' ? 'selected' : ''}>Errei na última vez</option><option value="acerto" ${QZ.status === 'acerto' ? 'selected' : ''}>Acertei na última vez</option></select></label>
       <label class="f">Quantas praticar<input type="number" id="qz-n" min="1" max="100" value="${QZ.n}"></label>
@@ -901,7 +915,7 @@ RENDER.questoes_depois = () => { };
 
 function qLeFiltros() {
   const g = id => { const e = $('#' + id); return e ? e.value : ''; };
-  QZ.txt = g('qz-q').trim(); QZ.m = g('qz-m'); QZ.banca = g('qz-b'); QZ.tipo = g('qz-t'); QZ.status = g('qz-s');
+  QZ.txt = g('qz-q').trim(); QZ.m = g('qz-m'); QZ.obs = g('qz-ob'); QZ.tipo = g('qz-t'); QZ.status = g('qz-s');
   QZ.n = Math.max(1, Math.min(100, +g('qz-n') || 10)); QZ.modo = g('qz-modo') || 'imediato'; QZ.ordem = g('qz-ord') || 'relev'; QZ.crono = g('qz-crono') || 'off'; QZ.lim = Math.max(.5, +g('qz-lim') || 3); lsSet('qz_crono', { crono: QZ.crono, lim: QZ.lim });
 }
 async function qBusca(manter) {
@@ -909,7 +923,9 @@ async function qBusca(manter) {
   if (!QZ.idx) { await qIndice(); if (!QZ.idx) return; }
   const slugs = QZ.m ? [QZ.idx.m.find(x => x.m === QZ.m).s] : QZ.idx.m.map(x => x.s);
   const ok = await qCarrega(slugs); if (!ok) { render(); return; }
-  QZ.achadas = qFiltra(); render();
+  QZ.achadas = qFiltra();
+  if (!QZ.achadas.length && QZ.bancas && QZ.bancas.length) { const bs = QZ.bancas; QZ.bancas = []; const n = qFiltra().length; QZ.bancas = bs; if (n) QZ.msg = `Nenhuma questão de ${bs.join(', ')} nesta busca. Há ${n} de outras bancas: toque em "Todas" nas bancas.`; }
+  render();
 }
 function qEmbaralha(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; }
 function qPratica(lista) {
@@ -957,6 +973,21 @@ function qGrava(q, resp) {
   save('qs_' + p);
   if (!ok) cdDeBanco(q, resp, 'erro');
 }
+// banca: várias ao mesmo tempo; o padrão segue o concurso ativo (ANPD → CEBRASPE; TJSP → VUNESP)
+function qBancaPadrao() {
+  const c = P.ativo || ''; if (QZ.bancas && QZ.bconc === c) return;
+  QZ.bconc = c; QZ.bancas = c === 'anpd' ? ['CEBRASPE'] : c === 'tjsp' ? ['VUNESP'] : [];
+}
+function qBancaChips(bancas) {
+  qBancaPadrao(); if (!bancas.length) return '';
+  const n = {}; Object.values(QZ.dados).flat().forEach(q => { if (!q.sem) { const b = q.b || '—'; n[b] = (n[b] || 0) + 1; } });
+  const ord = Object.keys(n).sort((a, b) => n[b] - n[a]), top = ord.filter(b => n[b] >= 20 || QZ.bancas.includes(b)), resto = ord.filter(b => !top.includes(b));
+  const ch = b => `<button class="chip ${QZ.bancas.includes(b) ? 'on' : ''}" data-act="qz-bt" data-b="${esc(b)}" style="cursor:pointer">${b === '—' ? 'sem banca' : esc(b)} <span class="muted num">${n[b]}</span></button>`;
+  const pad = P.ativo === 'anpd' ? 'CEBRASPE' : P.ativo === 'tjsp' ? 'VUNESP' : '';
+  return `<div><div class="label">Banca${QZ.bancas.length ? ' · ' + QZ.bancas.length + ' selecionada(s)' : ' · todas'}${pad ? ` <span class="muted">(padrão do concurso: ${pad})</span>` : ''}</div>
+    <div class="row" style="gap:6px;margin-top:6px"><button class="chip ${QZ.bancas.length ? '' : 'on'}" data-act="qz-bt" data-b="" style="cursor:pointer">Todas</button>${top.map(ch).join('')}${resto.length ? `<details style="display:inline"><summary class="small muted" style="cursor:pointer">+${resto.length} outras</summary><div class="row" style="gap:6px;margin-top:6px">${resto.map(ch).join('')}</div></details>` : ''}</div>
+    ${QZ.bancas.length === 1 && (n[QZ.bancas[0]] || 0) < 600 ? `<p class="small muted" style="margin:6px 0 0">Há poucas questões de ${esc(QZ.bancas[0])} nas matérias carregadas (${n[QZ.bancas[0]] || 0}). Para volume, some outra banca de estilo parecido.</p>` : ''}</div>`;
+}
 function qFinaliza() {
   const r = QZ.run;
   if (r.modo === 'final') r.qs.forEach(q => { if (r.resp[q.i] !== undefined) qGrava(q, r.resp[q.i]); });
@@ -965,6 +996,7 @@ function qFinaliza() {
 }
 const A_QZ = {
   'qz-busca': () => { qBusca(); },
+  'qz-bt': el => { qLeFiltros(); qBancaPadrao(); const b = el.dataset.b; if (!b) QZ.bancas = []; else { const i = QZ.bancas.indexOf(b); if (i >= 0) QZ.bancas.splice(i, 1); else QZ.bancas.push(b); } if (QZ.achadas) qBusca(); else render(); },
   'qz-tema': (el) => { qLeFiltros(); QZ.m = el.dataset.m; QZ.tema = el.dataset.t; QZ.txt = ''; qBusca(true).then(() => { if (QZ.achadas && QZ.achadas.length) qPratica(); }); },
   'qz-tema-x': () => { QZ.tema = ''; qBusca(); },
   'qz-pratica': () => { qLeFiltros(); QZ.achadas = qFiltra(); qPratica(); },
@@ -1324,7 +1356,16 @@ function cdPainelResp(q, resp, ok) {
 let CU = { disc: '', mot: '', rep: '', st: 'pend', q: '', view: 'home', fila: [], i: 0, sel: null, rev: false, edit: null, msg: '' };
 // reincidência: quantas vezes a questão foi errada (entrada no caderno + cada novo erro na aba Questões ou na revisão do caderno)
 const cdErr = x => x.res === 'acerto' && !(x.hist || []).some(h => !h[1]) && (x.n || 1) === 1 ? 0 : (x.n || 1);
-const cdRepOk = (n, r) => r === '4' ? n >= 4 : n === +r;
+const cdRepOk = (n, r) => r === '4' ? n >= 4 : r === '3plus' ? n >= 3 : n === +r;
+// sugestão: errou 3+ vezes e ainda não é flashcard
+const cdSugFlash = it => cdErr(it) >= 3 && !it.dom && !(typeof FC !== 'undefined' && FC.cards.some(c => c.cad === it.id));
+function cdSugCard(CI) {
+  const L = CI.filter(cdSugFlash); if (!L.length) return '';
+  const sm = L.filter(x => !(x.expl || '').trim()).length;
+  return `<div class="card" style="border-left:4px solid var(--bad)"><div class="row between" style="align-items:flex-start"><div style="min-width:0"><h3 style="margin:0">${L.length} questão(ões) errada(s) 3 vezes ou mais ainda não viraram flashcard</h3>
+    <p class="small ink2" style="margin:6px 0 0">Erro repetido costuma ser confusão de conceito, não falta de leitura: refazer a mesma questão não resolve. Escreva em "Por que errei" a regra que você confunde (o flashcard leva esse texto no verso) e transforme em flashcard para revisar com repetição espaçada.${sm ? ` <b>${sm} delas estão sem o "por que errei".</b>` : ''}</p></div>
+    <div class="row" style="gap:6px"><button class="btn sm" data-act="cd-rep" data-k="3plus">Ver</button><button class="btn sm primary" data-act="cd-flash-rein">Virar flashcard (${L.length})</button></div></div></div>`;
+}
 function cdRepCard(CI) {
   const f = { 1: 0, 2: 0, 3: 0, 4: 0 }; CI.forEach(x => { const n = cdErr(x); if (n) f[Math.min(4, n)]++; });
   const tot = f[1] + f[2] + f[3] + f[4], rein = f[2] + f[3] + f[4], mx = Math.max(1, f[1], f[2], f[3], f[4]);
@@ -1352,6 +1393,7 @@ function cdCard(it) {
     <button class="btn sm" data-act="cd-abre" data-id="${it.id}">${ab ? 'Fechar' : 'Abrir'}</button></div>
     ${it.enun ? `<div class="small" style="margin-top:8px;${ab ? '' : 'max-height:3.2em;overflow:hidden'}">${cdTxt(it.enun)}</div>` : ''}
     ${it.expl && !ab ? `<div class="hint" style="margin-top:8px"><b>Por quê:</b> ${esc(it.expl)}</div>` : ''}
+    ${cdSugFlash(it) ? `<div class="row small" style="margin-top:8px;gap:6px;color:var(--bad)"><span>Errei ${cdErr(it)}×: ${(it.expl || '').trim() ? 'vire flashcard' : 'anote o porquê e vire flashcard'}.</span><button class="btn sm" data-act="cd-flash" data-id="${it.id}">Virar flashcard</button></div>` : ''}
     ${ab ? `${cdAltsHtml(it, it.minha, true)}<div class="small" style="margin-top:6px">Minha resposta: <b>${esc(it.minha || '—')}</b> · Gabarito: <b>${esc(it.gab || '—')}</b>${it.fonte ? ' · ' + esc(it.fonte) : ''}</div>${artigosHtml((it.expl || '') + ' ' + (it.rq || ''), it.mat, it.banca)}${cdMotivos(it)}
       <div class="row" style="margin-top:8px"><button class="btn sm" data-act="cd-flash" data-id="${it.id}">Virar flashcard</button><button class="btn sm" data-act="cd-dom" data-id="${it.id}">${it.dom ? 'Voltar para revisão' : 'Marcar como dominada'}</button><button class="btn sm danger" data-act="cd-del" data-id="${it.id}">Excluir</button></div>` : ''}
   </div>`;
@@ -1377,13 +1419,13 @@ RENDER.caderno = () => {
     <div class="card"><h3>Por que eu erro</h3>${Object.entries(pm).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<div class="hbar"><span class="small">${k === '-' ? '<i>sem motivo</i>' : esc(MOT[k])}</span><div class="bar"><i style="width:${pct(n, maxm)}%"></i></div><span class="num small">${n}</span></div>`).join('')}
       <p class="small muted" style="margin-top:8px">${cdDiagnostico(pm)}</p></div>
     <div class="card"><h3>Pendentes por disciplina</h3>${Object.entries(pd).sort((a, b) => b[1] - a[1]).map(([d, n]) => `<div class="hbar" style="--c:${discCor(d)}"><span class="small"><i class="dot" style="--c:${discCor(d)}"></i> ${esc(curto(discById(d)) || d)}</span><div class="bar"><i style="width:${pct(n, maxd)}%"></i></div><span class="num small">${n}</span></div>`).join('') || '<div class="empty">Nada pendente.</div>'}</div>
-  </div>${cdRepCard(CI)}` : ''}
+  </div>${cdSugCard(CI)}${cdRepCard(CI)}` : ''}
   <div class="card"><div class="fields">
     <label class="f">Buscar<input type="search" data-cu="q" value="${esc(CU.q)}" placeholder="palavra do enunciado ou da explicação"></label>
     <label class="f">Disciplina<select data-cu="disc"><option value="">Todas</option>${optsDisc(CU.disc)}</select></label>
     <label class="f">Motivo<select data-cu="mot"><option value="">Todos</option><option value="-" ${CU.mot === '-' ? 'selected' : ''}>Sem motivo</option>${MOTIVOS.map(([k, n]) => `<option value="${k}" ${CU.mot === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <label class="f">Situação<select data-cu="st">${[['pend', 'Pendentes'], ['hoje', 'Revisar hoje'], ['dom', 'Dominadas'], ['acerto', 'Acertos no chute'], ['all', 'Todas']].map(([v, n]) => `<option value="${v}" ${CU.st === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-    <label class="f">Reincidência<select data-cu="rep">${[['', 'Todas'], ['1', 'Errei 1 vez'], ['2', 'Errei 2 vezes'], ['3', 'Errei 3 vezes'], ['4', 'Errei 4+ vezes']].map(([v, n]) => `<option value="${v}" ${CU.rep === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="f">Reincidência<select data-cu="rep">${[['', 'Todas'], ['1', 'Errei 1 vez'], ['2', 'Errei 2 vezes'], ['3', 'Errei 3 vezes'], ['4', 'Errei 4+ vezes'], ['3plus', 'Errei 3+ vezes']].map(([v, n]) => `<option value="${v}" ${CU.rep === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
   </div></div>
   ${L.slice(0, 60).map(cdCard).join('') || `<div class="empty">${tot ? 'Nada neste filtro.' : 'O caderno se enche sozinho: toda questão errada nas abas Questões, Simulados e Provas cai aqui. Você também pode lançar questões feitas em outros sites ou em livros.'}</div>`}
   ${L.length > 60 ? `<p class="small muted">Mostrando 60 de ${L.length}. Use os filtros.</p>` : ''}
@@ -1407,7 +1449,7 @@ function cdRevisao() {
     <div class="q-enun">${it.enun ? cdTxt(it.enun) : '<i>Questão lançada sem enunciado. Tente lembrar o ponto cobrado antes de revelar.</i>'}</div>
     ${cdAltsHtml(it, CU.sel, CU.rev)}
     ${CU.rev ? `<div class="hint"><b>Gabarito: ${esc(it.gab || '—')}.</b> ${it.expl ? esc(it.expl) : '<span class="muted">Sem explicação anotada.</span>'}</div>
-      <div class="row"><button class="btn primary" data-act="cdr-nota" data-ok="1">Acertei / lembrei</button><button class="btn" data-act="cdr-nota" data-ok="0">Errei de novo</button></div>` : `<div class="row"><button class="btn primary" data-act="cdr-revela">${CU.sel ? 'Conferir' : 'Revelar resposta'}</button></div>`}
+      <div class="row"><button class="btn primary" data-act="cdr-nota" data-ok="1">Acertei / lembrei</button><button class="btn" data-act="cdr-nota" data-ok="0">Errei de novo</button>${cdErr(it) >= 2 && !FC.cards.some(c => c.cad === it.id) ? `<button class="btn" data-act="cdr-flash">Virar flashcard (já errei ${cdErr(it)}×)</button>` : ''}</div>` : `<div class="row"><button class="btn primary" data-act="cdr-revela">${CU.sel ? 'Conferir' : 'Revelar resposta'}</button></div>`}
   </div></div>`;
 }
 function cdFormHtml() {
@@ -1444,6 +1486,8 @@ const A_CD = {
     CU.msg = 'Questão salva no caderno.'; render();
   },
   'cdr-start': el => { const base = el.dataset.all ? cdFiltra() : CD.itens.filter(x => cdConta(x) && !x.dom && x.prox <= hoje()); CU.fila = qEmbaralha(base).slice(0, 50); CU.i = 0; CU.sel = null; CU.rev = false; CU.view = 'rev'; CU.t0 = Date.now(); CU.acertos = 0; render(); },
+  'cd-flash-rein': () => { let n = 0; CD.itens.filter(x => cdConta(x) && cdSugFlash(x)).forEach(it => { if (fcDoCaderno(it)) n++; }); CU.msg = `${n} questão(ões) reincidente(s) viraram flashcards (baralhos "Caderno de erros").`; render(); },
+  'cdr-flash': () => { const it = CU.fila[CU.i]; if (it && fcDoCaderno(it)) toast('Virou flashcard (baralho Caderno de erros)', 'azul'); render(); },
   'cd-rep': el => { CU.rep = CU.rep === el.dataset.k ? '' : el.dataset.k; render(); },
   'cdr-resp': el => { CU.sel = CU.sel === el.dataset.l ? null : el.dataset.l; render(); },
   'cdr-revela': () => { CU.rev = true; render(); },
