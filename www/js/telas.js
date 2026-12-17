@@ -1321,11 +1321,23 @@ function cdPainelResp(q, resp, ok) {
   if (!it) return '';
   return `<div class="card" style="background:var(--paper);margin-top:8px"><div class="label">No caderno de erros · marque o motivo</div>${cdMotivos(it, true)}</div>`;
 }
-let CU = { disc: '', mot: '', st: 'pend', q: '', view: 'home', fila: [], i: 0, sel: null, rev: false, edit: null, msg: '' };
+let CU = { disc: '', mot: '', rep: '', st: 'pend', q: '', view: 'home', fila: [], i: 0, sel: null, rev: false, edit: null, msg: '' };
+// reincidência: quantas vezes a questão foi errada (entrada no caderno + cada novo erro na aba Questões ou na revisão do caderno)
+const cdErr = x => x.res === 'acerto' && !(x.hist || []).some(h => !h[1]) && (x.n || 1) === 1 ? 0 : (x.n || 1);
+const cdRepOk = (n, r) => r === '4' ? n >= 4 : n === +r;
+function cdRepCard(CI) {
+  const f = { 1: 0, 2: 0, 3: 0, 4: 0 }; CI.forEach(x => { const n = cdErr(x); if (n) f[Math.min(4, n)]++; });
+  const tot = f[1] + f[2] + f[3] + f[4], rein = f[2] + f[3] + f[4], mx = Math.max(1, f[1], f[2], f[3], f[4]);
+  const top = CI.filter(x => cdErr(x) >= 2).sort((a, b) => cdErr(b) - cdErr(a) || (b.data > a.data ? 1 : -1)).slice(0, 5);
+  return `<div class="card"><h3>Reincidência · quantas vezes errei a mesma questão</h3>
+    ${[1, 2, 3, 4].map(k => `<div class="hbar" data-act="cd-rep" data-k="${k}" role="button" style="cursor:pointer;${k >= 3 ? '--c:var(--bad)' : ''}"><span class="small">${k === 4 ? '4 vezes ou mais' : k === 1 ? '1 vez' : k + ' vezes'}${CU.rep === String(k) ? ' ✓' : ''}</span><div class="bar"><i style="width:${pct(f[k], mx)}%"></i></div><span class="num small">${f[k]}</span></div>`).join('')}
+    <p class="small muted" style="margin-top:8px">${tot ? `${rein} de ${tot} questões (${pct(rein, tot)}%) foram erradas mais de uma vez. Toque numa barra para filtrar.` : 'Ainda sem erros registrados.'} A contagem inclui o erro original e cada novo erro, seja refazendo na aba Questões, seja na revisão do caderno.</p>
+    ${top.length ? `<div class="label" style="margin-top:6px">As que mais se repetem</div>${top.map(x => `<div class="small" style="margin-top:4px"><span class="chip bad">${cdErr(x)}×</span> ${esc(curto(discById(x.disc)) || x.mat || '')}${x.tema ? ' · ' + esc(x.tema) : ''}</div>`).join('')}` : ''}</div>`;
+}
 function cdFiltra() {
   const q = norm(CU.q);
   return CD.itens.filter(x => (CU.mot === 'qerro' || cdConta(x)) && (!CU.disc || x.disc === CU.disc) && (!CU.mot || x.motivo === CU.mot || (CU.mot === '-' && !x.motivo)) &&
-    (CU.st === 'all' || (CU.st === 'pend' && !x.dom) || (CU.st === 'hoje' && !x.dom && x.prox <= hoje()) || (CU.st === 'dom' && x.dom) || (CU.st === 'acerto' && x.res === 'acerto')) &&
+    (!CU.rep || cdRepOk(cdErr(x), CU.rep)) && (CU.st === 'all' || (CU.st === 'pend' && !x.dom) || (CU.st === 'hoje' && !x.dom && x.prox <= hoje()) || (CU.st === 'dom' && x.dom) || (CU.st === 'acerto' && x.res === 'acerto')) &&
     (!q || norm([x.enun, x.tema, x.mat, x.expl].join(' ')).includes(q)));
 }
 function cdAltsHtml(it, sel, rev) {
@@ -1335,7 +1347,7 @@ function cdAltsHtml(it, sel, rev) {
 function cdCard(it) {
   const ab = CU.edit === it.id;
   return `<div class="card" style="--c:${discCor(it.disc)};border-left:4px solid var(--c)">
-    <div class="row between" style="align-items:flex-start"><div style="min-width:0"><div class="row" style="gap:6px"><span class="chip ${it.res === 'acerto' ? 'warn' : 'bad'}">${it.res === 'acerto' ? 'acerto no chute' : it.res === 'branco' ? 'em branco' : 'erro'}${it.n > 1 ? ' ×' + it.n : ''}</span>${it.motivo ? `<span class="chip on">${esc(MOT[it.motivo])}</span>` : '<span class="chip">sem motivo</span>'}${it.dom ? '<span class="chip good">dominada</span>' : `<span class="chip">${it.prox <= hoje() ? 'revisar hoje' : 'revisar ' + relDia(it.prox)}</span>`}</div>
+    <div class="row between" style="align-items:flex-start"><div style="min-width:0"><div class="row" style="gap:6px"><span class="chip ${it.res === 'acerto' ? 'warn' : 'bad'}">${it.res === 'acerto' ? 'acerto no chute' : it.res === 'branco' ? 'em branco' : 'erro'}</span>${cdErr(it) > 1 ? `<span class="chip bad" title="vezes que errei esta questão">errei ${cdErr(it)}×</span>` : ''}${it.motivo ? `<span class="chip on">${esc(MOT[it.motivo])}</span>` : '<span class="chip">sem motivo</span>'}${it.dom ? '<span class="chip good">dominada</span>' : `<span class="chip">${it.prox <= hoje() ? 'revisar hoje' : 'revisar ' + relDia(it.prox)}</span>`}</div>
     <div class="small muted" style="margin-top:6px">${esc(discNome(it.disc))}${it.tema ? ' · ' + esc(it.tema) : ''}${it.banca ? ' · ' + esc(it.banca) : ''} · ${fmtDataCurta(it.data)} · ${({ banco: 'banco do app', simulado: 'simulado', prova: 'prova anterior', manual: 'lançada por mim' })[it.origem] || ''}</div></div>
     <button class="btn sm" data-act="cd-abre" data-id="${it.id}">${ab ? 'Fechar' : 'Abrir'}</button></div>
     ${it.enun ? `<div class="small" style="margin-top:8px;${ab ? '' : 'max-height:3.2em;overflow:hidden'}">${cdTxt(it.enun)}</div>` : ''}
@@ -1365,12 +1377,13 @@ RENDER.caderno = () => {
     <div class="card"><h3>Por que eu erro</h3>${Object.entries(pm).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<div class="hbar"><span class="small">${k === '-' ? '<i>sem motivo</i>' : esc(MOT[k])}</span><div class="bar"><i style="width:${pct(n, maxm)}%"></i></div><span class="num small">${n}</span></div>`).join('')}
       <p class="small muted" style="margin-top:8px">${cdDiagnostico(pm)}</p></div>
     <div class="card"><h3>Pendentes por disciplina</h3>${Object.entries(pd).sort((a, b) => b[1] - a[1]).map(([d, n]) => `<div class="hbar" style="--c:${discCor(d)}"><span class="small"><i class="dot" style="--c:${discCor(d)}"></i> ${esc(curto(discById(d)) || d)}</span><div class="bar"><i style="width:${pct(n, maxd)}%"></i></div><span class="num small">${n}</span></div>`).join('') || '<div class="empty">Nada pendente.</div>'}</div>
-  </div>` : ''}
+  </div>${cdRepCard(CI)}` : ''}
   <div class="card"><div class="fields">
     <label class="f">Buscar<input type="search" data-cu="q" value="${esc(CU.q)}" placeholder="palavra do enunciado ou da explicação"></label>
     <label class="f">Disciplina<select data-cu="disc"><option value="">Todas</option>${optsDisc(CU.disc)}</select></label>
     <label class="f">Motivo<select data-cu="mot"><option value="">Todos</option><option value="-" ${CU.mot === '-' ? 'selected' : ''}>Sem motivo</option>${MOTIVOS.map(([k, n]) => `<option value="${k}" ${CU.mot === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <label class="f">Situação<select data-cu="st">${[['pend', 'Pendentes'], ['hoje', 'Revisar hoje'], ['dom', 'Dominadas'], ['acerto', 'Acertos no chute'], ['all', 'Todas']].map(([v, n]) => `<option value="${v}" ${CU.st === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="f">Reincidência<select data-cu="rep">${[['', 'Todas'], ['1', 'Errei 1 vez'], ['2', 'Errei 2 vezes'], ['3', 'Errei 3 vezes'], ['4', 'Errei 4+ vezes']].map(([v, n]) => `<option value="${v}" ${CU.rep === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
   </div></div>
   ${L.slice(0, 60).map(cdCard).join('') || `<div class="empty">${tot ? 'Nada neste filtro.' : 'O caderno se enche sozinho: toda questão errada nas abas Questões, Simulados e Provas cai aqui. Você também pode lançar questões feitas em outros sites ou em livros.'}</div>`}
   ${L.length > 60 ? `<p class="small muted">Mostrando 60 de ${L.length}. Use os filtros.</p>` : ''}
@@ -1389,7 +1402,7 @@ function cdRevisao() {
   const it = CU.fila[CU.i]; if (!it) { CU.view = 'home'; return RENDER.caderno(); }
   return `<div class="stack"><div class="card stack">
     <div class="row between"><b class="num">Revisão ${CU.i + 1} de ${CU.fila.length}</b><button class="btn sm ghost" data-act="cdr-sai">Encerrar</button></div>
-    <div class="small muted">${esc(discNome(it.disc))}${it.tema ? ' · ' + esc(it.tema) : ''}${it.banca ? ' · ' + esc(it.banca) : ''}${it.motivo ? ' · da última vez: ' + esc(MOT[it.motivo]) : ''}</div>
+    <div class="small muted">${esc(discNome(it.disc))}${it.tema ? ' · ' + esc(it.tema) : ''}${it.banca ? ' · ' + esc(it.banca) : ''}${it.motivo ? ' · da última vez: ' + esc(MOT[it.motivo]) : ''}${cdErr(it) > 1 ? ` · <b style="color:var(--bad)">já errei ${cdErr(it)}×</b>` : ''}</div>
     ${it.bt ? `<details class="q-bt"><summary>Texto-base</summary><div>${qH(it.bt)}</div></details>` : ''}
     <div class="q-enun">${it.enun ? cdTxt(it.enun) : '<i>Questão lançada sem enunciado. Tente lembrar o ponto cobrado antes de revelar.</i>'}</div>
     ${cdAltsHtml(it, CU.sel, CU.rev)}
@@ -1431,6 +1444,7 @@ const A_CD = {
     CU.msg = 'Questão salva no caderno.'; render();
   },
   'cdr-start': el => { const base = el.dataset.all ? cdFiltra() : CD.itens.filter(x => cdConta(x) && !x.dom && x.prox <= hoje()); CU.fila = qEmbaralha(base).slice(0, 50); CU.i = 0; CU.sel = null; CU.rev = false; CU.view = 'rev'; CU.t0 = Date.now(); CU.acertos = 0; render(); },
+  'cd-rep': el => { CU.rep = CU.rep === el.dataset.k ? '' : el.dataset.k; render(); },
   'cdr-resp': el => { CU.sel = CU.sel === el.dataset.l ? null : el.dataset.l; render(); },
   'cdr-revela': () => { CU.rev = true; render(); },
   'cdr-nota': el => {
