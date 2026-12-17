@@ -1,16 +1,17 @@
 /* ================= LEI SECA DO EDITAL (TJSP) + TEXTO DOS ARTIGOS NAS QUESTÕES ================= */
 const LS = { dados: null, leis: {}, carregando: {}, erro: '' };
-const LEI_ARQ = { CF: 'data/cf.json', CPC: 'data/cpc.json', CP: 'data/cp.json', L8112: 'data/l8112.json', L9784: 'data/l9784.json', L14133: 'data/l14133.json', CPP: 'data/cpp.json', CC: 'data/cc.json', LINDB: 'data/lindb.json', L9099: 'data/l9099.json', L10261: 'data/l10261.json', L8429: 'data/l8429.json', L6830: 'data/l6830.json', CNJ354: 'data/cnj354.json', L11608: 'data/l11608.json', NSCGJ: 'data/nscgj.json', L13146: 'data/l13146.json', LGPD: 'data/lgpd.json' }; // leis com texto literal no app
-const LEI_NOME = { CF: 'Constituição Federal', CPC: 'CPC', CP: 'Código Penal', CPP: 'CPP', CC: 'Código Civil', CLT: 'CLT', CTN: 'CTN', CDC: 'CDC', ECA: 'ECA', LINDB: 'LINDB', LGPD: 'LGPD (Lei 13.709/2018)', L9099: 'Lei 9.099/95', L10261: 'Estatuto SP (Lei 10.261/68)', L8429: 'Lei 8.429/92', L6830: 'Lei 6.830/80', CNJ354: 'Res. CNJ 354/2020', L11608: 'Lei 11.608/2003', NSCGJ: 'NSCGJ', L13146: 'Lei 13.146/2015', L8112: 'Lei 8.112/90', L9784: 'Lei 9.784/99', L14133: 'Lei 14.133/21' };
-const doLei = l => { const n = LEI_NOME[l] || l; return (/^(Lei|Res\.|Constituição|NSCGJ)/.test(n) ? 'da ' : 'do ') + (l === 'CF' ? 'Constituição' : n); };
+const LEI_ARQ = { CF: 'data/cf.json', CPC: 'data/cpc.json', CP: 'data/cp.json', L8112: 'data/l8112.json', L9784: 'data/l9784.json', L14133: 'data/l14133.json', CPP: 'data/cpp.json', CC: 'data/cc.json', LINDB: 'data/lindb.json', L9099: 'data/l9099.json', L10261: 'data/l10261.json', L8429: 'data/l8429.json', L6830: 'data/l6830.json', CNJ354: 'data/cnj354.json', L11608: 'data/l11608.json', NSCGJ: 'data/nscgj.json', L13146: 'data/l13146.json', LGPD: 'data/lgpd.json', L12965: 'data/l12965.json', L12527: 'data/l12527.json', D7724: 'data/d7724.json', L10871: 'data/l10871.json', D10411: 'data/d10411.json', ISO27001: 'data/iso27001.json', ISO27002: 'data/iso27002.json', ISO27701: 'data/iso27701.json' }; // leis com texto literal no app
+const LEI_NOME = { CF: 'Constituição Federal', CPC: 'CPC', CP: 'Código Penal', CPP: 'CPP', CC: 'Código Civil', CLT: 'CLT', CTN: 'CTN', CDC: 'CDC', ECA: 'ECA', LINDB: 'LINDB', LGPD: 'LGPD (Lei 13.709/2018)', L9099: 'Lei 9.099/95', L10261: 'Estatuto SP (Lei 10.261/68)', L8429: 'Lei 8.429/92', L6830: 'Lei 6.830/80', CNJ354: 'Res. CNJ 354/2020', L11608: 'Lei 11.608/2003', NSCGJ: 'NSCGJ', L13146: 'Lei 13.146/2015', L8112: 'Lei 8.112/90', L9784: 'Lei 9.784/99', L14133: 'Lei 14.133/21', L12965: 'Lei 12.965/14 (Marco Civil)', L12527: 'Lei 12.527/11 (LAI)', D7724: 'Decreto 7.724/12 (regulamento da LAI)', L10871: 'Lei 10.871/04', D10411: 'Decreto 10.411/20 (AIR)', ISO27001: 'ISO/IEC 27001:2022', ISO27002: 'ISO/IEC 27002:2022 (prévia)', ISO27701: 'ISO/IEC 27701:2019 (prévia)' };
+const doLei = l => { const n = LEI_NOME[l] || l; return (/^(Lei|Res\.|Constituição|NSCGJ|ISO)/.test(n) ? 'da ' : 'do ') + (l === 'CF' ? 'Constituição' : n); };
 const artKey = (k, s) => k + (s ? '-' + String(s).toUpperCase() : '');
+const artRot = (lei, k, s) => { const a = (LS.leis[lei] || {})[artKey(k, s)]; return a && a.r ? 'item ' + a.r : 'art. ' + fmtArt(k, s); };
 const fmtArt = (k, s) => (k >= 1000 ? String(k).replace(/(\d)(\d{3})$/, '$1.$2') : k) + (k < 10 ? 'º' : '') + (s ? '-' + s : '');
 function lsCarregaLei(lei) { // devolve sempre a mesma promessa enquanto carrega (evita laço de redesenho)
   if (LS.leis[lei] || !LEI_ARQ[lei]) return Promise.resolve(LS.leis[lei]);
   if (LS.carregando[lei]) return LS.carregando[lei];
   return (LS.carregando[lei] = fetch(LEI_ARQ[lei]).then(r => r.json()).then(arr => {
     const m = {};
-    arr.forEach(a => { if (String(a.n).startsWith('ADCT')) return; let k = a.k, s = a.s; if (k == null) { const x = String(a.n).match(/^(\d+)(?:-([A-Z]))?/); if (!x) return; k = +x[1]; s = x[2] || ''; } m[artKey(k, s)] = { k, s, t: a.t, c: a.c || '' }; });
+    arr.forEach(a => { if (String(a.n).startsWith('ADCT')) return; let k = a.k, s = a.s; if (k == null) { const x = String(a.n).match(/^(\d+)(?:-([A-Z]))?/); if (!x) return; k = +x[1]; s = x[2] || ''; } m[artKey(k, s)] = { k, s, t: a.t, c: a.c || '', r: a.r || '' }; });
     LS.leis[lei] = m; return m;
   }).catch(() => { LS.erro = 'Não consegui carregar o texto de ' + lei + '.'; LS.leis[lei] = {}; return {}; }));
 }
@@ -43,6 +44,13 @@ function lsDoBloco(b) {
 }
 let LSU = { unid: null, disc: '', art: null, modo: 'edital', lei: 'CF', q: '', cap: {} };
 const lsModos = () => `<div class="row"><button class="st ${LSU.modo !== 'bib' ? 'on' : ''}" data-act="ls-modo" data-m="edital">Edital TJSP</button><button class="st ${LSU.modo === 'bib' ? 'on' : ''}" data-act="ls-modo" data-m="bib">Biblioteca de leis</button></div>`;
+const LEI_AVISO = {
+  ISO27001: 'Texto da norma internacional (em inglês), do PDF que você enviou. Os títulos entre colchetes são tradução do app, não da ABNT NBR ISO/IEC 27001:2022. O Anexo A traz os 93 controles: 37 organizacionais (A.5), 8 de pessoas (A.6), 14 físicos (A.7) e 34 tecnológicos (A.8).',
+  ISO27002: 'O PDF enviado é uma prévia: traz só introdução, escopo, termos e definições, e o sumário. O texto de orientação de cada controle não está nele. O enunciado de cada controle é o mesmo do Anexo A da ISO/IEC 27001:2022.',
+  ISO27701: 'O PDF enviado é uma prévia: vai da introdução até a 5.4.1.3. As cláusulas 6 a 8 e os anexos aparecem só com os títulos. Atenção: a 27701:2019 se apoia na 27001 e na 27002 de 2013 (numeração antiga dos controles).',
+  L12527: 'O PDF enviado não traz as anotações de alteração do Planalto. Pode ser o texto original de 2011: antes da prova, confira se algum artigo foi alterado.',
+  D7724: 'Veio no mesmo PDF da LAI, sem as anotações de alteração. O decreto foi alterado depois de 2012: confira no Planalto a redação atual antes de confiar em detalhes (prazos, competências).'
+};
 function bibHtml() {
   const lei = LSU.lei, mapa = LS.leis[lei];
   if (!mapa && !LS.carregando[lei]) { lsCarregaLei(lei).then(() => render()); }
@@ -55,10 +63,11 @@ function bibHtml() {
     corpo = `<span class="small muted">${r.length} artigo(s)${r.length > 60 ? ', mostrando 60' : ''}</span>` + r.slice(0, 60).map(a => `<div class="card art"><div class="small muted">${esc(a.c.split(' / ').slice(-2).join(' › '))}</div><div class="art-t">${lsTexto(a.t)}</div>${anNota(lei, artKey(a.k, a.s))}${bibBotoes(lei, a)}</div>`).join('');
   } else {
     const caps = []; lista.forEach(a => { const c = a.c || 'Disposições'; let g = caps[caps.length - 1]; if (!g || g.c !== c) caps.push(g = { c, arts: [] }); g.arts.push(a); });
-    corpo = caps.map((g, i) => `<details class="card bib-cap" ${LSU.cap[lei + i] ? 'open' : ''} data-cap="${lei + i}"><summary style="margin:0"><b>${esc(g.c.split(' / ').slice(-2).join(' › ') || 'Disposições')}</b> <span class="muted small">arts. ${fmtArt(g.arts[0].k, g.arts[0].s)} a ${fmtArt(g.arts[g.arts.length - 1].k, g.arts[g.arts.length - 1].s)}</span></summary>${LSU.cap[lei + i] ? g.arts.map(a => `<div class="art" style="border-top:2px solid var(--line);padding-top:10px;margin-top:10px"><div class="art-t">${lsTexto(a.t)}</div>${anNota(lei, artKey(a.k, a.s))}${bibBotoes(lei, a)}</div>`).join('') : ''}</details>`).join('');
+    corpo = caps.map((g, i) => `<details class="card bib-cap" ${LSU.cap[lei + i] ? 'open' : ''} data-cap="${lei + i}"><summary style="margin:0"><b>${esc(g.c.split(' / ').slice(-2).join(' › ') || 'Disposições')}</b> <span class="muted small">${g.arts[0].r ? 'itens ' + esc(g.arts[0].r) + ' a ' + esc(g.arts[g.arts.length - 1].r) : 'arts. ' + fmtArt(g.arts[0].k, g.arts[0].s) + ' a ' + fmtArt(g.arts[g.arts.length - 1].k, g.arts[g.arts.length - 1].s)}</span></summary>${LSU.cap[lei + i] ? g.arts.map(a => `<div class="art" style="border-top:2px solid var(--line);padding-top:10px;margin-top:10px"><div class="art-t">${lsTexto(a.t)}</div>${anNota(lei, artKey(a.k, a.s))}${bibBotoes(lei, a)}</div>`).join('') : ''}</details>`).join('');
   }
   return `<div class="stack">${lsModos()}<div class="card stack"><h2>Biblioteca de leis</h2><p class="small ink2" style="margin:0">Texto completo das leis que você enviou. Navegue por capítulo ou busque por palavra ou número (ex.: <i>art 37</i>, <i>hora certa</i>, <i>peculato</i>).</p>
     <div class="row">${Object.keys(LEI_ARQ).map(l => `<button class="chip ${l === lei ? 'on' : ''}" data-act="bib-lei" data-l="${l}" style="cursor:pointer">${esc(LEI_NOME[l])}</button>`).join('')}</div>
+    ${LEI_AVISO[lei] ? `<div class="hint small">${esc(LEI_AVISO[lei])}</div>` : ''}
     <input type="search" id="bib-q" value="${esc(LSU.q)}" placeholder="Buscar em ${esc(LEI_NOME[lei])}" autocomplete="off"></div>${corpo}</div>`;
 }
 // gráfico de progresso: rosca (lidos × faltam) + barras empilhadas por matéria
@@ -119,12 +128,12 @@ function bibBotoes(lei, a) {
   return `<div class="row" style="margin-top:8px"><button class="btn sm ${lido ? '' : 'primary'}" data-act="bib-lido" data-lei="${lei}" data-k="${esc(k)}">${lido ? '✓ Lido' : 'Marcar como lido'}</button><button class="btn sm" data-act="bib-flash" data-lei="${lei}" data-k="${esc(k)}">Virar flashcard</button>${m ? `<button class="btn sm" data-act="ls-questoes" data-m="${esc(m)}" data-q="art ${a.k}">Questões do art. ${fmtArt(a.k, a.s)}</button>` : ''}${mnBotoes(lei, k)}</div>`;
 }
 const lsBusca = u => { const a = u.arts[0]; const n = Array.isArray(a) ? a[0] : a; return n ? 'art ' + parseInt(n) : ''; };
-function lsTexto(t) { return esc(t).replace(/^(Art\. [\d\.]+[º]?(?:-[A-Z])?)/, '<b class="art-n">$1</b>').replace(/\n/g, '<br>').replace(/(^|<br>)(§ ?\d+[º]?|Parágrafo único\.)/g, '$1<b>$2</b>'); }
+function lsTexto(t) { return esc(t).replace(/^(Art\. [\d\.]+[º]?(?:-[A-Z])?|(?:A\.)?\d{1,2}(?:\.\d{1,2}){0,3}(?= [A-Z]))/, '<b class="art-n">$1</b>').replace(/\n/g, '<br>').replace(/(^|<br>)(§ ?\d+[º]?|Parágrafo único\.)/g, '$1<b>$2</b>'); }
 function lsFlash(u, k) {
   const a = (LS.leis[u.lei] || {})[k]; if (!a) return false; const key = 'ls:' + u.lei + ':' + k;
   if (FC.cards.some(c => c.base === key)) return false;
   const corpo = a.t.replace(/^Art\. [\d\.]+[º]?(-[A-Z])?\s*/, '');
-  FC.cards.push(fcNovo({ deck: 'Lei seca · ' + (LEI_NOME[u.lei] || u.lei), f: `O que diz o art. ${fmtArt(a.k, a.s)} ${doLei(u.lei)}?\n(${u.titulo})`, b: corpo.length > 1400 ? corpo.slice(0, 1400) + '…' : corpo, tags: 'lei-seca ' + u.id, base: key }));
+  FC.cards.push(fcNovo({ deck: 'Lei seca · ' + (LEI_NOME[u.lei] || u.lei), f: `O que diz o ${a.r ? 'item ' + a.r : 'art. ' + fmtArt(a.k, a.s)} ${doLei(u.lei)}?\n(${u.titulo})`, b: corpo.length > 1400 ? corpo.slice(0, 1400) + '…' : corpo, tags: 'lei-seca ' + u.id, base: key }));
   return true;
 }
 document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.cap) { const was = !!LSU.cap[d.dataset.cap]; LSU.cap[d.dataset.cap] = d.open; if (d.open !== was) { const y = window.scrollY; render(); window.scrollTo(0, y); } } }, true);
@@ -148,7 +157,7 @@ Object.assign(A, A_LS);
 
 /* ---------- "O que diz o artigo" nas explicações das questões ---------- */
 const LEI_POR_MATERIA = { 'Direito Constitucional': 'CF', 'Direito Processual Civil': 'CPC', 'Direito Penal': 'CP', 'Direito Processual Penal': 'CPP', 'Direito Civil': 'CC', 'Direito do Trabalho': 'CLT', 'Direito Tributário': 'CTN', 'Direito do Consumidor': 'CDC', 'ECA (Estatuto da Criança e do Adolescente)': 'ECA', 'LGPD e proteção de dados': 'LGPD' };
-const LEI_RE = [['NSCGJ', /\bNSCGJ\b|Normas (?:de Servi[çc]o )?da Corregedoria/i], ['CNJ354', /Resolu[çc][ãa]o\s*(?:CNJ\s*)?(?:n\.?\s*[º°o]?\s*)?354|Res\.?\s*CNJ\s*(?:n\.?\s*[º°o]?\s*)?354/i], ['L11608', /Lei\s*(?:estadual\s*)?(?:n\.?\s*[º°o]?\s*)?11\.?608/i], ['L6830', /Lei\s*(?:n\.?\s*[º°o]?\s*)?6\.?830|LEF\b/i], ['L13146', /Lei\s*(?:n\.?\s*[º°o]?\s*)?13\.?146|Estatuto da Pessoa com Defici/i], ['L9099', /Lei\s*(?:n\.?\s*[º°o]?\s*)?9\.?099/i], ['L8429', /Lei\s*(?:n\.?\s*[º°o]?\s*)?8\.?429/i], ['L10261', /Lei\s*(?:n\.?\s*[º°o]?\s*)?10\.?261/i], ['L8112', /Lei\s*(?:n\.?\s*[º°o]?\s*)?8\.?112/i], ['L9784', /Lei\s*(?:n\.?\s*[º°o]?\s*)?9\.?784/i], ['L14133', /Lei\s*(?:n\.?\s*[º°o]?\s*)?14\.?133/i], ['CPC', /\b(CPC|NCPC|C[óo]digo de Processo Civil)\b/i], ['CPP', /\b(CPP|C[óo]digo de Processo Penal)\b/i], ['CF', /\b(CF|CR|CRFB|Constitui[çc][ãa]o)\b/i], ['CP', /\b(CP|C[óo]digo Penal)\b/], ['CC', /\b(CC|C[óo]digo Civil)\b/], ['CLT', /\bCLT\b/], ['CTN', /\bCTN\b/], ['CDC', /\bCDC\b/], ['ECA', /\bECA\b/], ['LGPD', /\bLGPD\b|Lei\s*(?:n\.?\s*[º°o]?\s*)?13\.?709/i], ['LINDB', /\bLINDB\b/]];
+const LEI_RE = [['NSCGJ', /\bNSCGJ\b|Normas (?:de Servi[çc]o )?da Corregedoria/i], ['CNJ354', /Resolu[çc][ãa]o\s*(?:CNJ\s*)?(?:n\.?\s*[º°o]?\s*)?354|Res\.?\s*CNJ\s*(?:n\.?\s*[º°o]?\s*)?354/i], ['L11608', /Lei\s*(?:estadual\s*)?(?:n\.?\s*[º°o]?\s*)?11\.?608/i], ['L6830', /Lei\s*(?:n\.?\s*[º°o]?\s*)?6\.?830|LEF\b/i], ['L13146', /Lei\s*(?:n\.?\s*[º°o]?\s*)?13\.?146|Estatuto da Pessoa com Defici/i], ['L9099', /Lei\s*(?:n\.?\s*[º°o]?\s*)?9\.?099/i], ['L8429', /Lei\s*(?:n\.?\s*[º°o]?\s*)?8\.?429/i], ['L10261', /Lei\s*(?:n\.?\s*[º°o]?\s*)?10\.?261/i], ['L8112', /Lei\s*(?:n\.?\s*[º°o]?\s*)?8\.?112/i], ['L9784', /Lei\s*(?:n\.?\s*[º°o]?\s*)?9\.?784/i], ['L14133', /Lei\s*(?:n\.?\s*[º°o]?\s*)?14\.?133/i], ['CPC', /\b(CPC|NCPC|C[óo]digo de Processo Civil)\b/i], ['CPP', /\b(CPP|C[óo]digo de Processo Penal)\b/i], ['CF', /\b(CF|CR|CRFB|Constitui[çc][ãa]o)\b/i], ['CP', /\b(CP|C[óo]digo Penal)\b/], ['CC', /\b(CC|C[óo]digo Civil)\b/], ['CLT', /\bCLT\b/], ['CTN', /\bCTN\b/], ['CDC', /\bCDC\b/], ['ECA', /\bECA\b/], ['LGPD', /\bLGPD\b|Lei\s*(?:n\.?\s*[º°o]?\s*)?13\.?709/i], ['L12965', /Marco Civil da Internet|Lei\s*(?:n\.?\s*[º°o]?\s*)?12\.?965/i], ['L12527', /\bLAI\b|Lei de Acesso [àa] Informa[çc][ãa]o|Lei\s*(?:n\.?\s*[º°o]?\s*)?12\.?527/i], ['D7724', /Decreto\s*(?:n\.?\s*[º°o]?\s*)?7\.?724/i], ['L10871', /Lei\s*(?:n\.?\s*[º°o]?\s*)?10\.?871/i], ['D10411', /Decreto\s*(?:n\.?\s*[º°o]?\s*)?10\.?411/i], ['LINDB', /\bLINDB\b/]];
 function artRefs(texto, materia) {
   const out = [], vistos = new Set(), t = String(texto || '');
   const re = /\bart(?:igo)?s?\.?\s*(\d{1,2}\.\d{3}|\d{1,4})\s*[ºo°]?(?:-([A-Z]))?/gi; let m;

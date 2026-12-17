@@ -13,7 +13,7 @@ function mnCarrega() {
 }
 const mnTodos = () => (MNB || []).concat(MN.meus);
 const mnDe = (lei, k) => { if (!MNB) { mnCarrega().then(() => render()); return []; } return mnTodos().filter(m => m.lei === lei && String(m.k) === String(k)); };
-const mnArt = m => { const x = String(m.k).match(/^(\d+)(?:-([A-Z]))?$/); return x ? 'art. ' + fmtArt(+x[1], x[2] || '') + ' ' + doLei(m.lei) : (LEI_NOME[m.lei] || m.lei || ''); };
+const mnArt = m => { const x = String(m.k).match(/^(\d+)(?:-([A-Z]))?$/); return x ? artRot(m.lei, +x[1], x[2] || '') + ' ' + doLei(m.lei) : (LEI_NOME[m.lei] || m.lei || ''); };
 const mnFrente = m => `Mnemônico: ${m.t}${m.k ? ` (${mnArt(m)})` : ''}`;
 const mnVerso = m => `**${m.m}**\n\n${m.e || ''}`.trim();
 
