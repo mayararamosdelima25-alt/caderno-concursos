@@ -1,5 +1,5 @@
 /* ================= AJUSTES: sincronização, backup, dados da versão antiga ================= */
-const APP_VERSAO = '3.7.3';
+const APP_VERSAO = '3.7.4';
 let AJ = { msg: '', msgB: '', uso: '' };
 function backupObj() { return { app: 'caderno-concursos', versao: APP_VERSAO, data: new Date().toISOString(), plano: P, sessoes: SES, simulados: SIM, banco: BANCO, discursiva: DS, qstat: QST, caderno: CD, flash: FC, jogo: JG, qlog: typeof QL !== 'undefined' ? QL : null, mnemo: typeof MN !== 'undefined' ? MN : null, resumos: typeof RS !== 'undefined' ? RS : null }; }
 function restaurarBackup(o) {
@@ -17,13 +17,22 @@ function restaurarBackup(o) {
   Object.keys(DOCS).forEach(save);
 }
 async function exportarArquivo() {
-  const nome = 'caderno-concursos-backup-' + hoje() + '.json', txt = JSON.stringify(backupObj());
+  const d = new Date(), hm = String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0') + String(d.getSeconds()).padStart(2, '0');
+  const nome = 'caderno-concursos-backup-' + hoje() + '-' + hm + '.json', txt = JSON.stringify(backupObj());
   const Cap = window.Capacitor, FS_ = Cap && Cap.Plugins && Cap.Plugins.Filesystem;
   if (FS_ && Cap.isNativePlatform && Cap.isNativePlatform()) {
-    await FS_.writeFile({ path: nome, data: txt, directory: 'DOCUMENTS', encoding: 'utf8' });
     const Sh = Cap.Plugins.Share;
-    if (Sh) { try { const u = await FS_.getUri({ path: nome, directory: 'DOCUMENTS' }); await Sh.share({ title: 'Backup do Caderno de Concursos', url: u.uri }); } catch (e) { } }
-    return 'Backup salvo em Documentos/' + nome + '.';
+    const compartilhar = async dir => { if (!Sh) return false; try { const u = await FS_.getUri({ path: nome, directory: dir }); await Sh.share({ title: 'Backup do Caderno de Concursos', url: u.uri }); return true; } catch (e) { return /cancel/i.test(String(e && (e.message || e))); } };
+    try {
+      await FS_.writeFile({ path: nome, data: txt, directory: 'DOCUMENTS', encoding: 'utf8' });
+      await compartilhar('DOCUMENTS');
+      return 'Backup salvo em Documentos/' + nome + '.';
+    } catch (e) {
+      // Android 11+ pode negar a pasta Documentos (EACCES): salva dentro do app e abre o compartilhamento
+      await FS_.writeFile({ path: nome, data: txt, directory: 'CACHE', encoding: 'utf8' });
+      if (await compartilhar('CACHE')) return 'O Android não deixou gravar em Documentos, então abri o compartilhamento: escolha onde guardar o arquivo ' + nome + ' (Drive, Arquivos, e-mail…).';
+      throw e;
+    }
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   return 'Arquivo ' + nome + ' baixado.';
