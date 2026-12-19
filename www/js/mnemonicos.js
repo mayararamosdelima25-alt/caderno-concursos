@@ -14,8 +14,9 @@ function mnCarrega() {
 const mnTodos = () => (MNB || []).concat(MN.meus);
 const mnDe = (lei, k) => { if (!MNB) { mnCarrega().then(() => render()); return []; } return mnTodos().filter(m => m.lei === lei && String(m.k) === String(k)); };
 const mnArt = m => { const x = String(m.k).match(/^(\d+)(?:-([A-Z]))?$/); return x ? artRot(m.lei, +x[1], x[2] || '') + ' ' + doLei(m.lei) : (LEI_NOME[m.lei] || m.lei || ''); };
-const mnFrente = m => `Mnemônico: ${m.t}${m.k ? ` (${mnArt(m)})` : ''}`;
-const mnVerso = m => `**${m.m}**\n\n${m.e || ''}`.trim();
+// os seus mnemônicos: frente = o mnemônico + artigo + lei; verso = o que ele significa. Os prontos do app mantêm o formato antigo.
+const mnFrente = m => m.meu ? `O que significa o mnemônico "${m.m}"? (${m.k ? mnArt(m) : (LEI_NOME[m.lei] || m.lei || 'geral')})` : `Mnemônico: ${m.t}${m.k ? ` (${mnArt(m)})` : ''}`;
+const mnVerso = m => m.meu ? `**${m.t}**\n\n${m.e || m.m}`.trim() : `**${m.m}**\n\n${m.e || ''}`.trim();
 
 // Cada mnemônico vira um flashcard do baralho "Mnemônicos" (uma vez só: se você apagar o cartão, ele não volta)
 function mnSinc() {
@@ -97,7 +98,7 @@ const A_MN = {
     if (!o.m || !o.t) { toast('Preencha o assunto e o mnemônico.', 'azul'); return; }
     if (MS.edit) Object.assign(MN.meus.find(x => x.id === MS.edit), o);
     else MN.meus.push(Object.assign({ id: uid('m'), meu: true, criado: Date.now() }, o));
-    save('mnemo'); mnSinc(); fecharModal(); toast(MS.edit ? 'Mnemônico atualizado.' : 'Mnemônico criado e enviado para os flashcards.'); MS.edit = null; render();
+    save('mnemo'); if (MNB) mnSinc(); else mnCarrega().then(() => { mnSinc(); }); fecharModal(); toast(MS.edit ? 'Mnemônico atualizado.' : 'Mnemônico criado e enviado para os flashcards.'); MS.edit = null; render();
   },
   'mn-apaga': el => {
     if (!confirm('Excluir este mnemônico e o flashcard dele?')) return;

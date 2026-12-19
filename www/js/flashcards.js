@@ -71,7 +71,18 @@ let FS = { view: 'home', deck: '', atual: null, mostra: false, cont: 0, feitos: 
 function fcFrente(t) { return esc(t).replace(/\n/g, '<br>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\{\{(.+?)\}\}/g, '<b class="gr">[...]</b>'); }
 function fcVerso(t, frente) { return esc(t).replace(/\n/g, '<br>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
 const fcCloze = s => /\{\{.+?\}\}/.test(s);
+// v3.7.5: baralhos "Artigos-chave" (perguntas com o artigo entre parênteses) entram sozinhos no acervo, uma vez só.
+// Se você apagar um cartão, ele não volta; os baralhos continuam em "Baralhos prontos".
+function fcArtAuto() {
+  if (FC.artAuto || FS._artAuto) return; FS._artAuto = 1;
+  fetch('data/flashcards.json').then(r => r.json()).then(j => {
+    if (FC.artAuto) return; let n = 0; const t = Date.now();
+    j.filter(b => b.id.startsWith('art-')).forEach(b => b.cards.forEach((c, i) => { const key = b.id + ':' + i; if (FC.cards.some(x => x.base === key)) return; FC.cards.push(fcNovo({ deck: b.deck, f: c[0], b: c[1], tags: c[2] || '', base: key, criado: t + n })); n++; }));
+    FC.artAuto = 1; save('flash'); if (n) { FS.msg = `${n} cartões novos de artigos-chave (CF, LGPD e princípios) entraram nos seus baralhos.`; if (aba === 'flashcards') render(); }
+  }).catch(() => { FS._artAuto = 0; });
+}
 RENDER.flashcards = () => {
+  fcArtAuto();
   if (FS.view === 'estudo') return fcEstudo();
   if (FS.view === 'cartoes') return fcBrowse();
   const ds = fcDecks(), tot = FC.cards.length;

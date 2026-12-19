@@ -76,9 +76,9 @@ function lsGrafico(tot, ordem) {
   if (!tot.n) return '';
   const r = 52, c = 2 * Math.PI * r, fr = tot.f / tot.n;
   const ros = `<svg viewBox="0 0 140 140" width="150" height="150" role="img" aria-label="${tot.f} artigos lidos, ${tot.n - tot.f} faltam"><circle cx="70" cy="70" r="${r}" fill="none" stroke="var(--line)" stroke-width="18"/><circle cx="70" cy="70" r="${r}" fill="none" stroke="var(--accent)" stroke-width="18" stroke-dasharray="${(c * fr).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 70 70)" stroke-linecap="butt"/><text x="70" y="66" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${pct(tot.f, tot.n)}%</text><text x="70" y="86" text-anchor="middle" font-size="11" fill="currentColor" opacity=".65">lidos</text></svg>`;
-  const linhas = ordem.map(([d, n]) => { const us = lsUnidades(d); if (!us.length) return ''; const p = us.reduce((a, u) => { const q = lsProg(u); a.n += q.n; a.f += q.f; return a; }, { n: 0, f: 0 }); if (!p.n) return '';
+  const linhas = ordem.map(([d, n]) => { const us = lsUnidades(d); const p = us.reduce((a, u) => { const q = lsProg(u); a.n += q.n; a.f += q.f; return a; }, { n: 0, f: 0 }); return { d, n, p }; }).filter(x => x.p.n).sort((a, b) => b.p.n - a.p.n).map(({ d, n, p }) => {
     return `<div style="margin-top:8px"><div class="row between small"><span><i class="dot" style="--c:${discCor(d)}"></i> ${esc(n)}</span><span class="num muted">${p.f} lidos · <b style="color:var(--ink)">faltam ${p.n - p.f}</b> de ${p.n}</span></div><div style="display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin-top:4px"><i style="width:${pct(p.f, p.n)}%;background:${discCor(d)}"></i></div></div>`; }).join('');
-  return `<div class="row" style="gap:18px;align-items:center;flex-wrap:wrap"><div style="text-align:center">${ros}<div class="small"><b>${tot.f}</b> lidos · <b style="color:var(--bad)">${tot.n - tot.f}</b> faltam</div></div><div class="sp" style="flex:1;min-width:230px"><div class="label">Progresso por matéria (barra cheia = matéria inteira)</div>${linhas}</div></div>`;
+  return `<div class="row" style="gap:18px;align-items:center;flex-wrap:wrap"><div style="text-align:center">${ros}<div class="small"><b>${tot.f}</b> lidos · <b style="color:var(--bad)">${tot.n - tot.f}</b> faltam</div></div><div class="sp" style="flex:1;min-width:230px"><div class="label">Progresso por matéria</div>${linhas}</div></div>${lsProjecao(tot)}`;
 }
 RENDER.leiseca = () => {
   lsCarrega();
@@ -155,6 +155,52 @@ const A_LS = {
   'ls-art': el => { const lei = el.dataset.lei, k = el.dataset.k; const u = LS.dados && LS.dados.unidades.find(x => x.lei === lei && lsExpande(x).includes(k)); if (u) { LSU.unid = u.id; irPara('leiseca'); setTimeout(() => { const e = document.getElementById('art-' + k); if (e) e.scrollIntoView({ block: 'start' }); }, 300); } else toast('Esse artigo não faz parte do recorte do edital do TJSP.', 'azul'); }
 };
 Object.assign(A, A_LS);
+
+/* ---------- ritmo de leitura e projeção de término (artigos do edital) ---------- */
+// P.lsLog = { 'AAAA-MM-DD': artigos marcados como lidos no dia (líquido) }. Começa a contar na v3.7.5: não há data das leituras anteriores.
+const lsTotLidos = () => LS.dados ? LS.dados.unidades.reduce((a, u) => a + lsProg(u).f, 0) : 0;
+['ls-lido', 'ls-todos', 'bib-lido'].forEach(k => { const o = A[k]; A[k] = (el, ev) => { const a = lsTotLidos(); o(el, ev); const d = lsTotLidos() - a; if (d) { const L = P.lsLog = P.lsLog || {}; L[hoje()] = (L[hoje()] || 0) + d; save('plano'); } }; });
+function lsRitmo(tot) {
+  const L = P.lsLog || {}, dias = Object.keys(L).sort(), hj = hoje();
+  if (dias.length) {
+    const ini = dias[0], span = Math.max(1, difDias(hj, ini) + 1), jan = Math.min(span, 14);
+    const lim = addDias(hj, -(jan - 1)); const soma = dias.filter(d => d >= lim).reduce((a, d) => a + L[d], 0);
+    if (span >= 3) return { r: Math.max(0, soma / jan), base: `últimos ${jan} dias (${soma} artigos)`, est: false };
+  }
+  const prim = (SES || []).map(x => x.data).filter(Boolean).sort()[0];
+  if (prim && tot.f) { const span = Math.max(1, difDias(hj, prim) + 1); return { r: tot.f / span, base: `média desde o 1º registro de estudo (${fmtData(prim)}): ${tot.f} artigos em ${span} dias`, est: true }; }
+  return null;
+}
+function lsProjecao(tot) {
+  const falta = tot.n - tot.f; if (!falta) return '<div class="hint small" style="margin-top:10px">Todos os artigos do edital marcados como lidos.</div>';
+  const rt = lsRitmo(tot); let m = null; try { const E = P.ativo === 'tjsp' ? P.edital : (P.concursos && P.concursos.tjsp ? P.concursos.tjsp.edital : null); m = E && (E.marcos || []).filter(x => x.data && x.data >= hoje() && /prova|objetiva/i.test(x.nome)).sort((a, b) => a.data < b.data ? -1 : 1)[0]; } catch (e) { }
+  const prova = m ? m.data : null, diasProva = prova ? difDias(prova, hoje()) : null;
+  const precisa = diasProva > 0 ? falta / diasProva : null;
+  if (!rt || rt.r <= 0) return `<div class="card" style="margin-top:10px"><div class="label">Projeção de término</div><p class="small" style="margin:4px 0 0">Ainda sem ritmo medido. Marque artigos como lidos por alguns dias e a data prevista aparece aqui.${precisa ? ` Para terminar até a prova (${fmtData(prova)}), são <b>${Math.ceil(precisa)}</b> artigos/dia.` : ''}</p></div>`;
+  const nd = Math.ceil(falta / rt.r), fim = addDias(hoje(), nd), atrasa = prova && fim > prova;
+  // gráfico: artigos restantes no tempo (realizado pelo log + projeção linear)
+  const L = P.lsLog || {}, dias = Object.keys(L).sort();
+  let rest = falta; const pts = []; // reconstrói o passado a partir do log
+  for (let i = dias.length - 1; i >= 0; i--) { pts.unshift([dias[i], rest]); rest += L[dias[i]]; }
+  if (dias.length) pts.unshift([addDias(dias[0], -1), rest]);
+  if (!pts.length || pts[pts.length - 1][0] !== hoje()) pts.push([hoje(), falta]);
+  const x0 = pts[0][0], xEnd = [fim, prova || fim].sort().pop(), W = 320, H = 120, pad = 26;
+  const span = Math.max(1, difDias(xEnd, x0)), yMax = Math.max(...pts.map(p => p[1]));
+  const X = d => pad + (W - pad - 8) * difDias(d, x0) / span, Y = v => 8 + (H - 30) * (1 - v / yMax);
+  const real = pts.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ');
+  const svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:520px;display:block" role="img" aria-label="Projeção: ${falta} artigos restantes, término previsto em ${fmtData(fim)}">
+    <line x1="${pad}" y1="${Y(0)}" x2="${W - 8}" y2="${Y(0)}" stroke="var(--line)"/>
+    <polyline points="${real}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+    <line x1="${X(hoje()).toFixed(1)}" y1="${Y(falta).toFixed(1)}" x2="${X(fim).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/>
+    <circle cx="${X(fim).toFixed(1)}" cy="${Y(0).toFixed(1)}" r="4" fill="var(--accent)"/>
+    ${prova ? `<line x1="${X(prova).toFixed(1)}" y1="8" x2="${X(prova).toFixed(1)}" y2="${Y(0)}" stroke="var(--bad)" stroke-dasharray="2 3"/><text x="${(X(prova) - 3).toFixed(1)}" y="16" text-anchor="end" font-size="10" fill="var(--bad)">prova</text>` : ''}
+    <text x="${pad}" y="${H - 6}" font-size="10" fill="currentColor" opacity=".65">${fmtData(x0)}</text><text x="${W - 8}" y="${H - 6}" text-anchor="end" font-size="10" fill="currentColor" opacity=".65">${fmtData(xEnd)}</text>
+    <text x="${pad - 4}" y="${Y(yMax) + 4}" text-anchor="end" font-size="10" fill="currentColor" opacity=".65">${yMax}</text><text x="${pad - 4}" y="${Y(0) + 4}" text-anchor="end" font-size="10" fill="currentColor" opacity=".65">0</text></svg>`;
+  return `<div class="card" style="margin-top:10px"><div class="row between"><div class="label">Projeção de término · no ritmo atual</div><span class="chip ${atrasa ? 'bad' : ''}">${fmtData(fim)}</span></div>
+    ${svg}
+    <p class="small" style="margin:6px 0 0">Ritmo: <b>${rt.r.toFixed(1).replace('.', ',')}</b> artigos/dia (${esc(rt.base)}). Faltam ${falta} artigos → <b>${nd} dias</b>.${prova ? ` Prova em ${fmtData(prova)} (${diasProva} dias): ${atrasa ? `<b style="color:var(--bad)">no ritmo atual não termina antes</b>; precisa de ${Math.ceil(precisa)} artigos/dia.` : `termina ${difDias(prova, fim)} dias antes.`}` : ''}</p>
+    ${rt.est ? '<p class="small muted" style="margin:4px 0 0">Estimativa provisória: o app só passou a registrar a data de cada leitura agora. Em 3 dias de uso, a conta passa a usar o seu ritmo real dos últimos 14 dias.</p>' : ''}</div>`;
+}
 
 /* ---------- "O que diz o artigo" nas explicações das questões ---------- */
 const LEI_POR_MATERIA = { 'Direito Constitucional': 'CF', 'Direito Processual Civil': 'CPC', 'Direito Penal': 'CP', 'Direito Processual Penal': 'CPP', 'Direito Civil': 'CC', 'Direito do Trabalho': 'CLT', 'Direito Tributário': 'CTN', 'Direito do Consumidor': 'CDC', 'ECA (Estatuto da Criança e do Adolescente)': 'ECA', 'LGPD e proteção de dados': 'LGPD' };

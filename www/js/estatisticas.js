@@ -88,12 +88,13 @@ RENDER.estatisticas = () => {
       <div class="card tile"><div class="label">Questões resolvidas</div><div class="big">${G.n.toLocaleString('pt-BR')}</div><div class="sub">${G.a.toLocaleString('pt-BR')} certas</div></div>
       <div class="card tile"><div class="label">Acerto geral</div><div class="big">${G.n ? G.p + '%' : '—'}</div><div class="sub">${G.n ? classe(G)[1] : 'resolva questões para ver'}</div></div>
       <div class="card tile"><div class="label">Últimos 7 dias</div><div class="big">${g7.n ? g7.p + '%' : '—'}</div><div class="sub">${g7.n} questões${delta != null ? ` · <b style="color:${delta >= 0 ? 'var(--good)' : 'var(--bad)'}">${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta)} pts</b> vs semana anterior` : ''}</div></div>
-      <div class="card tile"><div class="label">Tempo por questão</div><div class="big">${G.seg ? fmtSeg(G.seg) : '—'}</div><div class="sub">${G.seg ? 'média (com cronômetro ligado)' : 'ligue o cronômetro em Questões'}</div></div>
+      <div class="card tile"><div class="label">Tempo por questão</div><div class="big">${G.seg ? fmtSeg(G.seg) : '—'}</div><div class="sub">${G.seg ? 'média geral · detalhes abaixo' : 'resolva questões na aba Questões'}</div></div>
     </div></div>
   <div class="grid g2">
     <div class="card"><h3>Evolução do acerto por semana</h3>${linha(serieSemanal())}</div>
     <div class="card"><h3>Questões por dia (14 dias)</h3>${colunas(dias, { h: 130 })}</div>
   </div>
+  ${esTempoCard()}
   <div class="card"><h2>Comparativo entre matérias</h2><p class="small muted" style="margin:0 0 8px">Barra = acerto. Classificação com 10 ou mais questões: forte (75% ou mais), regular (60 a 74%), precisa de atenção (menos de 60%). Seta = últimos 30 dias contra antes.</p>
     ${linhas.length ? linhas.map(l => { const [c, n] = classe(l.g); return `<div class="cmp" data-act="es-mat" data-m="${esc(l.m)}" role="button"><div class="cmp-h"><b>${esc(l.m)}</b><span class="chip ${c}">${n}</span>${l.tend != null ? `<span class="small" style="color:${l.tend >= 0 ? 'var(--good)' : 'var(--bad)'};font-weight:900">${l.tend >= 0 ? '▲' : '▼'}${Math.abs(l.tend)}</span>` : ''}<span class="sp"></span><span class="num small muted">${l.g.n} q</span></div><div class="bar" style="--c:${l.g.p >= 75 ? 'var(--good)' : l.g.p >= 60 ? 'var(--ouro)' : 'var(--bad)'}"><i style="width:${l.g.p}%"></i></div><div class="num small" style="text-align:right;font-weight:900">${l.g.p}%</div></div>`; }).join('') : '<div class="empty">Ainda não há questões registradas.</div>'}
     ${comDado.length >= 2 ? `<div class="grid g2" style="margin-top:12px"><div class="hint"><b>Mais forte:</b> ${esc(comDado[0].m)} (${comDado[0].g.p}%)</div><div class="hint warn"><b>Mais fraca:</b> ${esc(comDado[comDado.length - 1].m)} (${comDado[comDado.length - 1].g.p}%)</div></div>` : ''}
@@ -103,6 +104,32 @@ RENDER.estatisticas = () => {
   <details class="card"><summary style="margin:0"><b>Tempo de estudo, constância e cobertura do conteúdo</b></summary><div style="margin-top:12px">${_estAntigo()}</div></details>
   </div>`;
 };
+// tempo por questão: só respostas da aba Questões (cada registro = 1 questão, tempo medido sempre, com ou sem relógio na tela).
+// Acima de 15 min conta como pausa (app aberto parado) e sai da conta.
+function esTempoCard() {
+  const T = qlE().filter(x => x[6] === 'banco' && x[5] > 0 && x[5] <= 900 && x[3] + x[4] === 1);
+  if (T.length < 5) return `<div class="card"><h2>Tempo por questão</h2><div class="empty">Com 5 ou mais questões resolvidas na aba Questões, aparecem aqui sua média, a mediana e o tempo por matéria.</div></div>`;
+  const med = a => { const v = a.map(x => x[5]).sort((p, q) => p - q), k = v.length >> 1; return v.length % 2 ? v[k] : (v[k - 1] + v[k]) / 2; };
+  const avg = a => a.reduce((s, x) => s + x[5], 0) / a.length;
+  const d7 = Date.now() - 7 * 864e5, u7 = T.filter(x => x[0] >= d7), ant = T.filter(x => x[0] < d7 && x[0] >= d7 - 7 * 864e5);
+  const ok = T.filter(x => x[3]), er = T.filter(x => x[4]);
+  const pm = {}; T.forEach(x => (pm[x[1]] = pm[x[1]] || []).push(x));
+  const ms = Object.entries(pm).filter(([, a]) => a.length >= 5).map(([m, a]) => ({ m, v: med(a), n: a.length })).sort((a, b) => b.v - a.v), mx = Math.max(1, ...ms.map(x => x.v));
+  const dias = [...Array(14)].map((_, i) => { const d = addDias(hoje(), i - 13), t0 = parseISO(d).getTime(); const a = T.filter(x => x[0] >= t0 && x[0] < t0 + 864e5); return { label: z2(parseISO(d).getDate()), v: a.length ? Math.round(avg(a)) : 0, tip: a.length ? `${fmtDataCurta(d)}: ${fmtSeg(avg(a))} em média (${a.length} questões)` : `${fmtDataCurta(d)}: sem questões`, hoje: d === hoje() }; });
+  const dlt = u7.length >= 5 && ant.length >= 5 ? avg(u7) - avg(ant) : null;
+  return `<div class="card"><h2>Tempo por questão</h2>
+    <div class="grid g4" style="margin-top:10px">
+      <div class="card tile"><div class="label">Média</div><div class="big">${fmtSeg(avg(T))}</div><div class="sub">${T.length.toLocaleString('pt-BR')} questões cronometradas</div></div>
+      <div class="card tile"><div class="label">Mediana</div><div class="big">${fmtSeg(med(T))}</div><div class="sub">metade das questões abaixo disso</div></div>
+      <div class="card tile"><div class="label">Últimos 7 dias</div><div class="big">${u7.length ? fmtSeg(avg(u7)) : '—'}</div><div class="sub">${dlt != null ? `<b style="color:${dlt <= 0 ? 'var(--good)' : 'var(--bad)'}">${dlt <= 0 ? '▼' : '▲'} ${fmtSeg(Math.abs(dlt))}</b> vs. semana anterior` : u7.length + ' questões'}</div></div>
+      <div class="card tile"><div class="label">Certas × erradas</div><div class="big" style="font-size:1.2rem">${ok.length ? fmtSeg(avg(ok)) : '—'} · ${er.length ? fmtSeg(avg(er)) : '—'}</div><div class="sub">média nas que acertou · nas que errou</div></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div><h3>Média por dia (14 dias)</h3>${colunas(dias, { h: 120 })}</div>
+      <div><h3>Mediana por matéria</h3>${ms.length ? ms.map(x => `<div class="hbar"><span class="small">${esc(x.m)}</span><div class="bar"><i style="width:${pct(x.v, mx)}%"></i></div><span class="num small">${fmtSeg(x.v)} <span class="muted">(${x.n})</span></span></div>`).join('') : '<div class="empty">Precisa de 5 questões por matéria.</div>'}</div>
+    </div>
+    <p class="small muted" style="margin:8px 0 0">Conta o tempo até você responder cada questão (o relógio na tela é opcional). Questões paradas por mais de 15 minutos ficam fora da conta.</p></div>`;
+}
 function matDetalhe(m, L) {
   const g = agrega(x => x[1] === m), temas = {};
   L.forEach(x => { const t = x[2] || 'Sem tema'; const o = temas[t] || (temas[t] = { t, a: 0, e: 0 }); o.a += x[3]; o.e += x[4]; });

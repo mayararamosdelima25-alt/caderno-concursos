@@ -1,8 +1,9 @@
 /* ================= TESOURA: cortar alternativas (toque no ✂ ou deslize para a direita) =================
    Vale para questões, simulados, provas anteriores e caderno de erros. O corte é só visual: não responde a questão.
-   Fica guardado por questão até fechar o app. */
+   Fica guardado por questão até fechar o app; nas Questões, cada nova rodada (inclusive "Refazer erradas") começa sem cortes. */
 const TES = new Map(); // chave da questão -> Set de alternativas cortadas
 function tesChave(alt) {
+  if (alt.dataset.tq) return location.hash + '|' + alt.dataset.tq; // por questão (e por rodada, nas Questões)
   const grupo = [...alt.parentElement.querySelectorAll(':scope > .alt')];
   return location.hash + '|' + grupo.map(a => (a.querySelector('span') || a).textContent.trim().slice(0, 40)).join('|');
 }
