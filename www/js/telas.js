@@ -25,11 +25,6 @@ function faseAtual() {
   for (let i = 0; i < P.fases.length; i++) { const s = P.fases[i].semanas; if (!s || w < acc + s) return { i, sem: w - acc + 1, de: s }; acc += s; }
   return { i: P.fases.length - 1, sem: 0, de: 0 };
 }
-function cobPrio() {
-  const o = {}; PRIOS.forEach(([k]) => o[k] = { f: 0, n: 0 });
-  P.disciplinas.forEach(d => d.topicos.forEach(t => { const k = t.prio || 'certo'; if (!o[k]) o[k] = { f: 0, n: 0 }; o[k].n++; if (t.feito) o[k].f++; }));
-  return o;
-}
 function minPorDia() { const m = {}; SES.forEach(s => { m[s.data] = (m[s.data] || 0) + (s.min || 0); }); return m; }
 function minHoje() { return minPorDia()[hoje()] || 0; }
 function sequencia() {
@@ -156,15 +151,14 @@ RENDER.hoje = () => {
   const semana = [0, 1, 2, 3, 4, 5, 6].map(i => { const d = addDias(ini, i); return { label: DIAS[(i + 1) % 7], v: m[d] || 0, tip: `${DIAS_LONGOS[(i + 1) % 7]} ${fmtDataCurta(d)}: ${fmtMin(m[d] || 0)}`, hoje: d === hoje(), c: 'var(--accent)' }; });
   const totSem = semana.reduce((a, s) => a + s.v, 0), metaSem = meta * (P.cfg.diasEstudo || []).length;
   const marcos = (P.edital.marcos || []).filter(x => x.data && difDias(x.data, hoje()) >= -1).sort((a, b) => a.data < b.data ? -1 : 1).slice(0, 3);
-  const cp = cobPrio().certo; const fa = faseAtual(), fs = P.fases[fa.i], aplicada = P.ciclo.faseAplicada === fs.id;
+  const fa = faseAtual(), fs = P.fases[fa.i], aplicada = P.ciclo.faseAplicada === fs.id;
   const cdh = CD.itens.filter(x => cdConta(x) && !x.dom && x.prox <= hoje()).length;
   return `<div class="stack">
   ${cardConcursos()}
-  <div class="grid g4">
+  <div class="grid g3">
     <div class="card tile"><div class="label">Hoje · ${dow}</div><div class="big">${fmtMin(mh)}</div><div class="bar" style="margin-top:8px"><i style="width:${Math.min(100, pct(mh, meta))}%"></i></div><div class="sub">meta ${fmtMin(meta)}${mh >= meta ? ' · batida' : ''}</div></div>
     <div class="card tile"><div class="label">Ofensiva</div><div class="big">${seq}</div><div class="sub">${seq === 1 ? "dia" : "dias"} com pelo menos 10 XP</div></div>
     <div class="card tile"><div class="label">Ciclos completos</div><div class="big">${P.ciclo.concluidos}</div><div class="sub">${pct(feitoCiclo(), totalCiclo())}% do ciclo ${P.ciclo.numero}</div></div>
-    <div class="card tile"><div class="label">Tiro certo coberto</div><div class="big">${pct(cp.f, cp.n)}%</div><div class="sub">${cp.f} de ${cp.n} tópicos prioritários</div></div>
   </div>
   <div class="card"><div class="row between" style="align-items:flex-start"><div><div class="label">Fase atual</div><h3 style="margin-top:4px">${esc(fs.nome)}${fa.antes ? ` · começa em ${difDias(P.cfg.inicio, hoje())} dia${difDias(P.cfg.inicio, hoje()) > 1 ? 's' : ''}` : fa.de ? ` · semana ${fa.sem} de ${fa.de}` : ''}</h3><div class="small muted" style="margin-top:4px">${esc(fs.desc)}</div></div>${aplicada ? '<span class="chip good">no ciclo</span>' : `<button class="btn sm primary" data-act="fase-aplica" data-id="${fs.id}">Aplicar ao ciclo</button>`}</div></div>
   <div class="grid g2">
@@ -212,13 +206,11 @@ function pesos() {
 }
 RENDER.plano = () => {
   const m = minPorBloco(), tot = totalCiclo(), feito = feitoCiclo(), pe = pesos();
-  const bl = P.ciclo.blocos; const cob = cobPrio(); const faA = faseAtual();
+  const bl = P.ciclo.blocos; const faA = faseAtual();
   const fasesHtml = `<div class="stack"><h2>Fases</h2>${P.fases.map((f, i) => { const tt = f.blocos.reduce((a, b) => a + b.min, 0), ap = P.ciclo.faseAplicada === f.id; return `<div class="card" style="${faA.i === i ? 'border-color:var(--accent)' : ''}"><div class="row between"><div class="row"><b>${esc(f.nome)}</b><span class="chip">${f.semanas ? f.semanas + ' semanas' : 'até o edital'}</span>${faA.i === i ? '<span class="chip on">agora</span>' : ''}</div><button class="btn sm ${ap ? '' : 'primary'}" data-act="fase-aplica" data-id="${f.id}">${ap ? 'Reaplicar' : 'Aplicar ao ciclo'}</button></div><div class="small ink2" style="margin-top:6px">${esc(f.desc)}</div><div class="small muted num" style="margin-top:4px">${f.blocos.length} blocos · ${fmtMin(tt)} por ciclo</div></div>`; }).join('')}
     <label class="f" style="max-width:240px">Início do estudo (define as datas das fases)<input type="date" data-b="cfg.inicio" value="${P.cfg.inicio}"></label><p class="small muted" style="margin:0">Aplicar uma fase substitui os blocos do ciclo e começa um ciclo novo. Você decide quando trocar.</p></div>`;
-  const priosHtml = `<div class="stack"><h2>Prioridades</h2><div class="grid g2">${PRIOS.map(([k, n, d]) => { const c = cob[k] || { f: 0, n: 0 }; const pend = P.disciplinas.flatMap(x => x.topicos.filter(tp => (tp.prio || 'certo') === k && !tp.feito).map(tp => ({ d: x, t: tp }))); return `<div class="card"><div class="row between"><b>${n}</b><span class="chip num">${c.f}/${c.n}</span></div><div class="small muted">${d}</div><div class="bar" style="margin:8px 0"><i style="width:${pct(c.f, c.n)}%"></i></div><details><summary>Pendentes (${pend.length})</summary><div class="stack" style="gap:4px;margin-top:6px">${pend.map(p => `<div class="small"><i class="dot" style="--c:var(--s${p.d.cor});margin-right:6px"></i>${esc(p.t.nome)}</div>`).join('') || '<span class="muted small">Tudo coberto.</span>'}</div></details></div>`; }).join('')}</div></div>`;
   return `<div class="stack">
   ${fasesHtml}
-  ${priosHtml}
   <div class="grid g3">
     <div class="card tile"><div class="label">Ciclos completos</div><div class="big">${P.ciclo.concluidos}</div><div class="sub">em andamento: ciclo ${P.ciclo.numero}</div></div>
     <div class="card tile"><div class="label">Progresso do ciclo</div><div class="big">${fmtMin(feito)}</div><div class="bar" style="margin-top:8px"><i style="width:${pct(feito, tot)}%"></i></div><div class="sub">de ${fmtMin(tot)} (${bl.length} blocos)</div></div>
@@ -262,7 +254,7 @@ RENDER.plano = () => {
         <label class="f">Meu conhecimento: <span class="num val">${d.conh}</span><input type="range" min="0.5" max="3" step="0.5" data-t="n" data-re data-b="disciplinas.${i}.conh" value="${d.conh}"></label>
       </div>` : ''}
       <details data-tp="${i}" ${TOPEN[i] ? 'open' : ''}><summary>Tópicos (${f}/${d.topicos.length})</summary>
-        <div class="stack" style="gap:8px;margin-top:8px">${d.topicos.map((t, j) => `<div class="card" style="padding:8px;background:var(--paper)"><div class="row"><input type="checkbox" data-t="b" data-b="disciplinas.${i}.topicos.${j}.feito" ${t.feito ? 'checked' : ''} aria-label="Concluído"><input type="text" class="sp" data-b="disciplinas.${i}.topicos.${j}.nome" value="${esc(t.nome)}"></div><div class="row" style="margin-top:6px"><select data-b="disciplinas.${i}.topicos.${j}.prio" data-re style="width:auto;min-height:32px;padding:2px 6px;font-size:.78rem">${PRIOS.map(([k, n]) => `<option value="${k}" ${(t.prio || 'certo') === k ? 'selected' : ''}>${n}</option>`).join('')}</select><span class="sp"></span><button class="btn sm" data-act="top-sobe" data-i="${i}" data-j="${j}" ${j === 0 ? 'disabled' : ''} aria-label="Subir">↑</button><button class="btn sm" data-act="top-desce" data-i="${i}" data-j="${j}" ${j === d.topicos.length - 1 ? 'disabled' : ''} aria-label="Descer">↓</button><button class="btn sm ghost danger" data-act="top-rm" data-i="${i}" data-j="${j}">Remover</button></div></div>`).join('') || '<span class="muted small">Sem tópicos.</span>'}
+        <div class="stack" style="gap:8px;margin-top:8px">${d.topicos.map((t, j) => `<div class="card" style="padding:8px;background:var(--paper)"><div class="row"><input type="checkbox" data-t="b" data-b="disciplinas.${i}.topicos.${j}.feito" ${t.feito ? 'checked' : ''} aria-label="Concluído"><input type="text" class="sp" data-b="disciplinas.${i}.topicos.${j}.nome" value="${esc(t.nome)}"></div><div class="row" style="margin-top:6px"><span class="sp"></span><button class="btn sm" data-act="top-sobe" data-i="${i}" data-j="${j}" ${j === 0 ? 'disabled' : ''} aria-label="Subir">↑</button><button class="btn sm" data-act="top-desce" data-i="${i}" data-j="${j}" ${j === d.topicos.length - 1 ? 'disabled' : ''} aria-label="Descer">↓</button><button class="btn sm ghost danger" data-act="top-rm" data-i="${i}" data-j="${j}">Remover</button></div></div>`).join('') || '<span class="muted small">Sem tópicos.</span>'}
         <div class="row"><input type="text" id="nt-${i}" placeholder="Novo tópico" class="sp"><button class="btn sm" data-act="top-add" data-i="${i}">Adicionar</button></div>
         ${ORDEM_MAT[d.id] ? `<div class="row" style="margin-top:6px"><button class="btn sm" data-act="top-ordem-mat" data-disc="${d.id}">Reordenar pela sequência da ${ORDEM_MAT[d.id].fonte}</button></div>` : ''}<details><summary class="small">Colar uma ordem própria (lista de aulas, sumário de apostila ou playlist)</summary><div class="stack" style="margin-top:6px"><p class="small ink2" style="margin:0">Cole ou digite uma lista, um item por linha (por exemplo, o sumário de uma apostila nova ou as aulas de um curso). O app limpa numeração e durações. Cada linha vira um tópico, nessa ordem, e a aba Hoje mostra o próximo.</p><textarea id="nl-${i}" rows="7" placeholder="Aula 01 - Princípios Fundamentais&#10;Aula 02 - Direitos e Garantias Fundamentais&#10;..."></textarea><label class="f">Como aplicar<select id="nlm-${i}"><option value="frente">Playlist primeiro, tópicos atuais depois (recomendado)</option><option value="subst">Só a playlist (tópicos atuais que não estão nela são removidos)</option></select></label><button class="btn sm" data-act="top-lista" data-i="${i}">Aplicar ordem</button><span class="small muted">Tópicos com o mesmo nome mantêm o status (visto ou não) e a prioridade.</span></div></details></div>
       </details>
@@ -442,8 +434,7 @@ RENDER.estatisticas = () => {
       ${dist.length ? dist.map(x => `<div class="hbar" style="--c:var(--s${x.d.cor})"><span><i class="dot" style="--c:var(--s${x.d.cor})"></i> ${esc(curto(x.d))}</span><div class="bar" data-tip="${esc(x.d.nome)}: ${fmtMin(x.r)} (${x.pr}%), plano ${x.pp}%"><i style="width:${x.pr}%"></i><s style="left:${Math.min(99, x.pp)}%"></s></div><span class="num small">${fmtHoras(x.r)}</span></div>`).join('') + tabela(['Disciplina', 'Real', 'Plano'], dist.map(x => [x.d.nome, x.pr + '% (' + fmtMin(x.r) + ')', x.pp + '%'])) : '<div class="empty">Registre estudos para ver a distribuição.</div>'}
     </div>
     <div class="card"><h3>Cobertura do conteúdo</h3>
-      ${PRIOS.map(([k, n]) => { const c = cobPrio()[k] || { f: 0, n: 0 }; return `<div class="hbar"><span><b>${n}</b></span><div class="bar" data-tip="${c.f} de ${c.n} tópicos"><i style="width:${pct(c.f, c.n)}%"></i></div><span class="num small">${c.f}/${c.n}</span></div>`; }).join('')}
-      <div class="label" style="margin:12px 0 4px">Por disciplina</div>
+      <div class="label" style="margin:4px 0 4px">Por disciplina</div>
       ${P.disciplinas.filter(d => d.topicos.length).map(d => { const f = d.topicos.filter(t => t.feito).length; return `<div class="hbar" style="--c:var(--s${d.cor})"><span><i class="dot" style="--c:var(--s${d.cor})"></i> ${esc(curto(d))}</span><div class="bar" data-tip="${f} de ${d.topicos.length} tópicos"><i style="width:${pct(f, d.topicos.length)}%"></i></div><span class="num small">${f}/${d.topicos.length}</span></div>`; }).join('')}
       <p class="small muted" style="margin-top:8px">Um tópico conta como coberto quando você marca "teoria finalizada" no registro ou o marca na aba Plano.</p>
     </div>
@@ -490,8 +481,9 @@ RENDER.simulados = () => {
     <div class="row"><button class="btn primary" data-act="sim-start">Começar</button><span class="small muted">${SU.msg ? esc(SU.msg) : ''}</span></div>
   </div>
   <div class="card stack"><h3>Provas anteriores na íntegra</h3>
-    ${PROVAS.map(p => { const st = CD.provas[p.id]; return `<div class="row between" style="border-top:1px solid var(--line);padding-top:8px"><div style="min-width:0"><b>${esc(p.nome)}</b><div class="small muted">${esc(p.desc)}${st ? ` · ${Object.keys(st.resp).length} respondidas` : ''}</div></div><button class="btn sm primary" data-act="pv-abre" data-id="${p.id}">${st ? 'Continuar' : 'Fazer a prova'}</button></div>`; }).join('')}
-    <p class="small muted" style="margin:0">Para provas da VUNESP (TJSP), envie o PDF da prova e do gabarito no chat que eu incluo aqui.</p>
+    <p class="small muted" style="margin:0">As provas do concurso ativo aparecem primeiro. Cebraspe: itens Certo/Errado com nota líquida (cada erro anula um acerto).</p>
+    ${provasOrdem().map(p => { const st = CD.provas[p.id]; return `<div class="row between" style="border-top:1px solid var(--line);padding-top:8px"><div style="min-width:0"><b>${esc(p.nome)}</b> ${p.conc && p.conc !== 'outros' ? `<span class="chip">${p.conc === 'anpd' ? 'ANPD' : 'TJSP'}</span>` : ''}<div class="small muted">${esc(p.desc)}${st ? ` · ${Object.keys(st.resp).length} respondidas` : ''}</div></div><button class="btn sm primary" data-act="pv-abre" data-id="${p.id}">${st ? 'Continuar' : 'Fazer a prova'}</button></div>`; }).join('')}
+    <p class="small muted" style="margin:0">Para incluir outra prova, envie o PDF da prova e do gabarito no chat.</p>
   </div>
   <div class="card"><h3>Seus simulados</h3>
     ${SIM.tentativas.length ? `<div class="scroll-x"><table><thead><tr><th>Data</th><th>Questões</th><th>Acertos</th><th>Aproveit.</th><th>Nota</th><th>Tempo</th></tr></thead><tbody>${SIM.tentativas.slice().reverse().slice(0, 15).map(s => `<tr><td>${fmtDataCurta(s.data)}</td><td class="num">${s.n}</td><td class="num">${s.ac}</td><td class="num">${s.pct}%</td><td class="num">${s.nota}</td><td class="num">${fmtMin(s.min)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Nenhum simulado ainda.</div>'}
@@ -619,7 +611,7 @@ RENDER.edital = () => {
   </div>`;
 };
 /* ================= DISCURSIVA ================= */
-const EIXOS = ['ANPD · Crianças e adolescentes, ECA Digital', 'ANPD · Tratamento de dados pelo Poder Público', 'ANPD · IA, perfilamento e tecnologias emergentes', 'ANPD · Direitos dos titulares e biometria', 'TJSP · questões discursivas e certidões', 'Prova real · MPES Economista (FGV)', 'Redação dissertativa', 'Prova real · CEBRASPE TI (SEFAZ-CE 2021, TCE-PR 2016)'];
+const EIXOS = ['ANPD · Crianças e adolescentes, ECA Digital', 'ANPD · Tratamento de dados pelo Poder Público', 'ANPD · IA, perfilamento e tecnologias emergentes', 'ANPD · Direitos dos titulares e biometria', 'TJSP · questões discursivas e certidões', 'Prova real · MPES Economista (FGV)', 'Redação dissertativa', 'Prova real · CEBRASPE TI (SEFAZ-CE 2021, TCE-PR 2016)', 'ANPD · Redação (conhecimentos básicos, 20 linhas)', 'ANPD · Situação-problema (específicos, 20 linhas)'];
 const COMANDO = 'Com base na LGPD e na legislação aplicável, redija um texto de até 30 linhas que relate os fatos relevantes, enquadre a conduta, fundamente a análise e indique a medida ou sanção cabível, justificando.';
 const CASOS = [
   { id: 'dc-01', eixo: 0, titulo: 'Jogo online infantil', enun: 'Uma plataforma de jogos voltada a crianças de 9 a 13 anos coleta localização precisa, identificador do dispositivo e histórico de comportamento para recomendar compras dentro do aplicativo. O cadastro exige apenas que a criança declare a idade. Não há pedido de consentimento a pais ou responsáveis, e a política de privacidade usa linguagem técnica, com mais de dez páginas.',
@@ -716,10 +708,16 @@ function dsAuto() {
   <div class="card stack"><div class="label">Rubrica: 0 ausente, 1 parcial, 2 completo</div>
     ${RUB.map(([k, n, d]) => `<div><b>${n}</b><div class="small muted">${d}</div><div class="row" style="margin-top:4px">${[0, 1, 2].map(v => `<button class="chip ${DSU.rub[k] === v ? 'on' : ''}" data-act="ds-rub" data-k="${k}" data-v="${v}" style="cursor:pointer;min-width:44px;justify-content:center">${v}</button>`).join('')}</div></div>`).join('')}
     <label class="chk"><input type="checkbox" id="ds-reg" ${DSU.reg ? 'checked' : ''}>Registrar no histórico e no ciclo</label>
+    ${c.ceb ? dsCebHtml(c) : ''}
     <div class="row"><button class="btn primary" data-act="ds-salva">Salvar tentativa</button><button class="btn" data-act="ds-volta">Voltar ao texto</button></div></div>
   ${dsModelo(c) ? `<details class="card"><summary style="margin:0">Comparar com a resposta-modelo</summary><div style="white-space:pre-wrap;line-height:1.6;margin-top:8px;font-family:Georgia,serif">${esc(dsModelo(c))}</div></details>` : ''}
   </div>`;
 }
+function dsCeb(c) { const nc = 20 * (DSU.pts.length / Math.max(1, c.pontos.length)), tl = Math.max(1, +DSU.tl || 20), ne = +DSU.ne || 0; return { nc: Math.round(nc * 100) / 100, nota: Math.max(0, Math.round((nc - 4 * ne / tl) * 100) / 100), desc: Math.round(4 * ne / tl * 100) / 100 }; }
+function dsCebHtml(c) { const r = dsCeb(c); return `<div class="card stack" style="background:var(--paper)"><b>Nota estimada no padrão Cebraspe</b><div class="small muted">NPD = NC − 4 × NE ÷ TL. NC aqui = 20 × fração dos aspectos do espelho que você marcou acima (estimativa; o corretor dá faixas por aspecto).</div>
+    <div class="fields"><label class="f">Erros de língua (NE)<input type="number" id="ds-ne" min="0" value="${DSU.ne || 0}"></label><label class="f">Linhas escritas (TL, máx. 20)<input type="number" id="ds-tl" min="1" max="20" value="${DSU.tl || 20}"></label></div>
+    <div class="row"><button class="btn sm" data-act="ds-ceb">Calcular</button><span class="num"><b>${r.nota}</b> de 20 · NC ${r.nc} − desconto ${r.desc}</span></div>
+    <div class="small muted">Aprovação na ANPD: soma das duas peças ≥ 20 de 40. A discursiva vale 3× na classificação.</div></div>`; }
 function dsVer() {
   const t = DS.tentativas.find(x => x.id === DSU.ver); const c = todosCasos().find(x => x.id === t.casoId);
   return `<div class="stack"><div class="card stack"><div class="row between"><h2>${esc(t.titulo)}</h2><button class="btn sm" data-act="ds-sai">Voltar</button></div>
@@ -732,7 +730,7 @@ function dsVer() {
 RENDER.discursiva_depois = () => { clearInterval(dsInt); if (DSU.view !== 'treino') return; const upd = () => { const e = $('#ds-clock'); if (e) e.textContent = fmtRel(Date.now() - DSU.t0); else clearInterval(dsInt); }; upd(); dsInt = setInterval(upd, 1000); };
 let dsInt = null;
 const A_DS = {
-  'ds-treina': (el) => { DSU = Object.assign(DSU, { view: 'treino', caso: el.dataset.id, t0: Date.now(), texto: '', rub: {}, pts: [], reg: true, msg: '' }); render(); },
+  'ds-treina': (el) => { DSU = Object.assign(DSU, { view: 'treino', caso: el.dataset.id, t0: Date.now(), texto: '', rub: {}, pts: [], reg: true, msg: '', ne: 0, tl: 20 }); render(); },
   'ds-esq': () => { const t = $('#ds-txt'); if (!t.value.trim()) { t.value = ESQ; DSU.texto = ESQ; } },
   'ds-fim': (el) => { DSU.texto = el.dataset.mao ? '(escrito à mão)\n' + $('#ds-txt').value : $('#ds-txt').value; DSU.view = 'auto'; render(); },
   'ds-estudo': (el) => { DSU.caso = el.dataset.id; DSU.view = 'estudo'; render(); window.scrollTo(0, 0); },
@@ -741,11 +739,12 @@ const A_DS = {
   'ds-sai': () => { DSU.view = 'home'; render(); },
   'ds-pt': (el) => { const i = +el.dataset.i; DSU.pts = el.checked ? [...new Set(DSU.pts.concat(i))] : DSU.pts.filter(x => x !== i); },
   'ds-rub': (el) => { DSU.rub[el.dataset.k] = +el.dataset.v; render(); },
+  'ds-ceb': () => { DSU.ne = +$('#ds-ne').value || 0; DSU.tl = Math.min(20, Math.max(1, +$('#ds-tl').value || 20)); render(); },
   'ds-salva': () => {
     const c = todosCasos().find(x => x.id === DSU.caso); DSU.reg = $('#ds-reg').checked;
     const soma = RUB.reduce((a, [k]) => a + (DSU.rub[k] || 0), 0), w = DSU.texto.trim() ? DSU.texto.trim().split(/\s+/).length : 0;
     const min = Math.max(1, Math.round((Date.now() - DSU.t0) / 60000));
-    DS.tentativas.push({ id: uid('d'), data: hoje(), casoId: c.id, titulo: c.titulo, eixo: c.eixo, texto: DSU.texto, palavras: w, min, rub: Object.assign({}, DSU.rub), pts: DSU.pts.slice(), nota: Math.round(100 * soma / (RUB.length * 2)), cob: pct(DSU.pts.length, c.pontos.length) });
+    DS.tentativas.push({ id: uid('d'), data: hoje(), casoId: c.id, titulo: c.titulo, eixo: c.eixo, texto: DSU.texto, palavras: w, min, rub: Object.assign({}, DSU.rub), pts: DSU.pts.slice(), nota: Math.round(100 * soma / (RUB.length * 2)), cob: pct(DSU.pts.length, c.pontos.length), ceb: c.ceb ? dsCeb(c).nota : undefined });
     if (DSU.reg) {
       const mm = minPorBloco(); const bl = P.ciclo.blocos.find(b => /^Discursiva/.test(b.foco) && (mm[b.id] || 0) < b.min);
       SES.push({ id: uid('s'), ciclo: P.ciclo.numero, data: hoje(), cat: 'Discursiva', disc: c.disc || 'lgpd', bloco: bl ? bl.id : '', min, topico: c.titulo, topicoId: '', material: 'Caso de treino', fim: false, ac: '', er: '', p0: '', p1: '', nota: '', conta: !!bl, revs: [] });
@@ -783,7 +782,7 @@ const QDISC = (m) => /^LGPD/.test(m) ? 'lgpd' : /^Raciocínio Lógico/.test(m) ?
   m === 'Contabilidade Geral' ? 'cont' : /^Economia|^Matemática Fin/.test(m) ? 'econ' : /^Direito Financeiro/.test(m) ? 'reg' : /^ECA/.test(m) ? 'radar' : 'rev';
 let QZ = {
   view: 'home', idx: null, carregando: '', erro: '', dados: {}, txt: '', m: '', banca: '', bancas: null, bconc: '', obs: '', tipo: '', status: '', tema: '', n: 10, modo: 'imediato', ordem: 'relev',
-  res: null, run: null, fim: null, achadas: null, msg: '', ms: [], ts: [], verTop: false
+  res: null, run: null, fim: null, achadas: null, msg: '', ms: [], ts: [], verTop: false, porTop: false, tn: {}
 };
 // filtros múltiplos: QZ.ms = matérias; QZ.ts = tópicos 'matéria||tópico' ('||tópico' = em qualquer matéria).
 // QZ.m / QZ.tema continuam aceitos (atalhos de outras telas) e são convertidos aqui.
@@ -912,10 +911,11 @@ RENDER.questoes = () => {
       <label class="f">Quantas praticar<input type="number" id="qz-n" min="1" max="100" value="${QZ.n}"></label>
       <label class="f">Cronômetro<select id="qz-crono"><option value="off" ${QZ.crono === 'off' ? 'selected' : ''}>Desligado</option><option value="livre" ${QZ.crono === 'livre' ? 'selected' : ''}>Mostrar o tempo</option><option value="lim" ${QZ.crono === 'lim' ? 'selected' : ''}>Com meta de tempo por questão</option></select></label>
       <label class="f">Meta por questão (min)<input type="number" id="qz-lim" min="0.5" max="15" step="0.5" value="${QZ.lim || 3}"></label>
+      <label class="f">Contagem da nota<select id="qz-nota"><option value="padrao" ${QZ.nota !== 'cebraspe' ? 'selected' : ''}>Padrão (acertos e erros)</option><option value="cebraspe" ${QZ.nota === 'cebraspe' ? 'selected' : ''}>Cebraspe (cada erro anula um acerto)</option></select></label>
       <label class="f">Correção<select id="qz-modo"><option value="imediato" ${QZ.modo === 'imediato' ? 'selected' : ''}>Imediata, a cada questão</option><option value="final" ${QZ.modo === 'final' ? 'selected' : ''}>Só no final</option></select></label>
       <label class="f">Ordem<select id="qz-ord"><option value="relev" ${QZ.ordem === 'relev' ? 'selected' : ''}>Mais relevantes primeiro (sorteio entre iguais)</option><option value="sorteio" ${QZ.ordem === 'sorteio' ? 'selected' : ''}>Sorteio total</option><option value="material" ${QZ.ordem === 'material' ? 'selected' : ''}>Ordem do material</option></select></label>
     </div>
-    <div class="row"><button class="btn primary" data-act="qz-busca" ${QZ.carregando ? 'disabled' : ''}>Buscar</button>${L && L.length ? `<button class="btn" data-act="qz-pratica">Praticar ${Math.min(QZ.n, L.length)} de ${L.length}</button>` : ''}<span class="small muted">${esc(QZ.carregando || QZ.msg)}</span></div>
+    <div class="row"><button class="btn primary" data-act="qz-busca" ${QZ.carregando ? 'disabled' : ''}>Buscar</button>${L && L.length ? `<button class="btn" data-act="qz-pratica">Praticar ${qPorTopAtivo() ? 'até ' + qTotalPorTop() : Math.min(QZ.n, L.length)} de ${L.length}</button>` : ''}<span class="small muted">${esc(QZ.carregando || QZ.msg)}</span></div>
   </div>
   ${L ? `<div class="card stack"><h3>${L.length.toLocaleString('pt-BR')} questões encontradas</h3>
     ${L.length ? `<div class="small muted">Temas encontrados. Toque para treinar só aquele tema.</div>
@@ -939,6 +939,8 @@ function qLeFiltros() {
   const g = id => { const e = $('#' + id); return e ? e.value : ''; };
   QZ.txt = g('qz-q').trim(); QZ.obs = g('qz-ob'); QZ.tipo = g('qz-t'); QZ.status = g('qz-s');
   QZ.n = Math.max(1, Math.min(100, +g('qz-n') || 10)); QZ.modo = g('qz-modo') || 'imediato'; QZ.ordem = g('qz-ord') || 'relev'; QZ.crono = g('qz-crono') || 'off'; QZ.lim = Math.max(.5, +g('qz-lim') || 3); lsSet('qz_crono', { crono: QZ.crono, lim: QZ.lim });
+  if (g('qz-nota')) { QZ.nota = g('qz-nota'); lsSet('qz_nota', { nota: QZ.nota }); }
+  document.querySelectorAll('#view input[data-tn]').forEach(e => { QZ.tn[e.dataset.tn] = Math.max(0, Math.min(100, Math.round(+e.value) || 0)); });
 }
 async function qBusca(manter) {
   if (!manter) qLeFiltros(); QZ.msg = '';
@@ -950,30 +952,72 @@ async function qBusca(manter) {
   if (!QZ.achadas.length && QZ.bancas && QZ.bancas.length) { const bs = QZ.bancas; QZ.bancas = []; const n = qFiltra().length; QZ.bancas = bs; if (n) QZ.msg = `Nenhuma questão de ${bs.join(', ')} nesta busca. Há ${n} de outras bancas: toque em "Todas" nas bancas.`; }
   render();
 }
+function qEmbaralhaBlocos(a) { const B = []; a.forEach(q => { const u = B[B.length - 1]; if (u && q.bt && q.m === 'Língua Portuguesa' && u[0].bt === q.bt) u.push(q); else B.push([q]); }); return qEmbaralha(B).flat(); }
 function qEmbaralha(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; }
+// Grupos de seleção por tópico: cada tópico marcado vira um grupo; matéria marcada sem tópico vira o grupo 'matéria||*'.
+function qGrupos() {
+  qNormSel(); const G = QZ.ts.slice(); const mt = new Set(QZ.ts.map(k => k.split('||')[0]).filter(Boolean));
+  if (!QZ.ts.some(k => k.startsWith('||'))) QZ.ms.forEach(m => { if (!mt.has(m)) G.push(m + '||*'); });
+  return G;
+}
+const qNoGrupo = (q, k) => k.startsWith('||') ? q.t === k.slice(2) : k.endsWith('||*') ? q.m === k.slice(0, -3) : (q.m + '||' + q.t) === k;
+function qPorTopAtivo() { return QZ.porTop && qGrupos().length > 0; }
+function qTotalPorTop() { return qGrupos().reduce((s, k) => s + (QZ.tn[k] === undefined ? 5 : QZ.tn[k]), 0); }
+function qOrdena(qs) {
+  if (QZ.ordem === 'sorteio') return qEmbaralha(qs);
+  if (QZ.ordem === 'relev') { const g = {}; qs.forEach(q => { (g[q._s || 0] = g[q._s || 0] || []).push(q); }); return Object.keys(g).map(Number).sort((a, b) => b - a).flatMap(k => qEmbaralha(g[k])); }
+  if (QZ.ordem === 'material') return qs.slice().sort((a, b) => (a.f === b.f ? a.p - b.p : 0));
+  return qs;
+}
+// Português: questões que dividem o mesmo texto-base vêm juntas (2 a 4 por texto), sem exigir o texto inteiro no lote.
+function qPega(ord, n) {
+  const out = [], usados = new Set(), porBt = {}, adiadas = [];
+  ord.forEach(q => { if (q.bt && q.m === 'Língua Portuguesa') (porBt[q.bt] = porBt[q.bt] || []).push(q); });
+  const max = Math.max(2, Math.min(4, Math.ceil(n / 3)));
+  for (const q of ord) {
+    if (out.length >= n) break; if (usados.has(q.i)) continue;
+    const irm = q.bt && q.m === 'Língua Portuguesa' ? porBt[q.bt].filter(x => !usados.has(x.i)) : [q];
+    const lev = irm.slice(0, Math.min(max, n - out.length));
+    if (lev.length === 1 && irm.length > 1) { adiadas.push(q); continue; } // não quebra um texto em 1 questão se houver avulsa para a vaga
+    if (!lev.includes(q)) { lev.pop(); lev.unshift(q); }
+    lev.sort((a, b) => (a.p || 0) - (b.p || 0) || String(a.i).localeCompare(String(b.i), 'pt', { numeric: true }));
+    lev.forEach(x => { usados.add(x.i); out.push(x); });
+  }
+  for (const q of adiadas) { if (out.length >= n) break; if (!usados.has(q.i)) { usados.add(q.i); out.push(q); } }
+  return out;
+}
 function qPratica(lista) {
   let qs = lista || QZ.achadas || [];
   if (!qs.length) return;
   if (!lista) {
-    if (QZ.ordem === 'sorteio') qs = qEmbaralha(qs);
-    else if (QZ.ordem === 'relev') { const g = {}; qs.forEach(q => { (g[q._s || 0] = g[q._s || 0] || []).push(q); }); qs = Object.keys(g).map(Number).sort((a, b) => b - a).flatMap(k => qEmbaralha(g[k])); }
-    else if (QZ.ordem === 'material') qs = qs.slice().sort((a, b) => (a.f === b.f ? a.p - b.p : 0));
-    qs = qs.slice(0, QZ.n);
+    if (qPorTopAtivo()) {
+      const usados = new Set(); let out = [];
+      qGrupos().forEach(k => { const n = QZ.tn[k] === undefined ? 5 : QZ.tn[k]; if (!n) return; const L = qPega(qOrdena(qs.filter(q => qNoGrupo(q, k) && !usados.has(q.i))), n); L.forEach(q => usados.add(q.i)); out = out.concat(L); });
+      qs = QZ.ordem === 'sorteio' ? qEmbaralhaBlocos(out) : out;
+      if (!qs.length) { QZ.msg = 'Nenhuma questão nos tópicos com quantidade maior que zero.'; render(); return; }
+    } else qs = qPega(qOrdena(qs), QZ.n);
   }
-  QZ.run = { id: Date.now().toString(36), qs, i: 0, resp: {}, t0: Date.now(), modo: QZ.modo, travada: {}, crono: QZ.crono || 'off', lim: (QZ.lim || 3) * 60, tq: Date.now(), acc: {}, sec: {} };
+  QZ.run = { id: Date.now().toString(36), qs, i: 0, resp: {}, t0: Date.now(), modo: QZ.modo, travada: {}, nota: QZ.nota || 'padrao', crono: QZ.crono || 'off', lim: (QZ.lim || 3) * 60, tq: Date.now(), acc: {}, sec: {} };
   QZ.view = 'run'; render();
 }
 function qRun() {
   const r = QZ.run, q = r.qs[r.i], sel = r.resp[q.i], rev = r.modo === 'imediato' && sel !== undefined;
   const ok = sel !== undefined && sel === q.g;
   return `<div class="stack"><div class="card stack">
-    <div class="row between"><b class="num">Questão ${r.i + 1} de ${r.qs.length}</b>${r.crono !== 'off' ? `<span class="chip num" id="qz-clock">${qClockTxt()}</span>` : ''}<button class="btn sm ghost" data-act="qz-sai">Encerrar</button></div>
+    <div class="row between"><b class="num">Questão ${r.i + 1} de ${r.qs.length}${r.nota === 'cebraspe' && r.modo === 'imediato' ? ` <span class="chip num" title="Nota Cebraspe parcial: cada erro anula um acerto">líquida ${qNotaCeb(r.qs, r.resp, Object.assign({}, r.ne || {}, r.ex || {})).liq}</span>` : ''}</b>${r.crono !== 'off' ? `<span class="chip num" id="qz-clock">${qClockTxt()}</span>` : ''}<button class="btn sm ghost" data-act="qz-sai">Encerrar</button></div>
     ${qBloco(q, sel, rev, 'qz-resp')}
     ${rev ? `<div class="hint ${ok ? '' : 'warn'}"><b>${ok ? 'Certo.' : 'Errado.'}</b> Gabarito: ${Array.isArray(q.x) ? 'ABCDE'[q.g] : (q.g === 'C' ? 'Certo' : 'Errado')}.${qExpl(q)}<div class="small muted" style="margin-top:6px">Fonte: ${qFonteLinha(q)}. <button class="btn sm ghost" data-act="qz-susp" data-qi="${esc(q.i)}">Gabarito parece errado? Ocultar esta questão</button></div></div>${cdPainelResp(q, sel, ok)}` : ''}
     ${sel === undefined ? (r.ex && r.ex[q.i] ? `<div class="hint small">Questão ocultada por defeito. Não conta como em branco. <button class="btn sm ghost" data-act="qz-def-des">Desfazer</button></div>` : r.ne && r.ne[q.i] ? `<div class="hint small">Marcada como <b>tópico ainda não estudado</b> (${esc(q.t)}). Não conta como em branco. <button class="btn sm ghost" data-act="qz-ne-des">Desfazer</button></div>` : `<div class="row"><button class="btn sm ghost" data-act="qz-ne" title="Pula esta questão sem contar como em branco e tira o tópico das próximas buscas até você desmarcar">Tópico ainda não estudado: pular</button><button class="btn sm ghost" data-act="qz-def" title="Texto, alternativas ou enunciado faltando: oculta a questão das próximas buscas e pula sem contar como em branco">Questão com defeito: ocultar</button></div>`) : ''}
     <div class="row"><button class="btn" data-act="qz-ant" ${r.i === 0 ? 'disabled' : ''}>Anterior</button>${r.i === r.qs.length - 1 ? '<button class="btn primary" data-act="qz-fim">Finalizar</button>' : '<button class="btn primary" data-act="qz-prox">Próxima</button>'}</div>
     <div class="dots">${r.qs.map((x, k) => `<button data-act="qz-vai" data-k="${k}" class="${k === r.i ? 'cur' : ''} ${r.resp[x.i] !== undefined ? 'done' : ''}" ${((r.ne && r.ne[x.i]) || (r.ex && r.ex[x.i])) && r.resp[x.i] === undefined ? 'style="opacity:.4"' : ''}>${k + 1}</button>`).join('')}</div>
   </div></div>`;
+}
+// Nota no padrão Cebraspe: em Certo/Errado cada erro anula um acerto; branco vale zero. Múltipla escolha: +1 por acerto, sem desconto.
+function qNotaCeb(qs, resp, ne) {
+  let liq = 0, max = 0, ceA = 0, ceE = 0, ceB = 0;
+  qs.forEach(q => { if (ne && ne[q.i] && resp[q.i] === undefined) return; max++; const r = resp[q.i]; const ce = !Array.isArray(q.x);
+    if (r === undefined) { if (ce) ceB++; return; } if (r === q.g) { liq++; if (ce) ceA++; } else if (ce) { liq--; ceE++; } });
+  return { liq, max, ceA, ceE, ceB };
 }
 function qFim() {
   const f = QZ.fim; const certas = f.qs.filter(q => f.resp[q.i] === q.g), erradas = f.qs.filter(q => f.resp[q.i] !== undefined && f.resp[q.i] !== q.g), ne = f.ne || {}, nes = f.qs.filter(q => f.resp[q.i] === undefined && ne[q.i]), br = f.qs.filter(q => f.resp[q.i] === undefined && !ne[q.i]);
@@ -984,8 +1028,9 @@ function qFim() {
     <div class="card tile"><div class="label">Acertos</div><div class="big" style="color:var(--good)">${certas.length}</div></div>
     <div class="card tile"><div class="label">Erros</div><div class="big" style="color:var(--bad)">${erradas.length}</div></div>
     <div class="card tile"><div class="label">Em branco</div><div class="big">${br.length}</div>${nes.length ? `<div class="sub">+ ${nes.length} puladas (tópico não estudado ou questão com defeito)</div>` : ''}</div>
-    <div class="card tile"><div class="label">Aproveitamento</div><div class="big">${pct(certas.length, certas.length + erradas.length)}%</div><div class="sub">tempo ${fmtMin(Math.round(f.seg / 60))}</div></div>${qTempoResumo(f)}
+    ${f.nota === 'cebraspe' ? (() => { const c = qNotaCeb(f.qs, f.resp, ne); return `<div class="card tile"><div class="label">Nota Cebraspe</div><div class="big" style="color:${c.liq < 0 ? 'var(--bad)' : 'inherit'}">${c.liq}</div><div class="sub">de ${c.max} possíveis (${pct(Math.max(0, c.liq), c.max)}%) · bruto ${pct(certas.length, certas.length + erradas.length)}% · tempo ${fmtMin(Math.round(f.seg / 60))}</div></div>`; })() : `<div class="card tile"><div class="label">Aproveitamento</div><div class="big">${pct(certas.length, certas.length + erradas.length)}%</div><div class="sub">tempo ${fmtMin(Math.round(f.seg / 60))}</div></div>`}${qTempoResumo(f)}
   </div>
+  ${f.nota === 'cebraspe' ? (() => { const c = qNotaCeb(f.qs, f.resp, ne); return `<div class="hint small">Correção Cebraspe: ${c.ceA} certas − ${c.ceE} erradas em Certo/Errado${c.ceB ? `, ${c.ceB} em branco (valem zero)` : ''}. ${c.ceE > c.ceA ? 'Com essa taxa de erro, deixar em branco as que você não domina teria dado nota maior.' : c.ceE && c.ceA ? 'Marcar um item com menos de 50% de certeza tende a tirar ponto: chute só com bom palpite.' : ''} Nas de múltipla escolha, cada acerto vale 1 e o erro não desconta.</div>`; })() : ''}
   <div class="card"><h3>Por tema</h3>${Object.entries(porTema).map(([t, v]) => `<div class="hbar"><span>${esc(t)}</span><div class="bar"><i style="width:${pct(v.a, v.n)}%"></i></div><span class="num">${v.a}/${v.n}</span></div>`).join('')}</div>
   <div class="row"><button class="btn primary" data-act="qz-regfim">Registrar no histórico</button>${erradas.length + br.length ? `<button class="btn" data-act="qz-refaz">Refazer erradas e em branco (${erradas.length + br.length})</button>` : ''}<button class="btn" data-act="qz-volta">Nova busca</button></div>
   ${(erradas.concat(br)).map(q => { const sel = f.resp[q.i]; return `<div class="card stack"><div class="row between"><span class="chip ${sel === undefined ? 'warn' : 'bad'}">${sel === undefined ? 'em branco' : 'errada'}</span></div>${qBloco(q, sel, true, '')}${qExpl(q)}<div class="small muted">Fonte: ${qFonteLinha(q)}.</div>${sel === undefined ? '' : cdPainelResp(q, sel, false)}</div>`; }).join('')}
@@ -1012,6 +1057,13 @@ function qBancaChips(bancas) {
     <div class="row" style="gap:6px;margin-top:6px"><button class="chip ${QZ.bancas.length ? '' : 'on'}" data-act="qz-bt" data-b="" style="cursor:pointer">Todas</button>${top.map(ch).join('')}${resto.length ? `<details style="display:inline"><summary class="small muted" style="cursor:pointer">+${resto.length} outras</summary><div class="row" style="gap:6px;margin-top:6px">${resto.map(ch).join('')}</div></details>` : ''}</div>
     ${QZ.bancas.length === 1 && (n[QZ.bancas[0]] || 0) < 600 ? `<p class="small muted" style="margin:6px 0 0">Há poucas questões de ${esc(QZ.bancas[0])} nas matérias carregadas (${n[QZ.bancas[0]] || 0}). Para volume, some outra banca de estilo parecido.</p>` : ''}</div>`;
 }
+function qPorTopHtml() {
+  const G = QZ.idx ? qGrupos() : []; if (!G.length) return '';
+  const nome = k => k.endsWith('||*') ? k.slice(0, -3) + ' (matéria inteira)' : k.startsWith('||') ? k.slice(2) + ' (qualquer matéria)' : k.split('||')[1] + ' · ' + k.split('||')[0];
+  const disp = k => { if (!QZ.achadas) return ''; const n = QZ.achadas.filter(q => qNoGrupo(q, k)).length; return ` <span class="muted num">de ${n}</span>`; };
+  return `<div class="card" style="background:var(--paper);margin-top:8px;padding:10px"><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" data-act="qz-portop" ${QZ.porTop ? 'checked' : ''}><b class="small">Escolher quantas questões de cada tópico</b></label>
+    ${QZ.porTop ? `<div class="stack" style="gap:6px;margin-top:8px">${G.map(k => `<div class="row between" style="gap:8px"><span class="small" style="min-width:0">${esc(nome(k))}${disp(k)}</span><input type="number" data-tn="${esc(k)}" min="0" max="100" value="${QZ.tn[k] === undefined ? 5 : QZ.tn[k]}" style="width:80px"></div>`).join('')}<div class="small muted">Total: <b class="num" id="qz-tn-tot">${qTotalPorTop()}</b> questões. Isso substitui o campo "Quantas praticar". Use 0 para pular um tópico.</div></div>` : '<div class="small muted" style="margin-top:4px">Desligado: o total de "Quantas praticar" é sorteado entre todos os tópicos marcados.</div>'}</div>`;
+}
 function qSelHtml() {
   const idx = QZ.idx; if (!idx) return ''; qNormSel();
   const chM = x => `<button class="chip ${QZ.ms.includes(x.m) ? 'on' : ''}" data-act="qz-msel" data-m="${esc(x.m)}" style="cursor:pointer">${esc(x.m)} <span class="muted num">${x.n}</span></button>`;
@@ -1026,12 +1078,13 @@ function qSelHtml() {
     ${!QZ.ms.length ? '<p class="small muted" style="margin:4px 0 0">Selecione uma ou mais matérias para escolher os tópicos.</p>' : ''}
     ${avulsos.length ? `<div class="row" style="gap:6px;margin-top:6px">${avulsos.map(k => `<button class="chip on" data-act="qz-tsel" data-k="${esc(k)}" style="cursor:pointer">${esc(k.split('||')[1])} ✕</button>`).join('')}</div>` : ''}
     ${QZ.ms.length && QZ.verTop ? `<div class="row" style="gap:6px;margin-top:6px"><button class="chip ${QZ.ts.length ? '' : 'on'}" data-act="qz-tsel" data-k="" style="cursor:pointer">Todos os tópicos</button></div>${porM}` : ''}
+    ${qPorTopHtml()}
     ${ne.size ? `<details style="margin-top:6px"><summary class="small muted" style="cursor:pointer">${ne.size} tópico(s) marcados como "ainda não estudado" ${QZ.verNE ? '(incluídos nesta busca)' : '(fora das buscas sem tópico escolhido)'}</summary><div class="row" style="gap:6px;margin-top:6px">${[...ne].map(k => `<button class="chip" data-act="qz-ne-rm" data-k="${esc(k)}" style="cursor:pointer" title="Já estudei: volta para as buscas">${esc(k.replace('||', ' · '))} ✕</button>`).join('')}</div><button class="btn sm ghost" data-act="qz-ne-ver" style="margin-top:6px">${QZ.verNE ? 'Voltar a ocultar' : 'Incluir mesmo assim nesta busca'}</button><p class="small muted" style="margin:4px 0 0">Toque num tópico quando já o tiver estudado. Se você escolher o tópico na lista acima, ele aparece normalmente.</p></details>` : ''}</div>`;
 }
 function qFinaliza() {
   const r = QZ.run;
   if (r.modo === 'final') r.qs.forEach(q => { if (r.resp[q.i] !== undefined) qGrava(q, r.resp[q.i]); });
-  qAcumula(); QZ.fim = { qs: r.qs, resp: r.resp, ne: Object.assign({}, r.ne || {}, r.ex || {}), ex: r.ex || {}, seg: Math.round((Date.now() - r.t0) / 1000), sec: Object.assign({}, r.acc), crono: r.crono, lim: r.lim };
+  qAcumula(); QZ.fim = { nota: r.nota, qs: r.qs, resp: r.resp, ne: Object.assign({}, r.ne || {}, r.ex || {}), ex: r.ex || {}, seg: Math.round((Date.now() - r.t0) / 1000), sec: Object.assign({}, r.acc), crono: r.crono, lim: r.lim };
   QZ.view = 'fim'; render();
 }
 const A_QZ = {
@@ -1040,6 +1093,7 @@ const A_QZ = {
   'qz-tema': (el) => { qLeFiltros(); QZ.m = el.dataset.m; QZ.tema = el.dataset.t; QZ.txt = ''; qBusca(true).then(() => { if (QZ.achadas && QZ.achadas.length) qPratica(); }); },
   'qz-tema-x': () => { QZ.ts = []; qBusca(); },
   'qz-msel': el => { qLeFiltros(); qNormSel(); const m = el.dataset.m; if (!m) { QZ.ms = []; QZ.ts = []; } else { const i = QZ.ms.indexOf(m); if (i >= 0) { QZ.ms.splice(i, 1); QZ.ts = QZ.ts.filter(k => !k.startsWith(m + '||')); } else QZ.ms.push(m); } QZ.verTop = QZ.ms.length > 0; QZ.achadas = null; render(); },
+  'qz-portop': el => { qLeFiltros(); QZ.porTop = !!el.checked; render(); },
   'qz-tsel': el => { qLeFiltros(); qNormSel(); const k = el.dataset.k; if (!k) QZ.ts = []; else { const i = QZ.ts.indexOf(k); if (i >= 0) QZ.ts.splice(i, 1); else QZ.ts.push(k); } QZ.achadas = null; render(); },
   'qz-toptog': () => { qLeFiltros(); QZ.verTop = !QZ.verTop; render(); },
   'qz-ne-rm': el => { const k = el.dataset.k; P.qne = qNE().filter(x => x !== k); save('plano'); QZ.achadas = null; render(); },
@@ -1681,7 +1735,9 @@ const A_TE = {
 };
 
 /* ================= PROVAS ANTERIORES ================= */
-const PROVAS = [{ id: 'tjsp-oj-2024', arq: 'data/prova_tjsp2024.json', nome: 'TJSP · Oficial de Justiça (Capital) · VUNESP 2024 · versão 1', desc: '100 objetivas, gabarito oficial embutido: responda e toque em Corrigir. Questões de Direito com comentário e texto do artigo.', gab: 'DBCEABECDDACBEBDACEBBCEADAEBCCADDEBDECEADBDDCAEBCADEABCBDEADCBEDADCBEEAACBDECBDAECABDEBCEDAABBECADEA', ano: 2024 }, { id: 'mpes-eco', arq: 'data/prova_mpes.json', nome: 'MPES · Agente Técnico (Economista) · FGV · tipo 1', desc: '60 objetivas: 20 de conhecimentos básicos e 40 específicas. Sem gabarito no PDF enviado: cole o gabarito oficial da FGV para corrigir.' }];
+const PROVAS = [].concat([{ id: 'tjsp-oj-2024', arq: 'data/prova_tjsp2024.json', nome: 'TJSP · Oficial de Justiça (Capital) · VUNESP 2024 · versão 1', desc: '100 objetivas, gabarito oficial embutido: responda e toque em Corrigir. Questões de Direito com comentário e texto do artigo.', gab: 'DBCEABECDDACBEBDACEBBCEADAEBCCADDEBDECEADBDDCAEBCADEABCBDEADCBEDADCBEEAACBDECBDAECABDEBCEDAABBECADEA', ano: 2024 }, { id: 'mpes-eco', arq: 'data/prova_mpes.json', nome: 'MPES · Agente Técnico (Economista) · FGV · tipo 1', desc: '60 objetivas: 20 de conhecimentos básicos e 40 específicas. Sem gabarito no PDF enviado: cole o gabarito oficial da FGV para corrigir.', conc: 'outros' }], typeof PROVAS_EXTRA !== 'undefined' ? PROVAS_EXTRA : []);
+PROVAS[0].conc = 'tjsp'; PROVAS[0].banca = 'VUNESP';
+function provasOrdem() { const a = P.ativo || 'anpd'; return PROVAS.slice().sort((x, y) => ((x.conc === a ? 0 : x.conc === 'outros' ? 2 : 1) - (y.conc === a ? 0 : y.conc === 'outros' ? 2 : 1))); }
 let PV = { id: null, dados: {}, i: 0, msg: '' };
 async function pvAbre(id) {
   const p = PROVAS.find(x => x.id === id);
@@ -1689,20 +1745,21 @@ async function pvAbre(id) {
   CD.provas[id] = CD.provas[id] || { resp: {}, gab: '', t0: Date.now() }; PV.id = id; SU.view = 'prova'; render();
 }
 function pvGab(id) { const st = CD.provas[id]; return ((st && st.gab) || '').toUpperCase().replace(/[^A-EX*]/g, ''); }
-function pvDisc(q) { return q.disc || (q.sec === 'Conhecimentos Específicos' ? 'econ' : 'rev'); }
+function pvDisc(q) { if (q.disc) return q.disc; const d = QDISC(q.m || q.sec || ''); if (d && d !== 'rev' && P.disciplinas.some(x => x.id === d)) return d; return q.sec === 'Conhecimentos Específicos' ? 'econ' : 'rev'; }
 function pvTexto(Q, k) { const q = Q[k]; if (!q.bt || (k > 0 && Q[k - 1].bt === q.bt)) return ''; return `<details class="card"><summary><b>Texto-base</b> <span class="small muted">(toque para abrir)</span></summary><div class="q-enun" style="white-space:pre-wrap;margin-top:8px">${qH(q.bt)}</div></details>`; }
 function pvHtml() {
   const p = PROVAS.find(x => x.id === PV.id), Q = PV.dados[PV.id], st = CD.provas[PV.id], gab = pvGab(PV.id), corr = gab.length >= Q.length;
   let ac = 0, er = 0, br = 0; if (corr) Q.forEach((q, k) => { const g = gab[k], r = st.resp[q.n]; if (g === 'X' || g === '*') return; if (!r) br++; else if (r === g) ac++; else er++; });
+  const ceb = !!p.ce;
   return `<div class="stack"><div class="card stack"><div class="row between"><h2>${esc(p.nome)}</h2><button class="btn sm" data-act="pv-sai">Voltar</button></div>
     <p class="small muted" style="margin:0">${esc(p.desc)} Respostas salvas automaticamente. ${Object.keys(st.resp).length} de ${Q.length} respondidas.</p>
-    ${corr ? `<div class="grid g4"><div class="card tile"><div class="label">Acertos</div><div class="big" style="color:var(--good)">${ac}</div></div><div class="card tile"><div class="label">Erros</div><div class="big" style="color:var(--bad)">${er}</div></div><div class="card tile"><div class="label">Em branco</div><div class="big">${br}</div></div><div class="card tile"><div class="label">Aproveitamento</div><div class="big">${pct(ac, ac + er + br)}%</div></div></div>` : ''}
+    ${corr ? `<div class="grid g4"><div class="card tile"><div class="label">Acertos</div><div class="big" style="color:var(--good)">${ac}</div></div><div class="card tile"><div class="label">Erros</div><div class="big" style="color:var(--bad)">${er}</div></div><div class="card tile"><div class="label">Em branco</div><div class="big">${br}</div></div><div class="card tile"><div class="label">${ceb ? 'Nota líquida (C − E)' : 'Aproveitamento'}</div><div class="big">${ceb ? (ac - er) : pct(ac, ac + er + br) + '%'}</div>${ceb ? `<div class="sub">${pct(ac, ac + er + br)}% de acerto bruto</div>` : ''}</div></div>` : ''}
     ${p.gab ? '' : `<label class="f">Gabarito oficial (${Q.length} letras na ordem; use X para anulada)<input type="text" id="pv-gab" value="${esc(st.gab || '')}" placeholder="Ex.: ABDCE EBCAD ..."></label>`}
     <div class="row">${corr && p.gab ? `<button class="btn" data-act="pv-refaz">Refazer a prova</button>` : `<button class="btn primary" data-act="pv-corrige">${p.gab ? 'Finalizar e corrigir' : 'Corrigir'} (erros vão para o caderno)</button>`}<span class="small muted">${esc(PV.msg)}</span></div></div>
     ${Q.map((q, k) => { const r = st.resp[q.n], g = corr ? gab[k] : null; return `${pvTexto(Q, k)}<div class="card stack" id="pv-${q.n}"><div class="row between"><b>Questão ${q.n}</b><span class="small muted">${esc(q.sec)}</span>${g ? `<span class="chip ${g === 'X' || g === '*' ? '' : r === g ? 'good' : r ? 'bad' : 'warn'}">${g === 'X' || g === '*' ? 'anulada' : r === g ? 'certa' : r ? 'errada' : 'em branco'}</span>` : ''}</div>
       <div class="q-enun">${qH(q.e)}</div>
-      ${q.x.map((t, i) => { const l = 'ABCDE'[i]; let c = r === l ? 'sel' : ''; if (g && g !== 'X') { c = l === g ? 'ok' : r === l ? 'no' : ''; } return `<div class="alt ${c}" data-tq="p:${q.n}" data-act="pv-resp" data-n="${q.n}" data-l="${l}" role="button" tabindex="0"><b>${l}</b><span>${qH(t)}</span></div>`; }).join('')}
-      ${g && g !== 'X' && g !== '*' ? `<div class="hint"><b>Gabarito: ${g}.</b> ${q.r ? esc(q.r) : '<span class="muted">Sem comentário para esta questão.</span>'}${q.r ? artigosHtml(q.r, q.sec, p.ano || '') : ''}</div>` : ''}</div>`; }).join('')}
+      ${(q.x && q.x.length ? q.x.map((t, i) => ['ABCDE'[i], t]) : [['C', 'Certo'], ['E', 'Errado']]).map(([l, t]) => { let c = r === l ? 'sel' : ''; if (g && g !== 'X') { c = l === g ? 'ok' : r === l ? 'no' : ''; } return `<div class="alt ${c}" data-tq="p:${q.n}" data-act="pv-resp" data-n="${q.n}" data-l="${l}" role="button" tabindex="0"><b>${q.x && q.x.length ? l : ''}</b><span>${qH(t)}</span></div>`; }).join('')}
+      ${g && g !== 'X' && g !== '*' ? `<div class="hint"><b>Gabarito: ${q.x && q.x.length ? g : (g === 'C' ? 'Certo' : 'Errado')}.</b> ${q.r ? esc(q.r) : '<span class="muted">Sem comentário para esta questão.</span>'}${q.r ? artigosHtml(q.r, q.sec, p.ano || '') : ''}</div>` : ''}</div>`; }).join('')}
   </div>`;
 }
 const A_PV = {
@@ -1714,7 +1771,7 @@ const A_PV = {
     const st = CD.provas[PV.id], Q = PV.dados[PV.id], pp = PROVAS.find(x => x.id === PV.id); st.gab = pp.gab || $('#pv-gab').value; const gab = pvGab(PV.id);
     if (gab.length < Q.length) { PV.msg = `O gabarito tem ${gab.length} letras; são necessárias ${Q.length}.`; save('caderno'); render(); return; }
     let n = 0; const p = PROVAS.find(x => x.id === PV.id);
-    const poucas = Object.keys(st.resp).length < Q.length / 2; Q.forEach((q, k) => { const g = gab[k], r = st.resp[q.n]; if (g === 'X' || g === '*' || r === g || (!r && poucas)) return; cdNovo({ origem: 'prova', qid: 'pv:' + PV.id + ':' + q.n, disc: pvDisc(q), mat: q.sec, tema: 'Questão ' + q.n, banca: p.nome, enun: q.e, alts: q.x.slice(), gab: g, minha: r || '', res: r ? 'erro' : 'branco', rq: q.r || '', bt: q.bt || '' }); n++; });
+    const poucas = Object.keys(st.resp).length < Q.length / 2; Q.forEach((q, k) => { const g = gab[k], r = st.resp[q.n]; if (g === 'X' || g === '*' || r === g || (!r && poucas)) return; cdNovo({ origem: 'prova', qid: 'pv:' + PV.id + ':' + q.n, disc: pvDisc(q), mat: q.sec, tema: 'Questão ' + q.n, banca: p.nome, enun: q.e, alts: q.x && q.x.length ? q.x.slice() : null, gab: g, minha: r || '', res: r ? 'erro' : 'branco', rq: q.r || '', bt: q.bt || '' }); n++; });
     PV.msg = `${n} questão(ões) foram para o caderno de erros.${poucas ? ' Como você respondeu menos da metade, as em branco não foram enviadas.' : ''}`; save('caderno'); const y = window.scrollY; render(); window.scrollTo(0, y);
   }
 };
@@ -1757,3 +1814,4 @@ function raiz(e) {
 document.addEventListener('change', e => { if (e.target.id === 'conc-troca') trocarConcurso(e.target.value); });
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) irPara(b.dataset.tab); });
 
+document.addEventListener('input', e => { if (e.target.matches && e.target.matches('input[data-tn]')) { const t = $('#qz-tn-tot'); if (t) t.textContent = [...document.querySelectorAll('#view input[data-tn]')].reduce((s, x) => s + Math.max(0, Math.round(+x.value) || 0), 0); } });

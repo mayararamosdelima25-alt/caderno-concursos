@@ -43,7 +43,29 @@ function lsDoBloco(b) {
   return lsProxima(b.disc);
 }
 let LSU = { unid: null, disc: '', art: null, modo: 'edital', lei: 'CF', q: '', cap: {} };
-const lsModos = () => `<div class="row"><button class="st ${LSU.modo !== 'bib' ? 'on' : ''}" data-act="ls-modo" data-m="edital">Edital TJSP</button><button class="st ${LSU.modo === 'bib' ? 'on' : ''}" data-act="ls-modo" data-m="bib">Biblioteca de leis</button></div>`;
+const lsModos = () => `<div class="row"><button class="st ${LSU.modo !== 'bib' && LSU.modo !== 'jur' ? 'on' : ''}" data-act="ls-modo" data-m="edital">Edital TJSP</button><button class="st ${LSU.modo === 'bib' ? 'on' : ''}" data-act="ls-modo" data-m="bib">Biblioteca de leis</button><button class="st ${LSU.modo === 'jur' ? 'on' : ''}" data-act="ls-modo" data-m="jur">Súmulas e temas</button></div>`;
+// Súmulas e temas (STF/STJ): resumo no app + link para o texto oficial
+const JUR = { dados: null, erro: '', conc: '', tipo: '', q: '' };
+function jurCarrega() { if (JUR.dados || JUR.car) return; JUR.car = fetch('data/jurisprudencia.json').then(r => r.json()).then(d => { JUR.dados = d; }).catch(() => { JUR.erro = 'Não consegui carregar as súmulas.'; }).finally(() => { JUR.car = null; if (aba === 'leiseca') render(); }); }
+function jurHtml() {
+  jurCarrega(); if (!JUR.dados) return `<div class="stack">${lsModos()}<div class="empty">${esc(JUR.erro || 'Carregando…')}</div></div>`;
+  const tipos = [['', 'Todos'], ['SV', 'Súmulas vinculantes'], ['Súmula STF', 'Súmulas do STF'], ['Súmula STJ', 'Súmulas do STJ'], ['Tema', 'Temas de repercussão geral'], ['ADI', 'ADIs']];
+  const q = norm(JUR.q || '');
+  const L = JUR.dados.filter(x => (!JUR.conc || x.conc.includes(JUR.conc)) && (!JUR.tipo || x.tipo === JUR.tipo) && (!q || norm([x.tipo, x.n, x.proc || '', x.d, x.res].join(' ')).includes(q)));
+  const grupos = {}; L.forEach(x => (grupos[x.d] = grupos[x.d] || []).push(x));
+  const cn = { tjsp: 'TJSP', anpd: 'ANPD' };
+  const nome = x => x.tipo === 'SV' ? 'Súmula Vinculante ' + x.n : x.tipo === 'Tema' ? 'Tema ' + Number(x.n).toLocaleString('pt-BR') + ' (repercussão geral)' : x.tipo === 'ADI' ? 'ADI ' + Number(x.n).toLocaleString('pt-BR') : x.tipo + ' ' + x.n;
+  return `<div class="stack">${lsModos()}
+  <div class="card stack"><h2>Súmulas e temas para os dois concursos</h2>
+    <p class="small ink2" style="margin:0">Resumo de cada súmula, tema ou ação, escrito pelo app, com o link para o texto oficial no site do STF ou do STJ. O resumo serve para revisar; na prova vale a redação oficial, então abra o link quando tiver dúvida. Nas súmulas vinculantes e nas súmulas do STF, o link abre a lista oficial: procure o número nela.</p>
+    <div class="row" style="gap:6px"><button class="chip ${!JUR.conc ? 'on' : ''}" data-act="jur-conc" data-c="" style="cursor:pointer">Os dois concursos</button><button class="chip ${JUR.conc === 'tjsp' ? 'on' : ''}" data-act="jur-conc" data-c="tjsp" style="cursor:pointer">TJSP</button><button class="chip ${JUR.conc === 'anpd' ? 'on' : ''}" data-act="jur-conc" data-c="anpd" style="cursor:pointer">ANPD</button></div>
+    <div class="row" style="gap:6px">${tipos.map(([k, n]) => `<button class="chip ${JUR.tipo === k ? 'on' : ''}" data-act="jur-tipo" data-t="${esc(k)}" style="cursor:pointer">${n}</button>`).join('')}</div>
+    <label class="f">Buscar<input type="search" id="jur-q" value="${esc(JUR.q)}" placeholder="Ex.: bem de família, nepotismo, Marco Civil"></label>
+    <div class="small muted">${L.length} de ${JUR.dados.length}</div>
+  </div>
+  ${Object.entries(grupos).map(([d, xs]) => `<div class="card stack"><h3>${esc(d)}</h3>${xs.map(x => `<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="row between" style="align-items:flex-start;gap:8px"><b>${esc(nome(x))}</b><span class="row" style="gap:4px">${x.conc.map(c => `<span class="chip">${cn[c]}</span>`).join('')}</span></div>${x.proc ? `<div class="small muted">${esc(x.proc)}</div>` : ''}<div class="small" style="margin-top:4px;line-height:1.5">${esc(x.res)}</div><div class="small" style="margin-top:4px">Fonte: <a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.ul || 'site oficial')}</a></div></div>`).join('')}</div>`).join('') || '<div class="empty">Nada encontrado.</div>'}
+  </div>`;
+}
 const LEI_AVISO = {
   ISO27001: 'Texto da norma internacional (em inglês), do PDF que você enviou. Os títulos entre colchetes são tradução do app, não da ABNT NBR ISO/IEC 27001:2022. O Anexo A traz os 93 controles: 37 organizacionais (A.5), 8 de pessoas (A.6), 14 físicos (A.7) e 34 tecnológicos (A.8).',
   ISO27002: 'O PDF enviado é uma prévia: traz só introdução, escopo, termos e definições, e o sumário. O texto de orientação de cada controle não está nele. O enunciado de cada controle é o mesmo do Anexo A da ISO/IEC 27001:2022.',
@@ -85,6 +107,7 @@ RENDER.leiseca = () => {
   if (!LS.dados) return `<div class="empty">${esc(LS.erro || 'Carregando a lei seca do edital…')}</div>`;
   if (LSU.unid) return lsUnidadeHtml(LS.dados.unidades.find(u => u.id === LSU.unid));
   if (LSU.modo === 'bib') return bibHtml();
+  if (LSU.modo === 'jur') return jurHtml();
   ['CF', 'CPC', 'CP', 'CPP', 'CC'].forEach(l => { if (!LS.leis[l] && !LS.carregando[l]) lsCarregaLei(l).then(() => aba === 'leiseca' && render()); });
   const ordem = [['pcivil', 'Processo Civil'], ['const', 'Constitucional'], ['penal', 'Penal'], ['ppenal', 'Processo Penal'], ['adm', 'Administrativo'], ['civil', 'Civil'], ['nscgj', 'Legislação especial e NSCGJ'], ['atual', 'Conhecimentos Gerais']];
   const tot = LS.dados.unidades.reduce((a, u) => { const p = lsProg(u); a.n += p.n; a.f += p.f; a.u += p.feita ? 1 : 0; return a; }, { n: 0, f: 0, u: 0 });
@@ -140,6 +163,8 @@ function lsFlash(u, k) {
 document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.cap) { const was = !!LSU.cap[d.dataset.cap]; LSU.cap[d.dataset.cap] = d.open; if (d.open !== was) { const y = window.scrollY; render(); window.scrollTo(0, y); } } }, true);
 document.addEventListener('input', e => { if (e.target.id !== 'bib-q') return; clearTimeout(window._bq); window._bq = setTimeout(() => { LSU.q = e.target.value; render(); const i = $('#bib-q'); if (i) { i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (_) { } } }, 350); });
 const A_LS = {
+  'jur-conc': el => { JUR.conc = el.dataset.c; render(); },
+  'jur-tipo': el => { JUR.tipo = el.dataset.t; render(); },
   'ls-modo': el => { LSU.modo = el.dataset.m; LSU.unid = null; render(); },
   'bib-lei': el => { LSU.lei = el.dataset.l; LSU.q = ''; render(); },
   'ls-abre': el => { LSU.unid = el.dataset.id; if (aba !== 'leiseca') irPara('leiseca'); else render(); window.scrollTo(0, 0); },
@@ -277,3 +302,5 @@ function migrarV6() {
   }
   P.v = 6; return true;
 }
+
+document.addEventListener('input', e => { if (e.target.id === 'jur-q') { JUR.q = e.target.value; const pos = e.target.selectionStart; render(); const n = document.getElementById('jur-q'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (_) { } } } });

@@ -1,5 +1,6 @@
 /* ================= CRONÔMETRO NAS QUESTÕES · REGISTRO DE RESPOSTAS · ESTATÍSTICAS ================= */
 Object.assign(QZ, lsGet('qz_crono', { crono: 'off', lim: 3 }));
+Object.assign(QZ, lsGet('qz_nota', { nota: 'padrao' }));
 const fmtSeg = s => { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60); return (m >= 60 ? Math.floor(m / 60) + 'h' + z2(m % 60) : m) + ':' + z2(s % 60); };
 function qAcumula() { // soma o tempo da questão atual (até ela ser respondida)
   const r = QZ.run; if (!r || !r.qs) return; const q = r.qs[r.i]; const agora = Date.now();

@@ -1,0 +1,701 @@
+[
+{
+"id": "sv-3",
+"tipo": "SV",
+"n": "3",
+"d": "Administrativo",
+"conc": [
+"tjsp",
+"anpd"
+],
+"res": "Nos processos perante o TCU, há contraditório e ampla defesa quando a decisão puder anular ou revogar ato que beneficie o interessado. Exceção: a apreciação da legalidade do ato de concessão inicial de aposentadoria, reforma e pensão.",
+"u": "https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=26",
+"ul": "Lista oficial de súmulas vinculantes (STF)",
+"proc": null
+},
+{
+"id": "sv-5",
+"tipo": "SV",
+"n": "5",
+"d": "Administrativo",
+"conc": [
+"tjsp",
+"anpd"
+],
+"res": "A falta de defesa técnica por advogado no processo administrativo disciplinar não ofende a Constituição.",
+"u": "https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=26",
+"ul": "Lista oficial de súmulas vinculantes (STF)",
+"proc": null
+},
+{
+"id": "sv-10",
+"tipo": "SV",
+"n": "10",
+"d": "Constitucional",
+"conc": [
+"tjsp"
+],
+"res": "Viola a cláusula de reserva de plenário (art. 97 da CF) a decisão de órgão fracionário de tribunal que, sem declarar expressamente a inconstitucionalidade de lei, afasta a sua incidência no todo ou em parte.",
+"u": "https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=26",
+"ul": "Lista oficial de súmulas vinculantes (STF)",
+"proc": null
+},
+{
+"id": "sv-11",
+"tipo": "SV",
+"n": "11",
+"d": "Processo Penal",
+"conc": [
+"tjsp"
+],
+"res": "Algemas só em caso de resistência, fundado receio de fuga ou perigo à integridade física, própria ou alheia, com justificativa por escrito. Sem isso: responsabilidade do agente e nulidade da prisão ou do ato processual.",
+"u": "https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=26",
+"ul": "Lista oficial de súmulas vinculantes (STF)",
+"proc": null
+},
+{
+"id": "sv-13",
+"tipo": "SV",
+"n": "13",
+"d": "Administrativo",
+"conc": [
+"tjsp",
+"anpd"
+],
+"res": "Nepotismo: viola a Constituição nomear cônjuge, companheiro ou parente até o 3º grau da autoridade nomeante ou de servidor da mesma pessoa jurídica em cargo de direção, chefia ou assessoramento para cargo em comissão, de confiança ou função gratificada, inclusive mediante designações recíprocas.",
+"u": "https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=26",
+"ul": "Lista oficial de súmulas vinculantes (STF)",
+"proc": null
+},
+{
+"id": "sv-14",
+"tipo": "SV",
+"n": "14",
+"d": "Processo Penal",
+"conc": [
+"tjsp"
+],
+"res": "O defensor tem direito, no interesse do representado, a acesso amplo aos elementos de prova já documentados em procedimento investigatório de órgão com competência de polícia judiciária, que digam respeito ao exercício do direito de defesa.",
+"u": "https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=26",
+"ul": "Lista oficial de súmulas vinculantes (STF)",
+"proc": null
+},
+{
+"id": "sv-21",
+"tipo": "SV",
+"n": "21",
+"d": "Administrativo",
+"conc": [
+"tjsp",
+"anpd"
+],
+"res": "É inconstitucional exigir depósito ou arrolamento prévios de dinheiro ou bens para admitir recurso administrativo.",
+"u": "https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=26",
+"ul": "Lista oficial de súmulas vinculantes (STF)",
+"proc": null
+},
+{
+"id": "sv-25",
+"tipo": "SV",
+"n": "25",
+"d": "Processo Civil",
+"conc": [
+"tjsp"
+],
+"res": "É ilícita a prisão civil de depositário infiel, qualquer que seja a modalidade do depósito. Ponto de prova para o oficial de justiça: quem recebe bem penhorado como depositário não pode ser preso civilmente por não devolvê-lo.",
+"u": "https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=26",
+"ul": "Lista oficial de súmulas vinculantes (STF)",
+"proc": null
+},
+{
+"id": "sv-37",
+"tipo": "SV",
+"n": "37",
+"d": "Administrativo",
+"conc": [
+"tjsp",
+"anpd"
+],
+"res": "O Judiciário, que não tem função legislativa, não pode aumentar vencimentos de servidores públicos sob o fundamento de isonomia.",
+"u": "https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=26",
+"ul": "Lista oficial de súmulas vinculantes (STF)",
+"proc": null
+},
+{
+"id": "sv-43",
+"tipo": "SV",
+"n": "43",
+"d": "Administrativo",
+"conc": [
+"tjsp",
+"anpd"
+],
+"res": "É inconstitucional o provimento que leve o servidor, sem concurso, a cargo que não integra a carreira em que foi investido (vedação ao provimento derivado, como a ascensão).",
+"u": "https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=26",
+"ul": "Lista oficial de súmulas vinculantes (STF)",
+"proc": null
+},
+{
+"id": "sv-44",
+"tipo": "SV",
+"n": "44",
+"d": "Administrativo",
+"conc": [
+"tjsp",
+"anpd"
+],
+"res": "Só lei pode sujeitar a exame psicotécnico a habilitação de candidato a cargo público.",
+"u": "https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=26",
+"ul": "Lista oficial de súmulas vinculantes (STF)",
+"proc": null
+},
+{
+"id": "súmulastf-473",
+"tipo": "Súmula STF",
+"n": "473",
+"d": "Administrativo",
+"conc": [
+"tjsp",
+"anpd"
+],
+"res": "Autotutela: a Administração pode anular seus atos ilegais (deles não se originam direitos) e revogá-los por conveniência ou oportunidade, respeitados os direitos adquiridos e ressalvada, em todos os casos, a apreciação judicial. A Súmula 346 diz o mesmo sobre a nulidade.",
+"u": "https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=30",
+"ul": "Lista oficial de súmulas do STF",
+"proc": null
+},
+{
+"id": "súmulastf-683",
+"tipo": "Súmula STF",
+"n": "683",
+"d": "Administrativo",
+"conc": [
+"tjsp",
+"anpd"
+],
+"res": "Limite de idade em concurso público só é legítimo quando justificado pela natureza das atribuições do cargo (art. 7º, XXX, da CF).",
+"u": "https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=30",
+"ul": "Lista oficial de súmulas do STF",
+"proc": null
+},
+{
+"id": "súmulastf-684",
+"tipo": "Súmula STF",
+"n": "684",
+"d": "Administrativo",
+"conc": [
+"tjsp",
+"anpd"
+],
+"res": "É inconstitucional o veto não motivado à participação de candidato em concurso público.",
+"u": "https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=30",
+"ul": "Lista oficial de súmulas do STF",
+"proc": null
+},
+{
+"id": "súmulastf-145",
+"tipo": "Súmula STF",
+"n": "145",
+"d": "Penal",
+"conc": [
+"tjsp"
+],
+"res": "Não há crime quando a preparação do flagrante pela polícia torna impossível a sua consumação (flagrante preparado = crime impossível).",
+"u": "https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=30",
+"ul": "Lista oficial de súmulas do STF",
+"proc": null
+},
+{
+"id": "súmulastf-523",
+"tipo": "Súmula STF",
+"n": "523",
+"d": "Processo Penal",
+"conc": [
+"tjsp"
+],
+"res": "No processo penal, a falta de defesa é nulidade absoluta; a deficiência de defesa só anula se houver prova de prejuízo para o réu.",
+"u": "https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=30",
+"ul": "Lista oficial de súmulas do STF",
+"proc": null
+},
+{
+"id": "súmulastf-710",
+"tipo": "Súmula STF",
+"n": "710",
+"d": "Processo Penal",
+"conc": [
+"tjsp"
+],
+"res": "No processo penal, os prazos contam-se da data da intimação, e não da juntada aos autos do mandado ou da carta precatória ou de ordem. Diferente do processo civil (art. 231 do CPC), em que o prazo corre da juntada.",
+"u": "https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=30",
+"ul": "Lista oficial de súmulas do STF",
+"proc": null
+},
+{
+"id": "súmulastj-106",
+"tipo": "Súmula STJ",
+"n": "106",
+"d": "Processo Civil",
+"conc": [
+"tjsp"
+],
+"res": "Proposta a ação no prazo, a demora na citação por motivos inerentes ao mecanismo da Justiça não justifica o acolhimento da prescrição ou da decadência.",
+"u": "https://scon.stj.jus.br/SCON/pesquisar.jsp?b=SUMU&livre=106",
+"ul": "Busca oficial de súmulas do STJ",
+"proc": null
+},
+{
+"id": "súmulastj-196",
+"tipo": "Súmula STJ",
+"n": "196",
+"d": "Processo Civil",
+"conc": [
+"tjsp"
+],
+"res": "Ao executado citado por edital ou por hora certa que permanecer revel será nomeado curador especial, com legitimidade para apresentar embargos.",
+"u": "https://scon.stj.jus.br/SCON/pesquisar.jsp?b=SUMU&livre=196",
+"ul": "Busca oficial de súmulas do STJ",
+"proc": null
+},
+{
+"id": "súmulastj-429",
+"tipo": "Súmula STJ",
+"n": "429",
+"d": "Processo Civil",
+"conc": [
+"tjsp"
+],
+"res": "A citação postal, quando autorizada por lei, exige o aviso de recebimento.",
+"u": "https://scon.stj.jus.br/SCON/pesquisar.jsp?b=SUMU&livre=429",
+"ul": "Busca oficial de súmulas do STJ",
+"proc": null
+},
+{
+"id": "súmulastj-414",
+"tipo": "Súmula STJ",
+"n": "414",
+"d": "Processo Civil",
+"conc": [
+"tjsp"
+],
+"res": "Na execução fiscal, a citação por edital só cabe quando frustradas as demais modalidades.",
+"u": "https://scon.stj.jus.br/SCON/pesquisar.jsp?b=SUMU&livre=414",
+"ul": "Busca oficial de súmulas do STJ",
+"proc": null
+},
+{
+"id": "súmulastj-410",
+"tipo": "Súmula STJ",
+"n": "410",
+"d": "Processo Civil",
+"conc": [
+"tjsp"
+],
+"res": "A prévia intimação pessoal do devedor é condição necessária para a cobrança de multa (astreintes) por descumprimento de obrigação de fazer ou não fazer. A Corte Especial do STJ reafirmou a súmula na vigência do CPC/2015.",
+"u": "https://scon.stj.jus.br/SCON/pesquisar.jsp?b=SUMU&livre=410",
+"ul": "Busca oficial de súmulas do STJ",
+"proc": null
+},
+{
+"id": "súmulastj-375",
+"tipo": "Súmula STJ",
+"n": "375",
+"d": "Processo Civil",
+"conc": [
+"tjsp"
+],
+"res": "O reconhecimento da fraude à execução depende do registro da penhora do bem alienado ou da prova de má-fé do terceiro adquirente.",
+"u": "https://scon.stj.jus.br/SCON/pesquisar.jsp?b=SUMU&livre=375",
+"ul": "Busca oficial de súmulas do STJ",
+"proc": null
+},
+{
+"id": "súmulastj-364",
+"tipo": "Súmula STJ",
+"n": "364",
+"d": "Processo Civil",
+"conc": [
+"tjsp"
+],
+"res": "A impenhorabilidade do bem de família alcança o imóvel de pessoa solteira, separada ou viúva.",
+"u": "https://scon.stj.jus.br/SCON/pesquisar.jsp?b=SUMU&livre=364",
+"ul": "Busca oficial de súmulas do STJ",
+"proc": null
+},
+{
+"id": "súmulastj-449",
+"tipo": "Súmula STJ",
+"n": "449",
+"d": "Processo Civil",
+"conc": [
+"tjsp"
+],
+"res": "A vaga de garagem com matrícula própria no registro de imóveis não é bem de família para fins de penhora.",
+"u": "https://scon.stj.jus.br/SCON/pesquisar.jsp?b=SUMU&livre=449",
+"ul": "Busca oficial de súmulas do STJ",
+"proc": null
+},
+{
+"id": "súmulastj-486",
+"tipo": "Súmula STJ",
+"n": "486",
+"d": "Processo Civil",
+"conc": [
+"tjsp"
+],
+"res": "É impenhorável o único imóvel residencial do devedor locado a terceiros, se a renda da locação é revertida para a subsistência ou moradia da família.",
+"u": "https://scon.stj.jus.br/SCON/pesquisar.jsp?b=SUMU&livre=486",
+"ul": "Busca oficial de súmulas do STJ",
+"proc": null
+},
+{
+"id": "súmulastj-549",
+"tipo": "Súmula STJ",
+"n": "549",
+"d": "Processo Civil",
+"conc": [
+"tjsp"
+],
+"res": "É válida a penhora de bem de família do fiador de contrato de locação. Ver também o Tema 1.127 do STF, que estende a regra à locação comercial.",
+"u": "https://scon.stj.jus.br/SCON/pesquisar.jsp?b=SUMU&livre=549",
+"ul": "Busca oficial de súmulas do STJ",
+"proc": null
+},
+{
+"id": "súmulastj-599",
+"tipo": "Súmula STJ",
+"n": "599",
+"d": "Penal",
+"conc": [
+"tjsp"
+],
+"res": "O princípio da insignificância não se aplica aos crimes contra a Administração Pública.",
+"u": "https://scon.stj.jus.br/SCON/pesquisar.jsp?b=SUMU&livre=599",
+"ul": "Busca oficial de súmulas do STJ",
+"proc": null
+},
+{
+"id": "súmulastj-611",
+"tipo": "Súmula STJ",
+"n": "611",
+"d": "Administrativo",
+"conc": [
+"tjsp",
+"anpd"
+],
+"res": "Desde que motivada e amparada em investigação ou sindicância, é permitida a instauração de processo administrativo disciplinar com base em denúncia anônima.",
+"u": "https://scon.stj.jus.br/SCON/pesquisar.jsp?b=SUMU&livre=611",
+"ul": "Busca oficial de súmulas do STJ",
+"proc": null
+},
+{
+"id": "súmulastj-591",
+"tipo": "Súmula STJ",
+"n": "591",
+"d": "Administrativo",
+"conc": [
+"tjsp",
+"anpd"
+],
+"res": "É permitida a prova emprestada no processo administrativo disciplinar, se autorizada pelo juízo competente e respeitados o contraditório e a ampla defesa.",
+"u": "https://scon.stj.jus.br/SCON/pesquisar.jsp?b=SUMU&livre=591",
+"ul": "Busca oficial de súmulas do STJ",
+"proc": null
+},
+{
+"id": "súmulastj-592",
+"tipo": "Súmula STJ",
+"n": "592",
+"d": "Administrativo",
+"conc": [
+"tjsp",
+"anpd"
+],
+"res": "O excesso de prazo para concluir o processo administrativo disciplinar só gera nulidade se houver prejuízo à defesa.",
+"u": "https://scon.stj.jus.br/SCON/pesquisar.jsp?b=SUMU&livre=592",
+"ul": "Busca oficial de súmulas do STJ",
+"proc": null
+},
+{
+"id": "súmulastj-641",
+"tipo": "Súmula STJ",
+"n": "641",
+"d": "Administrativo",
+"conc": [
+"tjsp",
+"anpd"
+],
+"res": "A portaria de instauração do processo administrativo disciplinar dispensa a exposição detalhada dos fatos a serem apurados (o detalhamento vem depois, no indiciamento, conforme os precedentes que deram origem à súmula).",
+"u": "https://scon.stj.jus.br/SCON/pesquisar.jsp?b=SUMU&livre=641",
+"ul": "Busca oficial de súmulas do STJ",
+"proc": null
+},
+{
+"id": "súmulastj-650",
+"tipo": "Súmula STJ",
+"n": "650",
+"d": "Administrativo",
+"conc": [
+"tjsp",
+"anpd"
+],
+"res": "Caracterizada hipótese do art. 132 da Lei 8.112/1990, a autoridade não tem discricionariedade para aplicar pena diversa da demissão.",
+"u": "https://scon.stj.jus.br/SCON/pesquisar.jsp?b=SUMU&livre=650",
+"ul": "Busca oficial de súmulas do STJ",
+"proc": null
+},
+{
+"id": "tema-987",
+"tipo": "Tema",
+"n": "987",
+"d": "Proteção de dados e internet",
+"conc": [
+"anpd"
+],
+"res": "Responsabilidade dos provedores (art. 19 do Marco Civil). Julgado em 2025 junto com o Tema 533: o STF declarou o art. 19 parcialmente inconstitucional. Em síntese: a regra geral passa a ser a responsabilização após notificação extrajudicial (modelo do art. 21) para conteúdos ilícitos; para crimes contra a honra continua valendo a exigência de ordem judicial; há dever de cuidado e responsabilidade independente de notificação para conteúdos ilícitos graves e para anúncios e impulsionamentos pagos. Leia a tese completa no link: ela é longa e tem vários itens.",
+"u": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=987",
+"ul": "Tema no portal do STF",
+"proc": "RE 1.037.396"
+},
+{
+"id": "tema-533",
+"tipo": "Tema",
+"n": "533",
+"d": "Proteção de dados e internet",
+"conc": [
+"anpd"
+],
+"res": "Dever de empresa que hospeda site de fiscalizar e retirar conteúdo ofensivo sem ordem judicial (fatos anteriores ao Marco Civil). Julgado em 2025 em conjunto com o Tema 987, com a mesma tese sobre o art. 19.",
+"u": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=533",
+"ul": "Tema no portal do STF",
+"proc": "RE 1.057.258"
+},
+{
+"id": "tema-786",
+"tipo": "Tema",
+"n": "786",
+"d": "Proteção de dados e internet",
+"conc": [
+"anpd"
+],
+"res": "Direito ao esquecimento: é incompatível com a Constituição a ideia de um poder de impedir, pela passagem do tempo, a divulgação de fatos verdadeiros e licitamente obtidos. Excessos ou abusos na liberdade de expressão e informação são analisados caso a caso.",
+"u": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=786",
+"ul": "Tema no portal do STF",
+"proc": "RE 1.010.606"
+},
+{
+"id": "tema-483",
+"tipo": "Tema",
+"n": "483",
+"d": "Constitucional",
+"conc": [
+"tjsp",
+"anpd"
+],
+"res": "É legítima a publicação, inclusive em site da Administração, dos nomes dos servidores e do valor de seus vencimentos e vantagens. Ponto de contato LAI × LGPD: transparência ativa prevalece aqui.",
+"u": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=483",
+"ul": "Tema no portal do STF",
+"proc": "ARE 652.777"
+},
+{
+"id": "tema-990",
+"tipo": "Tema",
+"n": "990",
+"d": "Proteção de dados e internet",
+"conc": [
+"anpd"
+],
+"res": "É constitucional o compartilhamento, sem prévia autorização judicial, dos relatórios de inteligência financeira da UIF e da íntegra do procedimento fiscalizatório da Receita Federal com a polícia e o Ministério Público, resguardado o sigilo e em procedimentos formalmente instaurados.",
+"u": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=990",
+"ul": "Tema no portal do STF",
+"proc": "RE 1.055.941"
+},
+{
+"id": "tema-225",
+"tipo": "Tema",
+"n": "225",
+"d": "Proteção de dados e internet",
+"conc": [
+"anpd"
+],
+"res": "O art. 6º da LC 105/2001 (acesso da Receita a dados bancários sem ordem judicial) não ofende o direito ao sigilo bancário: há transferência do sigilo da esfera bancária para a fiscal.",
+"u": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=225",
+"ul": "Tema no portal do STF",
+"proc": "RE 601.314"
+},
+{
+"id": "tema-940",
+"tipo": "Tema",
+"n": "940",
+"d": "Administrativo",
+"conc": [
+"tjsp",
+"anpd"
+],
+"res": "Dupla garantia: a ação por dano causado por agente público deve ser proposta contra o Estado ou a pessoa jurídica de direito privado prestadora de serviço público, não contra o agente, que é parte ilegítima; fica assegurado o regresso contra ele em caso de dolo ou culpa.",
+"u": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=940",
+"ul": "Tema no portal do STF",
+"proc": "RE 1.027.633"
+},
+{
+"id": "tema-1199",
+"tipo": "Tema",
+"n": "1199",
+"d": "Administrativo",
+"conc": [
+"tjsp",
+"anpd"
+],
+"res": "Improbidade após a Lei 14.230/2021: exige-se dolo para os arts. 9, 10 e 11. A revogação da modalidade culposa não retroage sobre condenações transitadas em julgado nem na execução, mas alcança atos culposos sem condenação definitiva. O novo regime de prescrição não retroage.",
+"u": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=1199",
+"ul": "Tema no portal do STF",
+"proc": "ARE 843.989"
+},
+{
+"id": "tema-897",
+"tipo": "Tema",
+"n": "897",
+"d": "Administrativo",
+"conc": [
+"tjsp",
+"anpd"
+],
+"res": "São imprescritíveis as ações de ressarcimento ao erário fundadas em ato doloso tipificado na Lei de Improbidade.",
+"u": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=897",
+"ul": "Tema no portal do STF",
+"proc": "RE 852.475"
+},
+{
+"id": "tema-1022",
+"tipo": "Tema",
+"n": "1022",
+"d": "Administrativo",
+"conc": [
+"tjsp",
+"anpd"
+],
+"res": "Empresas públicas e sociedades de economia mista, prestadoras de serviço público ou exploradoras de atividade econômica, devem motivar em ato formal a dispensa de empregados concursados; não se exige processo administrativo.",
+"u": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=1022",
+"ul": "Tema no portal do STF",
+"proc": "RE 688.267"
+},
+{
+"id": "tema-161",
+"tipo": "Tema",
+"n": "161",
+"d": "Administrativo",
+"conc": [
+"tjsp",
+"anpd"
+],
+"res": "O candidato aprovado dentro do número de vagas previsto no edital tem direito subjetivo à nomeação, salvo situações excepcionais e motivadas.",
+"u": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=161",
+"ul": "Tema no portal do STF",
+"proc": "RE 598.099"
+},
+{
+"id": "tema-784",
+"tipo": "Tema",
+"n": "784",
+"d": "Administrativo",
+"conc": [
+"tjsp",
+"anpd"
+],
+"res": "O surgimento de novas vagas ou a abertura de novo concurso durante a validade do anterior não gera, por si só, direito à nomeação de aprovados fora das vagas do edital, salvo preterição arbitrária e imotivada.",
+"u": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=784",
+"ul": "Tema no portal do STF",
+"proc": "RE 837.311"
+},
+{
+"id": "tema-246",
+"tipo": "Tema",
+"n": "246",
+"d": "Administrativo",
+"conc": [
+"tjsp",
+"anpd"
+],
+"res": "O inadimplemento de encargos trabalhistas da empresa terceirizada não transfere automaticamente ao Poder Público a responsabilidade pelo pagamento (art. 71, § 1º, da Lei 8.666/1993; hoje art. 121 da Lei 14.133/2021).",
+"u": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=246",
+"ul": "Tema no portal do STF",
+"proc": "RE 760.931"
+},
+{
+"id": "tema-1075",
+"tipo": "Tema",
+"n": "1075",
+"d": "Processo Civil",
+"conc": [
+"tjsp"
+],
+"res": "É inconstitucional o art. 16 da Lei da Ação Civil Pública (redação da Lei 9.494/1997), que limitava a eficácia da sentença coletiva à competência territorial do órgão prolator.",
+"u": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=1075",
+"ul": "Tema no portal do STF",
+"proc": "RE 1.101.937"
+},
+{
+"id": "tema-1127",
+"tipo": "Tema",
+"n": "1127",
+"d": "Processo Civil",
+"conc": [
+"tjsp"
+],
+"res": "É constitucional a penhora do bem de família do fiador de contrato de locação, residencial ou comercial.",
+"u": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=1127",
+"ul": "Tema no portal do STF",
+"proc": "RE 1.307.334"
+},
+{
+"id": "adi-6387",
+"tipo": "ADI",
+"n": "6387",
+"d": "Proteção de dados e internet",
+"conc": [
+"anpd"
+],
+"res": "Referendo da cautelar (2020): suspendeu a MP 954/2020, que obrigava as operadoras de telefonia a compartilhar dados de usuários com o IBGE. Marco do reconhecimento da proteção de dados pessoais como direito fundamental autônomo, depois positivado pela EC 115/2022 (art. 5º, LXXIX).",
+"u": "https://portal.stf.jus.br/processos/listarProcessos.asp?classe=ADI&numeroProcesso=6387",
+"ul": "Processo no portal do STF",
+"proc": null
+},
+{
+"id": "adi-6649",
+"tipo": "ADI",
+"n": "6649",
+"d": "Proteção de dados e internet",
+"conc": [
+"anpd"
+],
+"res": "Julgada com a ADPF 695 (2022): o Decreto 10.046/2019 (compartilhamento de dados na Administração federal e Cadastro Base do Cidadão) recebeu interpretação conforme. O compartilhamento só é legítimo para propósitos legítimos, específicos e explícitos, com observância da LGPD, transparência e mecanismos de controle; o abuso gera responsabilização.",
+"u": "https://portal.stf.jus.br/processos/listarProcessos.asp?classe=ADI&numeroProcesso=6649",
+"ul": "Processo no portal do STF",
+"proc": null
+},
+{
+"id": "adi-6529",
+"tipo": "ADI",
+"n": "6529",
+"d": "Proteção de dados e internet",
+"conc": [
+"anpd"
+],
+"res": "Compartilhamento de dados com a ABIN pelos órgãos do SISBIN: interpretação conforme. Só com motivação e interesse público comprovado; vedado o fornecimento de dados sujeitos a reserva de jurisdição, como comunicações telefônicas.",
+"u": "https://portal.stf.jus.br/processos/listarProcessos.asp?classe=ADI&numeroProcesso=6529",
+"ul": "Processo no portal do STF",
+"proc": null
+},
+{
+"id": "adi-4874",
+"tipo": "ADI",
+"n": "4874",
+"d": "Regulação",
+"conc": [
+"anpd"
+],
+"res": "Poder normativo das agências (Anvisa, aditivos em cigarros, 2018). Por empate, não se declarou inconstitucional a resolução. O entendimento que guiou o caso: agências podem editar normas técnicas, mas sempre dentro dos limites da lei que as criou.",
+"u": "https://portal.stf.jus.br/processos/listarProcessos.asp?classe=ADI&numeroProcesso=4874",
+"ul": "Processo no portal do STF",
+"proc": null
+}
+]

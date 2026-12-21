@@ -24,8 +24,6 @@ const setPath = (o, p, v) => { const ks = p.split('.'); const last = ks.pop(); c
 const segunda = s => { const d = parseISO(s); const w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); return fmtISO(d); };
 
 /* ================= estado padrão ================= */
-const PRIOS = [['trabalho', 'Trabalho (NPL)', 'Para o seu dia a dia como trainee. Estude na frente.'], ['certo', 'Tiro certo', 'Impossível não cair. Prioridade máxima para a prova.'], ['radar', 'Radar', 'Acompanhe. Não é certeza, mas pode cair.'], ['depois', 'Depois do edital', 'Específico demais para estudar agora.']];
-const PRIO_NOME = Object.fromEntries(PRIOS.map(p => [p[0], p[1]]));
 const TOP_ED = (id, pre = '') => (EDITAL_ANPD_TOP[id] || []).map(n => [pre + n, 'certo']); // itens do edital da ANPD (Cargo 3)
 const TOP = {
   lgpd: TOP_ED('lgpd'), reg: TOP_ED('reg'), adm: TOP_ED('adm', 'ANPD · '), const: TOP_ED('const', 'ANPD · '), port: TOP_ED('port', 'ANPD · '), // matérias comuns aos dois concursos: itens da ANPD marcados
@@ -133,6 +131,6 @@ const APPLY = {
   discursiva: d => { if (d && Array.isArray(d.tentativas)) DS = Object.assign({ casos: [] }, d); }
 };
 
-const QPFX = ['oab', 'anp', 'fcc', 'dir', 'ver', 'ceb', 'mat', 'ves', 'trf', 'por', 'dec', 'dal', 'tqi', 'fab', 'fsj', 'pcs', 'fgv', 'pgd', 'agr', 'dic', 'peg', 'vei', 'iad', 'nll', 'prf', 'ins', 'vun', 'vpp', 'aul', 'jos', 'rfa', 'rfb', 'sre', 'eqv', 'dfp', 'nbt', 'ex1', 'apr'], QST = {};
+const QPFX = ['oab', 'anp', 'fcc', 'dir', 'ver', 'ceb', 'mat', 'ves', 'trf', 'por', 'dec', 'dal', 'tqi', 'fab', 'fsj', 'pcs', 'fgv', 'pgd', 'agr', 'dic', 'peg', 'vei', 'iad', 'nll', 'prf', 'ins', 'vun', 'vpp', 'aul', 'jos', 'rfa', 'rfb', 'sre', 'eqv', 'dfp', 'nbt', 'ex1', 'apr', 'dpd', 'pgf', 'pcd'], QST = {};
 QPFX.forEach(p => { QST[p] = {}; DOCS['qs_' + p] = () => ({ d: QST[p] }); APPLY['qs_' + p] = d => { if (d && d.d && typeof d.d === 'object') QST[p] = d.d; }; });
 
