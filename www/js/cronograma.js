@@ -3,11 +3,12 @@
    Progresso: minutos registrados no bloco (cronômetro ou registro manual) ou marcação "feito". */
 const CR = { dados: null, carregando: false, ver: null };
 const CR_FASES = [
-  { ini: '2026-12-13', fim: '2027-02-21', nome: '1ª passada do OJ + módulos da ANPD', desc: '6 h por dia, de segunda a sábado; domingo é folga. Dias úteis: Português, três blocos de lei seca do OJ, CF/Adm, gerais do OJ, revisão e dois blocos da ANPD. Sábado: bateria de questões e discursiva do OJ; a partir de 23/01, simulado completo.' },
-  { ini: '2027-02-22', fim: '2027-03-14', nome: 'Revisão do OJ', desc: 'Cada bloco do OJ revisa artigos já vistos (flashcards, caderno de erros e questões VUNESP). Simulados aos sábados. Prova do OJ em 14/03 à tarde.' },
-  { ini: '2027-03-15', fim: '2027-04-10', nome: 'ANPD final', desc: '6 h só de ANPD, de segunda a sábado: LGPD, regulação, TI, CF/Adm, Cebraspe C/E e discursiva. Prova da ANPD em 10/04 (data estimada).' }
+  { ini: '2026-12-13', fim: '2027-02-21', nome: '1ª passada do OJ + conteúdo da ANPD', desc: 'Até 21/12: 6 h por dia. A partir de 22/12 (edital da ANPD): dia útil com os blocos do OJ (cerca de 4 h 45) e seis blocos da ANPD (6 h 30: Proteção de Dados, Regulação/Ética/Adm., Riscos/Metodologia/Const., Políticas Digitais/Gestão Pública, Português Cebraspe e redação, questões). Sábado: bateria ou simulado da ANPD. Domingo: bateria ou simulado do OJ + 1 h de lei seca da ANPD. Folgas em 24, 25, 30 e 31/12 e 01/01.' },
+  { ini: '2027-02-22', fim: '2027-03-14', nome: 'Revisão do OJ + conteúdo da ANPD', desc: 'Os blocos do OJ revisam artigos já vistos (flashcards, caderno de erros e questões VUNESP); a ANPD segue com conteúdo novo até 12/03. Véspera em 13/03 e prova do OJ em 14/03 à tarde, sem ANPD nesses dois dias.' },
+  { ini: '2027-03-15', fim: '2027-03-17', nome: 'Buffer da ANPD', desc: 'Três dias para recuperar sessões atrasadas da ANPD. Em dia? Baterias C/E, lei seca e discursiva.' },
+  { ini: '2027-03-18', fim: '2027-04-18', nome: 'Reta final da ANPD', desc: 'Só revisão e questões, sem conteúdo novo: lei seca, Proteção de Dados, dois blocos de específicos, básicos, Português, discursiva, 30 itens mistos e caderno de erros (12 h). Simulado completo de 5 h aos sábados, à tarde. Prova da ANPD em 18/04/2027 (domingo, tarde).' }
 ];
-const CR_V = 2; // versão do Plano (6 h/dia): ao mudar, as fases são refeitas
+const CR_V = 4; // versão do Plano (OJ + ANPD Cargo 3, edital de 2026): ao mudar, as fases são refeitas
 const crOn = () => !!(P.crono && P.crono.on);
 const crId = (d, i) => 'cr-' + d + '-' + i;
 const crDia = d => CR.dados && CR.dados.dias.find(x => x.d === d);
@@ -20,19 +21,22 @@ async function crCarrega() {
   if (['hoje', 'plano'].includes(aba)) render();
 }
 function crFasesApp() {
-  const T = [bk('port', 'Português (45 min)', 45), bk('rev', 'OJ 1 · lei seca do dia (50 min)', 50), bk('rev', 'OJ 2 · lei seca do dia (50 min)', 50), bk('rev', 'OJ 3 · lei seca do dia (50 min)', 50), bk('const', 'CF/Adm (30 min)', 30), bk('rl', 'Gerais do OJ (30 min)', 30), bk('rev', 'Revisão e flashcards (30 min)', 30), bk('lgpd', 'ANPD 1 · LGPD e ANPD (45 min)', 45), bk('reg', 'ANPD 2 · regulação ou TI (30 min)', 30)];
-  return CR_FASES.map((f, i) => ({ id: 'crono', v: CR_V, nome: f.nome, semanas: i < 2 ? Math.ceil((difDias(f.fim, f.ini) + 1) / 7) : 0, desc: f.desc + ' Os blocos de cada dia vêm do Plano.', blocos: T }));
+  const T = [bk('port', 'Português (45 min)', 45), bk('rev', 'OJ 1 · lei seca do dia (50 min)', 50), bk('rev', 'OJ 2 · lei seca do dia (50 min)', 50), bk('rev', 'OJ 3 · lei seca do dia (50 min)', 50), bk('const', 'CF/Adm (30 min)', 30), bk('rl', 'Gerais do OJ (30 min)', 30), bk('rev', 'Revisão e flashcards (30 min)', 30),
+    bk('lgpd', 'ANPD A · Proteção de Dados, ECA Digital, MCI e ANPD (75 min)', 75), bk('reg', 'ANPD B · Regulação, Ética e Dir. Adm. (75 min)', 75), bk('riscos', 'ANPD C · Riscos, Metodologia e Const./Adm. (90 min)', 90), bk('polpub', 'ANPD D · Políticas Digitais e Gestão Pública (75 min)', 75), bk('port', 'ANPD E · Português Cebraspe e redação (45 min)', 45), bk('rev', 'ANPD F · questões e caderno de erros (30 min)', 30)];
+  return CR_FASES.map((f, i) => ({ id: 'crono', v: CR_V, nome: f.nome, semanas: Math.ceil((difDias(f.fim, f.ini) + 1) / 7), desc: f.desc + ' Os blocos de cada dia vêm do Plano.', blocos: T }));
 }
 function crSinc() { // monta o ciclo de hoje a partir da planilha; true se mudou algo
   if (!crOn() || !CR.dados) return false;
   let mudou = false;
-  const C = P.concursos && P.concursos.tjsp;
   const velho = fs => !fs || !fs[0] || fs[0].id !== 'crono' || fs[0].v !== CR_V;
-  if (P.ativo === 'tjsp' ? velho(P.fases) : (C && velho(C.fases))) {
-    P.cfg.metaDia = 360; P.cfg.diasEstudo = [1, 2, 3, 4, 5, 6]; // 6 h, segunda a sábado
-    if (P.ativo === 'tjsp') { P.fases = crFasesApp(); P.cfg.inicio = '2026-12-14'; } else if (C) { C.fases = crFasesApp(); C.inicio = '2026-12-14'; }
+  ['tjsp', 'anpd'].forEach(k => { // o Plano por data é um só para os dois concursos
+    const C = P.concursos && P.concursos[k];
+    if (!(P.ativo === k ? velho(P.fases) : (C && velho(C.fases)))) return;
+    if (P.ativo === k) { P.fases = crFasesApp(); P.cfg.inicio = '2026-12-14'; } else { C.fases = crFasesApp(); C.inicio = '2026-12-14'; }
+    P.cfg.metaDia = 675; P.cfg.diasEstudo = [0, 1, 2, 3, 4, 5, 6]; // dia útil ≈ 11 h 15; sábado ANPD, domingo OJ
     mudou = true;
-  }
+  });
+  if (mudou) P.crono.dia = ''; // Plano novo: o ciclo de hoje é refeito com os blocos novos
   const d = hoje(); if (P.crono.dia === d && P.ciclo.faseAplicada === 'crono' && P.ciclo.blocos.length) return mudou;
   // dia sem estudo (domingo, folga): o ciclo já vem montado com o próximo dia de estudo
   const base = crProxDiaEstudo(d); P.crono.dia = d; P.crono.base = base ? base.d : ''; P.ciclo.numero++; P.ciclo.faseAplicada = 'crono';
@@ -71,10 +75,10 @@ proximoBloco = function () { // com o Plano ligado, o próximo bloco vem direto 
 };
 const _crFa = faseAtual;
 faseAtual = function () {
-  if (!crOn() || P.ativo !== 'tjsp' || !P.fases[0] || P.fases[0].id !== 'crono') return _crFa();
+  if (!crOn() || !P.fases[0] || P.fases[0].id !== 'crono') return _crFa();
   const d = hoje(); if (d < CR_FASES[0].ini) return { i: 0, sem: 0, de: P.fases[0].semanas, antes: difDias(CR_FASES[0].ini, d) };
   let i = CR_FASES.findIndex(f => d >= f.ini && d <= f.fim); if (i < 0) i = CR_FASES.length - 1;
-  const f = CR_FASES[i]; return { i, sem: i < 2 ? Math.floor(difDias(d, f.ini) / 7) + 1 : 0, de: P.fases[i].semanas };
+  const f = CR_FASES[i]; return { i, sem: Math.floor(difDias(d, f.ini) / 7) + 1, de: P.fases[i].semanas };
 };
 const _crPth = proxTopicoHtml;
 proxTopicoHtml = function (disc) {

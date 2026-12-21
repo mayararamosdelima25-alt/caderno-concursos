@@ -46,7 +46,7 @@ function todasRevisoes() {
   SES.forEach(s => (s.revs || []).forEach(r => out.push({ ...r, sid: s.id, disc: s.disc, topico: s.topico, sdata: s.data })));
   return out;
 }
-const bancoTodas = () => QB.concat(BANCO);
+const bancoTodas = () => QB.filter(q => discById(q.disc)).concat(BANCO); // questões-base de matérias fora do plano (ex.: Contabilidade) ficam de fora
 function statsQuestoes() {
   const por = {}; let ac = 0, er = 0;
   SES.forEach(s => { const a = +s.ac || 0, e = +s.er || 0; if (a || e) { (por[s.disc] = por[s.disc] || { ac: 0, er: 0 }); por[s.disc].ac += a; por[s.disc].er += e; ac += a; er += e; } });
@@ -564,6 +564,13 @@ function finalizarSim() {
   SU.res = { ...res, qs: r.qs, resp: Object.assign({}, r.resp) }; SU.view = 'res'; SU.filtro = 'erros'; SU.run = null; render();
 }
 /* ================= EDITAL ================= */
+function normasHtml() { // normas citadas no edital da ANPD (Cargo 3): quais já têm texto na Lei seca
+  const tem = id => id && typeof LEI_ARQ !== 'undefined' && LEI_ARQ[id];
+  const falta = NORMAS_ANPD.filter(n => !tem(n[1])), ok = NORMAS_ANPD.filter(n => tem(n[1]));
+  return `<div class="card stack"><h2>Normas do edital</h2><p class="small muted" style="margin:0">${ok.length} de ${NORMAS_ANPD.length} já têm o texto na Lei seca do app. As demais precisam ser baixadas (fonte oficial indicada).</p>
+    <div class="stack" style="gap:6px">${falta.map(n => `<div class="row" style="gap:8px;align-items:flex-start"><span class="chip bad">falta</span><span class="small"><b>${esc(n[0])}</b><br><span class="muted">${esc(n[2])} · onde baixar: ${esc(n[3])}</span></span></div>`).join('')}</div>
+    <details><summary class="small">Já no app (${ok.length})</summary><div class="small muted" style="margin-top:6px">${ok.map(n => esc(n[0])).join(' · ')}</div></details></div>`;
+}
 const STATUS = [['pre', 'Pré-edital (aguardando publicação)'], ['pub', 'Edital publicado'], ['insc', 'Inscrições abertas'], ['prova', 'Provas em andamento'], ['fim', 'Encerrado']];
 RENDER.edital = () => {
   const E = P.edital;
@@ -605,7 +612,8 @@ RENDER.edital = () => {
       <div class="row" style="margin-top:8px"><button class="btn sm danger" data-act="ed-rm" data-k="disciplinas" data-i="${i}">Remover</button></div></div>`).join('') || '<div class="empty">Ainda sem disciplinas do edital.</div>'}
     <div class="row"><button class="btn primary" data-act="ed-aplica">Aplicar ao plano</button><span class="small muted" id="ed-msg"></span></div>
   </div>
-  <div class="card stack"><h2>Quando o edital sair, verificar</h2>
+  ${P.ativo === 'anpd' ? normasHtml() : ''}
+  <div class="card stack"><h2>${E.status === 'pre' ? 'Quando o edital sair, verificar' : 'Pendências do edital'}</h2>
     ${E.check.map((c, i) => `<div class="row"><label class="chk sp"><input type="checkbox" data-t="b" data-b="edital.check.${i}.f" ${c.f ? 'checked' : ''}>${esc(c.t)}</label></div>`).join('')}
   </div>
   </div>`;
@@ -771,7 +779,7 @@ const QFONTE = {
   pgd: 'CEBRASPE · PGDF 2019 (Analista Jurídico/TI), gabarito e justificativas oficiais',
   agr: 'Direção Concursos · Agências Reguladoras (Erick Alves), questões CEBRASPE comentadas'
 };
-const QDISC = (m) => /^LGPD/.test(m) ? 'lgpd' : /^Regulação/.test(m) ? (P.disciplinas && P.disciplinas.some(d => d.id === 'reg') ? 'reg' : 'adm') : m === 'Informática' ? (P.disciplinas && P.disciplinas.some(d => d.id === 'info') ? 'info' : 'rev') : m === 'Direito Civil' ? 'civil' : m === 'Direito Penal' ? 'penal' : m === 'Direito Processual Penal' ? 'ppenal' : m === 'Direito Processual Civil' ? 'pcivil' : /^Matemática Fin/.test(m) ? 'matfin' : m === 'Direito Constitucional' ? 'const' : m === 'Direito Administrativo' ? 'adm' : m === 'Língua Portuguesa' ? 'port' :
+const QDISC = (m) => /^LGPD/.test(m) ? 'lgpd' : /^Raciocínio Lógico/.test(m) ? 'rl' : m === 'Gestão Pública' ? 'gespub' : /^Gestão de Riscos/.test(m) ? 'riscos' : m === 'Políticas Públicas' ? 'polpub' : /^Ética no Serviço/.test(m) ? 'etica' : /^Metodologia/.test(m) ? 'metod' : /^Regulação/.test(m) ? (P.disciplinas && P.disciplinas.some(d => d.id === 'reg') ? 'reg' : 'adm') : m === 'Informática' ? (P.disciplinas && P.disciplinas.some(d => d.id === 'info') ? 'info' : 'rev') : m === 'Direito Civil' ? 'civil' : m === 'Direito Penal' ? 'penal' : m === 'Direito Processual Penal' ? 'ppenal' : m === 'Direito Processual Civil' ? 'pcivil' : /^Matemática Fin/.test(m) ? 'matfin' : m === 'Direito Constitucional' ? 'const' : m === 'Direito Administrativo' ? 'adm' : m === 'Língua Portuguesa' ? 'port' :
   m === 'Contabilidade Geral' ? 'cont' : /^Economia|^Matemática Fin/.test(m) ? 'econ' : /^Direito Financeiro/.test(m) ? 'reg' : /^ECA/.test(m) ? 'radar' : 'rev';
 let QZ = {
   view: 'home', idx: null, carregando: '', erro: '', dados: {}, txt: '', m: '', banca: '', bancas: null, bconc: '', obs: '', tipo: '', status: '', tema: '', n: 10, modo: 'imediato', ordem: 'relev',
@@ -984,7 +992,7 @@ function qFim() {
   </div>`;
 }
 function qGrava(q, resp) {
-  const p = qPfx(q.i), h = QST[p][q.i] || [0, 0, 0, 0], ok = resp === q.g;
+  const p = qPfx(q.i), h = (QST[p] || (QST[p] = {}))[q.i] || [0, 0, 0, 0], ok = resp === q.g;
   QST[p][q.i] = [h[0] + (ok ? 1 : 0), h[1] + (ok ? 0 : 1), ok ? 1 : 0, Math.floor(Date.now() / 86400000)];
   save('qs_' + p);
   if (!ok) cdDeBanco(q, resp, 'erro');
@@ -1245,9 +1253,9 @@ const DISC_NOVAS = [
   { id: 'atual', nome: 'Atualidades e Estatuto da Pessoa com Deficiência', curto: 'Atualidades', cor: 16 }
 ];
 /* pesos do TJSP seguem o edital: 15 Português, 40 Específicos (7 matérias), 3 Atualidades, 7 Mat./RL, 5 Informática */
-const PESOS = {
-  anpd: { lgpd: 3, const: 2, adm: 2.5, reg: 2, port: 2, cont: 1.5, econ: 1.5, radar: 1, matfin: 1, rl: 1, atual: 1, penal: .5, ppenal: .5, pcivil: .5, civil: .5, nscgj: .5, info: .5 },
-  tjsp: { port: 3, pcivil: 3, ppenal: 2.5, penal: 2.5, civil: 2, nscgj: 2, const: 2, adm: 1.5, rl: 1.5, info: 1, atual: 1, lgpd: .5, reg: .5, cont: .5, econ: .5, matfin: .5, radar: .5 }
+const PESOS = { // ANPD: edital de 18/12/2026, Cargo 3 (P2 = 70 itens e 1º desempate); matérias só do OJ ficam com peso baixo
+  anpd: Object.assign({ matfin: .3, rl: .3, atual: .3, penal: .3, ppenal: .3, pcivil: .3, civil: .3, nscgj: .3, info: .3 }, PESO_ANPD),
+  tjsp: { port: 3, pcivil: 3, ppenal: 2.5, penal: 2.5, civil: 2, nscgj: 2, const: 2, adm: 1.5, rl: 1.5, info: 1, atual: 1, lgpd: .5, reg: .5, matfin: .5, etica: .3, riscos: .3, metod: .3, polpub: .3, gespub: .3 }
 };
 function editalTJSP() {
   return {
@@ -1269,7 +1277,7 @@ function editalTJSP() {
       { id: uid('e'), nome: 'Prova discursiva: 2 questões sobre Conhecimentos Específicos', carater: 'Somente eliminatória', nota: '24 de 40 pontos (19,2 para cotistas)', obs: 'Mesmo dia e local, 5 horas no total. Só é corrigida para os melhores da objetiva (Campinas: 30 da Lista Geral + empatados; todos os cotistas habilitados). Manuscrita, caneta preta ou azul-escura.' }
     ],
     regras: 'Discursiva avalia conhecimento, precisão, clareza, coerência, objetividade, organização do texto, análise e síntese dos fatos, correção gramatical e capacidade de interpretação. Nota zero se: resposta inadequada ao solicitado, identificação do candidato, corretor ou marca-texto, em branco, texto não articulado, letra ilegível ou fora do espaço. Rasura, lápis ou tinta de outra cor = texto não escrito. Rascunho não vale. A discursiva só elimina: a classificação sai da objetiva. Desempate (cap. XVII, 3.1): idade ≥ 60 anos; mais acertos em Português; mais acertos em Conhecimentos em Direito; maior idade; mais filhos menores. Escrevente e Oficial têm prova no mesmo dia: só dá para fazer um.',
-    disciplinas: [],
+    disciplinas: EDITAL_TJSP_DISC.map(d => ({ id: uid('x'), nome: d.nome, q: d.q ?? '', peso: d.peso ?? '', conteudo: d.conteudo })),
     check: [
       { t: 'Fazer a inscrição até 10/12/2026 (23h59) na 8ª Circunscrição (Campinas)', f: false },
       { t: 'Pagar o boleto até 11/12/2026 e conferir a confirmação 3 dias úteis depois', f: false },
@@ -1326,6 +1334,51 @@ function migrarV4() {
     P.v = 5; mudou = true;
   }
   return mudou;
+}
+/* v7: edital da ANPD (18/12/2026, Cargo 3). Tópicos fora dos dois editais saem; os itens do edital entram;
+   o que já estava marcado como feito passa para o item equivalente do edital. */
+const MAPA_V7 = [ // [disciplina antiga, início do nome do tópico antigo, disciplina nova, item do edital ('' = só remover)]
+  ['lgpd', 'Princípios (art. 6', 'lgpd', '2.3'], ['lgpd', 'Bases legais', 'lgpd', '2.4'], ['lgpd', 'Dado pessoal, dado sensível', 'lgpd', '2.2'], ['lgpd', 'Direitos do titular', 'lgpd', '2.5'],
+  ['lgpd', 'Agentes de tratamento', 'lgpd', '2.6'], ['lgpd', 'Sanções e responsabiliza', 'lgpd', '2.11'], ['lgpd', 'Fundamentos, objeto', 'lgpd', '2.1'], ['lgpd', 'Tratamento pelo Poder Público', 'lgpd', '2.12'],
+  ['lgpd', 'Segurança, incidentes', 'lgpd', '2.9'], ['lgpd', 'Crianças e adolescentes (art. 14)', 'lgpd', '3.4'], ['lgpd', 'Término do tratamento', 'lgpd', '2.1'], ['lgpd', 'ANPD e Conselho Nacional', 'lgpd', '5.1'],
+  ['lgpd', 'Lei 15.352/2026', 'const', '3.1'], ['lgpd', 'Resoluções e normas técnicas', 'lgpd', '2.8'], ['lgpd', 'Guias e enunciados', 'lgpd', '5.2'],
+  ['reg', 'Teoria da regulação e falhas', 'reg', '1.2'], ['reg', 'Teoria da captura', 'reg', '1.3'], ['reg', 'Relação agente', 'reg', '1.2'], ['reg', 'Agências reguladoras e marco legal', 'reg', '2'],
+  ['reg', 'AIR e avaliação de resultado', 'reg', '8'], ['reg', 'Regulação responsiva', 'reg', '9'], ['reg', 'Regulação por incentivos', 'reg', '4'], ['reg', 'Participação social', 'reg', '5'],
+  ['const', 'Proteção de dados como direito fundamental', 'lgpd', '1.2'], ['const', 'Decisões do STF sobre internet', 'lgpd', '4.2'], ['const', 'Controle de constitucionalidade', '', ''],
+  ['const', 'Ordem econômica', 'reg', '1'], ['const', 'Aplicabilidade das normas', '', ''], ['const', 'Poder Legislativo', '', ''], ['const', 'Poder Executivo', '', ''],
+  ['adm', 'Responsabilidade civil do Estado', '', ''], ['adm', 'Serviços públicos e concessões', '', ''], ['adm', 'Licitações e contratos', 'gespub', '4.1'], ['adm', 'Licitação e contratos', 'gespub', '4.1'],
+  ['port', 'Estrutura e formação das palavras', '', ''],
+  ['radar', 'ECA Digital', 'lgpd', '3'], ['radar', 'IA e perfilamento', 'polpub', '4'], ['radar', 'Transferência internacional', 'lgpd', '2.10']
+];
+function migrarV7() {
+  if (P.v >= 7 || !P.concursos) return false;
+  const dp = id => P.disciplinas.find(d => d.id === id);
+  const ed = (id, prefixo) => (EDITAL_ANPD_TOP[id] || []).map(n => ({ id: id + '-' + uid('t'), nome: (prefixo || '') + n, prio: 'certo', feito: false }));
+  DISC_ANPD_NOVAS.forEach(nd => { if (!dp(nd.id)) { const i = Math.max(0, P.disciplinas.findIndex(d => d.id === 'rev')); P.disciplinas.splice(i, 0, { ...nd, imp: (PESOS[P.ativo] || PESOS.anpd)[nd.id] || 1, conh: 1, topicos: [] }); } });
+  const novos = {}; ['lgpd', 'reg', 'etica', 'riscos', 'metod', 'polpub', 'gespub'].forEach(id => { novos[id] = ed(id); });
+  ['const', 'adm', 'port'].forEach(id => { novos[id] = ed(id, 'ANPD · '); });
+  const marca = (did, item) => { const l = novos[did]; const t = l && l.find(x => x.nome.replace(/^ANPD · /, '').split(' ')[0] === item); if (t) t.feito = true; };
+  const sai = new Set();
+  P.disciplinas.forEach(d => d.topicos.forEach(t => { const m = MAPA_V7.find(x => x[0] === d.id && norm(t.nome).startsWith(norm(x[1]))); if (!m) return; sai.add(t); if (t.feito && m[2]) marca(m[2], m[3]); }));
+  P.disciplinas.forEach(d => {
+    if (['lgpd', 'reg'].includes(d.id)) d.topicos = novos[d.id].concat(d.topicos.filter(t => !sai.has(t) && !/^(lgpd|reg)-\d+$/.test(t.id))); // os padrões antigos saem; os que você criou ficam no fim
+    else if (novos[d.id]) d.topicos = d.topicos.filter(t => !sai.has(t)).concat(novos[d.id].filter(n => !d.topicos.some(t => norm(t.nome) === norm(n.nome))));
+  });
+  const lg = dp('lgpd'); if (lg) { lg.nome = 'Proteção de dados, ECA Digital, Marco Civil e ANPD'; lg.curto = 'Proteção de Dados'; }
+  const rg = dp('reg'); if (rg) rg.nome = 'Regulação e agências reguladoras';
+  ['cont', 'econ', 'radar'].forEach(id => { // fora do edital do Cargo 3: saem do plano; se já houver horas registradas, ficam só no histórico
+    const i = P.disciplinas.findIndex(d => d.id === id); if (i < 0) return;
+    if (SES.some(s => s.disc === id)) { const d = P.disciplinas[i]; d.imp = 0; d.topicos = []; if (!/fora do edital/.test(d.nome)) d.nome += ' (fora do edital)'; }
+    else P.disciplinas.splice(i, 1);
+  });
+  // edital da ANPD (dados reais) e conteúdo do edital do TJSP
+  const eA = editalPadrao(); if (P.ativo === 'anpd') P.edital = eA; else P.concursos.anpd.edital = eA;
+  const eT = P.ativo === 'tjsp' ? P.edital : P.concursos.tjsp.edital;
+  if (eT && !(eT.disciplinas || []).length) eT.disciplinas = EDITAL_TJSP_DISC.map(d => ({ id: uid('x'), nome: d.nome, q: d.q ?? '', peso: d.peso ?? '', conteudo: d.conteudo }));
+  P.concursos.anpd.nome = 'ANPD · Especialista em Regulação (Cargo 3)';
+  const fA = fasesPadrao(); if (P.ativo === 'anpd') { if (!(P.fases[0] && P.fases[0].id === 'crono')) P.fases = fA; } else if (!(P.concursos.anpd.fases[0] && P.concursos.anpd.fases[0].id === 'crono')) P.concursos.anpd.fases = fA;
+  const pw = PESOS[P.ativo]; if (pw) P.disciplinas.forEach(d => { if (pw[d.id] != null) d.imp = pw[d.id]; });
+  P.v = 7; return true;
 }
 function trocarConcurso(id) {
   if (!P.concursos[id] || id === P.ativo) return;

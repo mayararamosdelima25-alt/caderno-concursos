@@ -53,7 +53,7 @@ async function qlRetro(prog) { // histórico anterior ao registro detalhado
 
 /* ---------- página de estatísticas ---------- */
 RENDER.estatisticas_antigo = RENDER.estatisticas;
-const PESO_TJSP = { 'Língua Portuguesa': 15, 'Direito Processual Civil': 40 / 7, 'Direito Processual Penal': 40 / 7, 'Direito Penal': 40 / 7, 'Direito Constitucional': 40 / 7, 'Direito Administrativo': 40 / 7, 'Direito Civil': 40 / 7, 'Legislação especial e Normas da Corregedoria': 40 / 7, 'Matemática e Raciocínio Lógico': 7, 'Informática': 5, 'Atualidades e Estatuto da Pessoa com Deficiência': 3 };
+const PESO_TJSP = { 'Língua Portuguesa': 15, 'Direito Processual Civil': 40 / 7, 'Direito Processual Penal': 40 / 7, 'Direito Penal': 40 / 7, 'Direito Constitucional': 40 / 7, 'Direito Administrativo': 40 / 7, 'Direito Civil': 40 / 7, 'Legislação especial e Normas da Corregedoria': 40 / 7, 'Matemática e Raciocínio Lógico': 7, 'Raciocínio Lógico e Matemática': 7, 'Informática': 5, 'Atualidades e Estatuto da Pessoa com Deficiência': 3 };
 let ES = { mat: '', msg: '', calc: false };
 // respostas de questões marcadas como "Questão com erro" no caderno não entram em nenhuma estatística
 function qlE() { const s = qErrIds(); return s.size ? QL.e.filter(x => !s.has(x[8])) : QL.e; }

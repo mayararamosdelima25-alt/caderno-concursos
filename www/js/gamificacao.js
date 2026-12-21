@@ -149,6 +149,7 @@ function checarConquistas() {
 
 /* ---------- retroativo: XP do que você já fez ---------- */
 function jgInicial() {
+  if (JG.meta === 300) { JG.meta = 1000; save('jogo'); } // "Insana" passou de 300 para 1000 XP
   if (JG.init) return;
   SES.forEach(s => { const d = dia(s.data); const m = +s.min || 0, a = +s.ac || 0, e = +s.er || 0; d.min += m; d.q += a + e; d.qa += a; d.xp += m + a * 10 + e * 3; JG.xp += m + a * 10 + e * 3; });
   FC.log.forEach(l => { const d = dia(fmtISO(new Date(l[0]))); d.fc++; d.xp += 2; JG.xp += 2; });
@@ -289,7 +290,7 @@ RENDER.perfil = () => {
   <div class="card"><h3>Conquistas <span class="muted small">${CONQ.filter(c => JG.conq[c.id]).length} de ${CONQ.length}</span></h3>
     <div class="conqs">${CONQ.map(c => { const o = JG.conq[c.id]; return `<div class="conq ${o ? 'on' : ''}"><div class="cq-ic">${esc(c.ic)}</div><b>${esc(c.nome)}</b><span>${esc(c.desc)}</span>${o ? `<em>${fmtDataCurta(o)}</em>` : ''}</div>`; }).join('')}</div></div>
   <div class="card stack"><h3>Ajustes do jogo</h3><div class="fields">
-    <label class="f">Meta diária de XP<select id="jg-meta">${[[20, 'Leve · 20 XP'], [50, 'Regular · 50 XP'], [100, 'Puxada · 100 XP'], [200, 'Intensa · 200 XP'], [300, 'Insana · 300 XP']].map(([v, n]) => `<option value="${v}" ${JG.meta === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="f">Meta diária de XP<select id="jg-meta">${[[20, 'Leve · 20 XP'], [50, 'Regular · 50 XP'], [100, 'Puxada · 100 XP'], [200, 'Intensa · 200 XP'], [1000, 'Insana · 1000 XP']].map(([v, n]) => `<option value="${v}" ${JG.meta === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <label class="chk"><input type="checkbox" id="jg-dom" ${JG.descansoDomingo ? 'checked' : ''}>Domingo é descanso (não quebra a ofensiva)</label></div>
     <p class="small muted" style="margin:0">Como ganhar XP: 1 XP por minuto de estudo registrado · 10 por questão certa, 3 por errada · 2 a 3 por flashcard · 5 por erro revisado · 15 por resumo lido · 10 por vídeo visto · 50 por discursiva · 20 por missão. O dia conta para a ofensiva a partir de ${XP_DIA_MIN} XP.</p></div>
   </div>`;
