@@ -1,7 +1,7 @@
 /* ================= LEI SECA DO EDITAL (TJSP) + TEXTO DOS ARTIGOS NAS QUESTÕES ================= */
 const LS = { dados: null, leis: {}, carregando: {}, erro: '' };
 const LEI_ARQ = { CF: 'data/cf.json', CPC: 'data/cpc.json', CP: 'data/cp.json', L8112: 'data/l8112.json', L9784: 'data/l9784.json', L14133: 'data/l14133.json', CPP: 'data/cpp.json', CC: 'data/cc.json', LINDB: 'data/lindb.json', L9099: 'data/l9099.json', L10261: 'data/l10261.json', L8429: 'data/l8429.json', L6830: 'data/l6830.json', CNJ354: 'data/cnj354.json', L11608: 'data/l11608.json', NSCGJ: 'data/nscgj.json', L13146: 'data/l13146.json', LGPD: 'data/lgpd.json', L12965: 'data/l12965.json', L12527: 'data/l12527.json', D7724: 'data/d7724.json', L10871: 'data/l10871.json', D10411: 'data/d10411.json', L13848: 'data/l13848.json', ISO27001: 'data/iso27001.json', ISO27002: 'data/iso27002.json', ISO27701: 'data/iso27701.json' }; // leis com texto literal no app
-const LEI_NOME = { CF: 'Constituição Federal', CPC: 'CPC', CP: 'Código Penal', CPP: 'CPP', CC: 'Código Civil', CLT: 'CLT', CTN: 'CTN', CDC: 'CDC', ECA: 'ECA', LINDB: 'LINDB', LGPD: 'LGPD (Lei 13.709/2018)', L9099: 'Lei 9.099/95', L10261: 'Estatuto SP (Lei 10.261/68)', L8429: 'Lei 8.429/92', L6830: 'Lei 6.830/80', CNJ354: 'Res. CNJ 354/2020', L11608: 'Lei 11.608/2003', NSCGJ: 'NSCGJ', L13146: 'Lei 13.146/2015', L8112: 'Lei 8.112/90', L9784: 'Lei 9.784/99', L14133: 'Lei 14.133/21', L12965: 'Lei 12.965/14 (Marco Civil)', L12527: 'Lei 12.527/11 (LAI)', D7724: 'Decreto 7.724/12 (regulamento da LAI)', L10871: 'Lei 10.871/04', D10411: 'Decreto 10.411/20 (AIR)', L13848: 'Lei 13.848/19 (Agências Reguladoras)', ISO27001: 'ISO/IEC 27001:2022', ISO27002: 'ISO/IEC 27002:2022 (prévia)', ISO27701: 'ISO/IEC 27701:2019 (prévia)' };
+const LEI_NOME = { CF: 'Constituição Federal', CPC: 'CPC', CP: 'Código Penal', CPP: 'CPP', CC: 'Código Civil', CLT: 'CLT', CTN: 'CTN', CDC: 'CDC', ECA: 'ECA', LINDB: 'LINDB', LGPD: 'LGPD (Lei 13.709/2018)', L9099: 'Lei 9.099/95', L10261: 'Estatuto SP (Lei 10.261/68)', L8429: 'Lei 8.429/92', L6830: 'Lei 6.830/80', CNJ354: 'Res. CNJ 354/2020', L11608: 'Lei 11.608/2003', NSCGJ: 'NSCGJ', L13146: 'Lei 13.146/2015', L8112: 'Lei 8.112/90', L9784: 'Lei 9.784/99', L14133: 'Lei 14.133/21', L12965: 'Lei 12.965/14 (Marco Civil)', L12527: 'Lei 12.527/11 (LAI)', D7724: 'Decreto 7.724/12 (regulamento da LAI)', L10871: 'Lei 10.871/04', D10411: 'Decreto 10.411/20 (AIR)', L13848: 'Lei 13.848/19 (Agências Reguladoras)', ISO27001: 'ISO/IEC 27001:2022', ISO27002: 'ISO/IEC 27002:2022 (prévia)', ISO27701: 'ISO/IEC 27701:2019 (prévia)', RES18: 'Res. CD/ANPD 18/2024', L15211: 'Lei 15.211/25 (ECA Digital)', D12975: 'Decretos 12.975 e 12.976/26', RES36: 'Res. CD/ANPD 36/2026', D1171: 'Decreto 1.171/94', L12813: 'Lei 12.813/13', LINDB2030: 'LINDB (arts. 20 a 30)', L13874: 'Lei 13.874/19', D7845: 'Decreto 7.845/12', L9986: 'Lei 9.986/00', L15352: 'Lei 15.352/26', L14129: 'Lei 14.129/21' };
 const doLei = l => { const n = LEI_NOME[l] || l; return (/^(Lei|Res\.|Constituição|NSCGJ|ISO)/.test(n) ? 'da ' : 'do ') + (l === 'CF' ? 'Constituição' : n); };
 const artKey = (k, s) => k + (s ? '-' + String(s).toUpperCase() : '');
 const artRot = (lei, k, s) => { const a = (LS.leis[lei] || {})[artKey(k, s)]; return a && a.r ? 'item ' + a.r : 'art. ' + fmtArt(k, s); };
@@ -19,6 +19,12 @@ async function lsCarrega() {
   if (LS.dados || LS.carregando._d) return; LS.carregando._d = true;
   try { LS.dados = await (await fetch('data/leiseca_tjsp.json')).json(); } catch (e) { LS.erro = 'Não consegui carregar a lei seca do edital.'; }
   LS.carregando._d = false; if (['leiseca', 'hoje', 'plano'].includes(aba)) render();
+  lsCarregaA();
+}
+async function lsCarregaA() { // lei seca do edital da ANPD (Cargo 3)
+  if (LS.dadosA || LS.carregando._a) return; LS.carregando._a = true;
+  try { LS.dadosA = await (await fetch('data/leiseca_anpd.json')).json(); } catch (e) { LS.erroA = 'Não consegui carregar a lei seca do edital da ANPD.'; }
+  LS.carregando._a = false; if (aba === 'leiseca') render();
 }
 function lsExpande(u) { // lista de chaves de artigos de uma unidade
   const mapa = LS.leis[u.lei], out = [];
@@ -33,9 +39,22 @@ function lsExpande(u) { // lista de chaves de artigos de uma unidade
   return [...new Set(out)];
 }
 const lsLidos = id => ((P.lsLidos = P.lsLidos || {})[id] = P.lsLidos[id] || []);
-function lsProg(u) { const ks = lsExpande(u); const l = lsLidos(u.id); return { n: ks.length, f: ks.filter(k => l.includes(k)).length || (ks.length === 0 && l.includes('*') ? 0 : 0), feita: ks.length ? ks.every(k => l.includes(k)) : l.includes('*') }; }
-const lsUnidades = disc => (LS.dados ? LS.dados.unidades.filter(u => !disc || u.disc === disc) : []);
-function lsProxima(disc) { return lsUnidades(disc).find(u => !lsProg(u).feita) || null; }
+// unidades dos dois editais; um artigo lido em qualquer unidade (ou na Biblioteca) conta em todas que o contêm
+const lsTodas = () => [...(LS.dados ? LS.dados.unidades : []), ...(LS.dadosA ? LS.dadosA.unidades : [])];
+const lsAchaU = id => lsTodas().find(u => u.id === id);
+let _lsIdx = { sig: '' };
+function lsIdx() {
+  const PL = P.lsLidos || {}, ids = Object.keys(PL), sig = ids.length + ':' + ids.reduce((a, i) => a + PL[i].length, 0) + ':' + (LS.dados ? 1 : 0) + (LS.dadosA ? 1 : 0);
+  if (_lsIdx.sig === sig && _lsIdx.PL === PL) return _lsIdx.s;
+  const lei = {}; lsTodas().forEach(u => { lei[u.id] = u.lei; }); const s = new Set();
+  ids.forEach(id => { const l = lei[id] || (id.startsWith('bib:') ? id.slice(4) : ''); if (l) PL[id].forEach(k => { if (k !== '*') s.add(l + ':' + k); }); });
+  _lsIdx = { sig, PL, s }; return s;
+}
+const lsLido = (lei, k) => lsIdx().has(lei + ':' + k);
+function lsDesmarca(lei, k) { const PL = P.lsLidos || {}, ul = {}; lsTodas().forEach(u => { ul[u.id] = u.lei; }); Object.keys(PL).forEach(id => { if ((ul[id] || (id.startsWith('bib:') ? id.slice(4) : '')) !== lei) return; const i = PL[id].indexOf(k); if (i >= 0) PL[id].splice(i, 1); }); _lsIdx.sig = ''; }
+function lsProg(u) { const ks = lsExpande(u); const l = lsLidos(u.id); const f = ks.filter(k => lsLido(u.lei, k)).length; return { n: ks.length, f, feita: ks.length ? f === ks.length : l.includes('*') }; }
+const lsUnidades = (disc, ed) => { const D = ed === 'anpd' ? LS.dadosA : LS.dados; return D ? D.unidades.filter(u => !disc || u.disc === disc) : []; };
+function lsProxima(disc, ed) { return lsUnidades(disc, ed).find(u => !lsProg(u).feita) || null; }
 function lsDoBloco(b) {
   if (!LS.dados || !b) return null; const us = lsUnidades(b.disc); if (!us.length) return null;
   const nums = []; String(b.foco).replace(/(\d{1,2}\.\d{3}|\d+)(?:\s*[–-]\s*(\d{1,2}\.\d{3}|\d+))?/g, (_, a, z) => { const i = +a.replace('.', ''), f = z ? +z.replace('.', '') : i; nums.push([i, f]); return _; });
@@ -43,7 +62,7 @@ function lsDoBloco(b) {
   return lsProxima(b.disc);
 }
 let LSU = { unid: null, disc: '', art: null, modo: 'edital', lei: 'CF', q: '', cap: {} };
-const lsModos = () => `<div class="row"><button class="st ${LSU.modo !== 'bib' && LSU.modo !== 'jur' ? 'on' : ''}" data-act="ls-modo" data-m="edital">Edital TJSP</button><button class="st ${LSU.modo === 'bib' ? 'on' : ''}" data-act="ls-modo" data-m="bib">Biblioteca de leis</button><button class="st ${LSU.modo === 'jur' ? 'on' : ''}" data-act="ls-modo" data-m="jur">Súmulas e temas</button></div>`;
+const lsModos = () => `<div class="row"><button class="st ${!['bib', 'jur', 'anpd'].includes(LSU.modo) ? 'on' : ''}" data-act="ls-modo" data-m="edital">Edital TJSP</button><button class="st ${LSU.modo === 'anpd' ? 'on' : ''}" data-act="ls-modo" data-m="anpd">Edital ANPD</button><button class="st ${LSU.modo === 'bib' ? 'on' : ''}" data-act="ls-modo" data-m="bib">Biblioteca de leis</button><button class="st ${LSU.modo === 'jur' ? 'on' : ''}" data-act="ls-modo" data-m="jur">Súmulas e temas</button></div>`;
 // Súmulas e temas (STF/STJ): resumo no app + link para o texto oficial
 const JUR = { dados: null, erro: '', conc: '', tipo: '', q: '' };
 function jurCarrega() { if (JUR.dados || JUR.car) return; JUR.car = fetch('data/jurisprudencia.json').then(r => r.json()).then(d => { JUR.dados = d; }).catch(() => { JUR.erro = 'Não consegui carregar as súmulas.'; }).finally(() => { JUR.car = null; if (aba === 'leiseca') render(); }); }
@@ -94,30 +113,41 @@ function bibHtml() {
     <input type="search" id="bib-q" value="${esc(LSU.q)}" placeholder="Buscar em ${esc(LEI_NOME[lei])}" autocomplete="off"></div>${corpo}</div>`;
 }
 // gráfico de progresso: rosca (lidos × faltam) + barras empilhadas por matéria
-function lsGrafico(tot, ordem) {
+function lsGrafico(tot, ordem, ed) {
+  const cor = d => lsCorDe(d, ed);
   if (!tot.n) return '';
   const r = 52, c = 2 * Math.PI * r, fr = tot.f / tot.n;
   const ros = `<svg viewBox="0 0 140 140" width="150" height="150" role="img" aria-label="${tot.f} artigos lidos, ${tot.n - tot.f} faltam"><circle cx="70" cy="70" r="${r}" fill="none" stroke="var(--line)" stroke-width="18"/><circle cx="70" cy="70" r="${r}" fill="none" stroke="var(--accent)" stroke-width="18" stroke-dasharray="${(c * fr).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 70 70)" stroke-linecap="butt"/><text x="70" y="66" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${pct(tot.f, tot.n)}%</text><text x="70" y="86" text-anchor="middle" font-size="11" fill="currentColor" opacity=".65">lidos</text></svg>`;
-  const linhas = ordem.map(([d, n]) => { const us = lsUnidades(d); const p = us.reduce((a, u) => { const q = lsProg(u); a.n += q.n; a.f += q.f; return a; }, { n: 0, f: 0 }); return { d, n, p }; }).filter(x => x.p.n).sort((a, b) => b.p.n - a.p.n).map(({ d, n, p }) => {
-    return `<div style="margin-top:8px"><div class="row between small"><span><i class="dot" style="--c:${discCor(d)}"></i> ${esc(n)}</span><span class="num muted">${p.f} lidos · <b style="color:var(--ink)">faltam ${p.n - p.f}</b> de ${p.n}</span></div><div style="display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin-top:4px"><i style="width:${pct(p.f, p.n)}%;background:${discCor(d)}"></i></div></div>`; }).join('');
-  return `<div class="row" style="gap:18px;align-items:center;flex-wrap:wrap"><div style="text-align:center">${ros}<div class="small"><b>${tot.f}</b> lidos · <b style="color:var(--bad)">${tot.n - tot.f}</b> faltam</div></div><div class="sp" style="flex:1;min-width:230px"><div class="label">Progresso por matéria</div>${linhas}</div></div>${lsProjecao(tot)}`;
+  const linhas = ordem.map(([d, n]) => { const us = lsUnidades(d, ed); const p = us.reduce((a, u) => { const q = lsProg(u); a.n += q.n; a.f += q.f; return a; }, { n: 0, f: 0 }); return { d, n, p }; }).filter(x => x.p.n).sort((a, b) => b.p.n - a.p.n).map(({ d, n, p }) => {
+    return `<div style="margin-top:8px"><div class="row between small"><span><i class="dot" style="--c:${cor(d)}"></i> ${esc(n)}</span><span class="num muted">${p.f} lidos · <b style="color:var(--ink)">faltam ${p.n - p.f}</b> de ${p.n}</span></div><div style="display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin-top:4px"><i style="width:${pct(p.f, p.n)}%;background:${cor(d)}"></i></div></div>`; }).join('');
+  return `<div class="row" style="gap:18px;align-items:center;flex-wrap:wrap"><div style="text-align:center">${ros}<div class="small"><b>${tot.f}</b> lidos · <b style="color:var(--bad)">${tot.n - tot.f}</b> faltam</div></div><div class="sp" style="flex:1;min-width:230px"><div class="label">Progresso por matéria</div>${linhas}</div></div>${lsProjecao(tot, ed)}`;
 }
+const LS_COR_ANPD = { lgpd: 1, const: 2, adm: 3, reg: 4, etica: 6, polpub: 20, gespub: 21 };
+const lsCorDe = (d, ed) => { const c = discCor(d); return ed === 'anpd' && c === 'var(--s0)' && LS_COR_ANPD[d] ? `var(--s${LS_COR_ANPD[d]})` : c; };
+const LS_ED = {
+  tjsp: { leis: ['CF', 'CPC', 'CP', 'CPP', 'CC'], ordem: [['pcivil', 'Processo Civil'], ['const', 'Constitucional'], ['penal', 'Penal'], ['ppenal', 'Processo Penal'], ['adm', 'Administrativo'], ['civil', 'Civil'], ['nscgj', 'Legislação especial e NSCGJ'], ['atual', 'Conhecimentos Gerais']],
+    titulo: 'Lei seca do edital · TJSP Oficial de Justiça', desc: 'Só os artigos que o Anexo VIII do edital cobra, divididos em unidades de estudo na ordem do edital. Todas as leis do edital estão com o texto das versões que você enviou. Atenção: o Código Civil enviado é de 2008 (os artigos do edital que mudaram já estão atualizados e marcados) e a LINDB não traz os arts. 20 a 30. A aba Biblioteca tem as leis completas.' },
+  anpd: { leis: ['CF', 'LGPD', 'L12965', 'L8112', 'L9784', 'L8429', 'L12527', 'D7724', 'L13848', 'L14133'], ordem: [['lgpd', 'Proteção de Dados'], ['etica', 'Ética pública'], ['reg', 'Regulação'], ['adm', 'Direito Administrativo'], ['const', 'Constitucional (P2)'], ['gespub', 'Gestão Pública (P2)'], ['polpub', 'Políticas Públicas Digitais (P2)']],
+    titulo: 'Lei seca do edital · ANPD Cargo 3', desc: 'As normas que o conteúdo programático do edital cita, divididas em unidades por capítulo, na ordem das matérias. As leis com texto no app (LGPD, Marco Civil, LAI e Decreto 7.724, Lei 13.848, Lei 8.112, Lei 9.784, Lei 8.429, Lei 14.133 e os artigos da CF) entram na contagem de artigos. As normas que ainda não estão no app (ECA Digital, resoluções da ANPD, decretos de 2026, Lei 15.352 e outras) aparecem como unidade de leitura no site oficial (≡): você marca a unidade como estudada e ela conta só nas unidades, não nos artigos. Artigos que também estão no edital do TJSP (CF e Lei 8.429) contam nos dois quando você marca em um.' }
+};
 RENDER.leiseca = () => {
   lsCarrega();
   if (!LS.dados) return `<div class="empty">${esc(LS.erro || 'Carregando a lei seca do edital…')}</div>`;
-  if (LSU.unid) return lsUnidadeHtml(LS.dados.unidades.find(u => u.id === LSU.unid));
+  if (LSU.unid) { const u = lsAchaU(LSU.unid); if (u || !LSU.unid.startsWith('an') || LS.dadosA) return lsUnidadeHtml(u); lsCarregaA(); return '<div class="empty">Carregando…</div>'; }
   if (LSU.modo === 'bib') return bibHtml();
   if (LSU.modo === 'jur') return jurHtml();
-  ['CF', 'CPC', 'CP', 'CPP', 'CC'].forEach(l => { if (!LS.leis[l] && !LS.carregando[l]) lsCarregaLei(l).then(() => aba === 'leiseca' && render()); });
-  const ordem = [['pcivil', 'Processo Civil'], ['const', 'Constitucional'], ['penal', 'Penal'], ['ppenal', 'Processo Penal'], ['adm', 'Administrativo'], ['civil', 'Civil'], ['nscgj', 'Legislação especial e NSCGJ'], ['atual', 'Conhecimentos Gerais']];
-  const tot = LS.dados.unidades.reduce((a, u) => { const p = lsProg(u); a.n += p.n; a.f += p.f; a.u += p.feita ? 1 : 0; return a; }, { n: 0, f: 0, u: 0 });
+  const ed = LSU.modo === 'anpd' ? 'anpd' : 'tjsp', E = LS_ED[ed];
+  if (ed === 'anpd' && !LS.dadosA) { lsCarregaA(); return `<div class="stack">${lsModos()}<div class="empty">${esc(LS.erroA || 'Carregando a lei seca do edital da ANPD…')}</div></div>`; }
+  E.leis.forEach(l => { if (!LS.leis[l] && !LS.carregando[l]) lsCarregaLei(l).then(() => aba === 'leiseca' && render()); });
+  const ordem = E.ordem, cor = d => lsCorDe(d, ed), todas = lsUnidades('', ed);
+  const tot = todas.reduce((a, u) => { const p = lsProg(u); a.n += p.n; a.f += p.f; a.u += p.feita ? 1 : 0; return a; }, { n: 0, f: 0, u: 0 });
   return `<div class="stack">${lsModos()}
-  <div class="card stack"><h2>Lei seca do edital · TJSP Oficial de Justiça</h2>
-    <p class="small ink2" style="margin:0">Só os artigos que o Anexo VIII do edital cobra, divididos em unidades de estudo na ordem do edital. Todas as leis do edital estão com o texto das versões que você enviou. Atenção: o Código Civil enviado é de 2008 (os artigos do edital que mudaram já estão atualizados e marcados) e a LINDB não traz os arts. 20 a 30. A aba Biblioteca tem as leis completas.</p>
-    <div class="grid g4"><div class="card tile"><div class="label">Unidades concluídas</div><div class="big">${tot.u}/${LS.dados.unidades.length}</div><div class="sub">faltam ${LS.dados.unidades.length - tot.u}</div></div><div class="card tile"><div class="label">Artigos lidos</div><div class="big">${tot.f}</div><div class="sub">de ${tot.n} com texto ou número</div></div><div class="card tile"><div class="label">Artigos que faltam</div><div class="big" style="color:var(--bad)">${tot.n - tot.f}</div><div class="sub">de ${tot.n} · ${pct(tot.n - tot.f, tot.n)}% do total</div></div><div class="card tile"><div class="label">Próxima unidade</div><div class="small" style="font-weight:800;margin-top:6px">${esc((lsProxima('') || {}).titulo || 'Tudo lido')}</div></div></div>
-    ${lsGrafico(tot, ordem)}
+  <div class="card stack"><h2>${E.titulo}</h2>
+    <p class="small ink2" style="margin:0">${E.desc}</p>
+    <div class="grid g4"><div class="card tile"><div class="label">Unidades concluídas</div><div class="big">${tot.u}/${todas.length}</div><div class="sub">faltam ${todas.length - tot.u}</div></div><div class="card tile"><div class="label">Artigos lidos</div><div class="big">${tot.f}</div><div class="sub">de ${tot.n} com texto ou número</div></div><div class="card tile"><div class="label">Artigos que faltam</div><div class="big" style="color:var(--bad)">${tot.n - tot.f}</div><div class="sub">de ${tot.n} · ${pct(tot.n - tot.f, tot.n)}% do total</div></div><div class="card tile"><div class="label">Próxima unidade</div><div class="small" style="font-weight:800;margin-top:6px">${esc((lsProxima('', ed) || {}).titulo || 'Tudo lido')}</div></div></div>
+    ${lsGrafico(tot, ordem, ed)}
   </div>
-  ${ordem.map(([d, n]) => { const us = lsUnidades(d); if (!us.length) return ''; return `<div class="card"><div class="row between"><h3><i class="dot" style="--c:${discCor(d)};margin-right:8px"></i>${n}</h3><span class="small muted num">${us.filter(u => lsProg(u).feita).length}/${us.length} unidades</span></div>
+  ${ordem.map(([d, n]) => { const us = lsUnidades(d, ed); if (!us.length) return ''; return `<div class="card"><div class="row between"><h3><i class="dot" style="--c:${cor(d)};margin-right:8px"></i>${n}</h3><span class="small muted num">${us.filter(u => lsProg(u).feita).length}/${us.length} unidades</span></div>
     <div class="stack" style="gap:8px;margin-top:10px">${us.map(u => { const p = lsProg(u), tem = !!LEI_ARQ[u.lei]; return `<button class="ls-u ${p.feita ? 'ok' : ''}" data-act="ls-abre" data-id="${u.id}"><span class="ls-ic">${p.feita ? '✓' : tem ? '§' : '≡'}</span><span class="sp" style="text-align:left"><b>${esc(u.titulo)}</b><span class="small muted"> · ${esc(LEI_NOME[u.lei] || u.lei)}${u.arts.length ? ' · arts. ' + esc(lsFaixa(u)) : ''}</span>${p.n ? `<span class="barra-xp" style="margin-top:6px;display:block;height:8px"><i style="width:${pct(p.f, p.n)}%;background:var(--accent)"></i></span>` : ''}</span><span class="small num muted">${p.n ? p.f + '/' + p.n : tem ? '' : 'resumo'}</span></button>`; }).join('')}</div></div>`; }).join('')}
   </div>`;
 };
@@ -128,7 +158,8 @@ function lsUnidadeHtml(u) {
   const tem = !!LEI_ARQ[u.lei], mapa = LS.leis[u.lei];
   if (tem && !mapa) { if (!LS.carregando[u.lei]) lsCarregaLei(u.lei).then(() => render()); return '<div class="empty">Carregando o texto…</div>'; }
   const ks = lsExpande(u), l = lsLidos(u.id), p = lsProg(u), dq = DISC_BANCO[u.disc];
-  const i = LS.dados.unidades.indexOf(u), prox = LS.dados.unidades[i + 1], ant = LS.dados.unidades[i - 1];
+  const US = LS.dadosA && LS.dadosA.unidades.includes(u) ? LS.dadosA.unidades : LS.dados.unidades;
+  const i = US.indexOf(u), prox = US[i + 1], ant = US[i - 1];
   return `<div class="stack">
   <div class="card stack"><div class="row between"><button class="btn sm" data-act="ls-volta">← Unidades</button><span class="small muted">${esc(LEI_NOME[u.lei] || u.lei)}</span></div>
     <h2>${esc(u.titulo)}</h2><div class="small muted">Artigos do edital: ${esc(lsFaixa(u)) || 'lei inteira'}</div>
@@ -136,7 +167,7 @@ function lsUnidadeHtml(u) {
     <div class="row">${tem ? `<button class="btn sm" data-act="ls-todos" data-id="${u.id}">Marcar todos como lidos</button><button class="btn sm" data-act="ls-flash-todos" data-id="${u.id}">Todos viram flashcards</button>` : `<button class="btn sm ${l.includes('*') ? '' : 'primary'}" data-act="ls-feito" data-id="${u.id}">${l.includes('*') ? 'Desmarcar estudo' : 'Marcar unidade como estudada'}</button>`}${dq ? `<button class="btn sm" data-act="ls-questoes" data-m="${esc(dq)}" data-q="${esc(lsBusca(u))}">Questões desta unidade</button>` : ''}<button class="btn sm" data-act="t-inicia" data-disc="${u.disc}" data-bloco="">Cronometrar</button></div>
   </div>
   ${u.resumo ? `<div class="card"><div class="label">${tem ? 'Observações' : 'Resumo (o texto literal desta lei ainda não está no app)'}</div><div style="margin-top:6px;line-height:1.55">${md(u.resumo)}</div></div>` : ''}
-  ${tem ? ks.map(k => { const a = mapa[k]; if (!a) return `<div class="card small muted">Art. ${esc(k)}: não encontrado no texto.</div>`; const lido = l.includes(k); return `<div class="card art ${lido ? 'lido' : ''}" id="art-${esc(k)}">
+  ${tem ? ks.map(k => { const a = mapa[k]; if (!a) return `<div class="card small muted">Art. ${esc(k)}: não encontrado no texto.</div>`; const lido = lsLido(u.lei, k); return `<div class="card art ${lido ? 'lido' : ''}" id="art-${esc(k)}">
       <div class="art-t">${lsTexto(a.t)}</div>${anNota(u.lei, k)}
       <div class="row" style="margin-top:10px"><button class="btn sm ${lido ? '' : 'primary'}" data-act="ls-lido" data-id="${u.id}" data-k="${esc(k)}">${lido ? '✓ Lido' : 'Marcar como lido'}</button><button class="btn sm" data-act="ls-flash" data-id="${u.id}" data-k="${esc(k)}">Virar flashcard</button>${mnBotoes(u.lei, k)}${dq ? `<button class="btn sm" data-act="ls-questoes" data-m="${esc(dq)}" data-q="art ${a.k}">Questões do art. ${fmtArt(a.k, a.s)}</button>` : ''}</div></div>`; }).join('')
     : (ks.length ? `<div class="card"><div class="label">Artigos que você precisa ler no texto oficial</div><div class="row" style="margin-top:8px;gap:6px">${ks.map(k => `<span class="chip">art. ${esc(fmtNum(isNaN(k) ? k : +k))}</span>`).join('')}</div></div>` : '')}
@@ -144,11 +175,11 @@ function lsUnidadeHtml(u) {
   </div>`;
 }
 // Biblioteca: os mesmos botões da lei seca do edital (lido, flashcard, questões) + mnemônico e anotação
-const lsUnidDe = (lei, k) => LS.dados ? LS.dados.unidades.find(u => u.lei === lei && lsExpande(u).includes(k)) : null;
+const lsUnidDe = (lei, k) => lsTodas().find(u => u.lei === lei && lsExpande(u).includes(k)) || null;
 const materiaDaLei = l => (Object.entries(LEI_POR_MATERIA).find(([m, x]) => x === l) || [])[0];
 function bibLidoLista(lei, k) { const u = lsUnidDe(lei, k); return lsLidos(u ? u.id : 'bib:' + lei); }
 function bibBotoes(lei, a) {
-  const k = artKey(a.k, a.s), lido = bibLidoLista(lei, k).includes(k), m = materiaDaLei(lei);
+  const k = artKey(a.k, a.s), lido = lsLido(lei, k), m = materiaDaLei(lei);
   return `<div class="row" style="margin-top:8px"><button class="btn sm ${lido ? '' : 'primary'}" data-act="bib-lido" data-lei="${lei}" data-k="${esc(k)}">${lido ? '✓ Lido' : 'Marcar como lido'}</button><button class="btn sm" data-act="bib-flash" data-lei="${lei}" data-k="${esc(k)}">Virar flashcard</button>${m ? `<button class="btn sm" data-act="ls-questoes" data-m="${esc(m)}" data-q="art ${a.k}">Questões do art. ${fmtArt(a.k, a.s)}</button>` : ''}${mnBotoes(lei, k)}</div>`;
 }
 const lsBusca = u => { const a = u.arts[0]; const n = Array.isArray(a) ? a[0] : a; return n ? 'art ' + parseInt(n) : ''; };
@@ -169,45 +200,53 @@ const A_LS = {
   'bib-lei': el => { LSU.lei = el.dataset.l; LSU.q = ''; render(); },
   'ls-abre': el => { LSU.unid = el.dataset.id; if (aba !== 'leiseca') irPara('leiseca'); else render(); window.scrollTo(0, 0); },
   'ls-volta': () => { LSU.unid = null; render(); window.scrollTo(0, 0); },
-  'ls-lido': el => { const l = lsLidos(el.dataset.id), k = el.dataset.k; const i = l.indexOf(k); if (i >= 0) l.splice(i, 1); else { l.push(k); if (typeof ganharXP === 'function') ganharXP(2, {}, 'artigo'); } const u = LS.dados.unidades.find(x => x.id === el.dataset.id); if (lsProg(u).feita && i < 0 && typeof ganharXP === 'function') { ganharXP(15, { lt: 1 }, 'unidade concluída'); toast('Unidade concluída: ' + u.titulo, 'verde'); } save('plano'); const y = window.scrollY; render(); window.scrollTo(0, y); },
-  'ls-todos': el => { const u = LS.dados.unidades.find(x => x.id === el.dataset.id); const l = lsLidos(u.id); const novos = lsExpande(u).filter(k => !l.includes(k)); l.push(...novos); if (novos.length && typeof ganharXP === 'function') ganharXP(2 * novos.length + 15, { lt: 1 }, 'leitura'); save('plano'); render(); },
+  'ls-lido': el => { const u = lsAchaU(el.dataset.id), k = el.dataset.k; const i = lsLido(u.lei, k) ? 0 : -1; if (i >= 0) lsDesmarca(u.lei, k); else { lsLidos(u.id).push(k); _lsIdx.sig = ''; if (typeof ganharXP === 'function') ganharXP(2, {}, 'artigo'); } if (lsProg(u).feita && i < 0 && typeof ganharXP === 'function') { ganharXP(15, { lt: 1 }, 'unidade concluída'); toast('Unidade concluída: ' + u.titulo, 'verde'); } save('plano'); const y = window.scrollY; render(); window.scrollTo(0, y); },
+  'ls-todos': el => { const u = lsAchaU(el.dataset.id); const l = lsLidos(u.id); const novos = lsExpande(u).filter(k => !lsLido(u.lei, k)); l.push(...novos); _lsIdx.sig = ''; if (novos.length && typeof ganharXP === 'function') ganharXP(2 * novos.length + 15, { lt: 1 }, 'leitura'); save('plano'); render(); },
   'ls-feito': el => { const l = lsLidos(el.dataset.id); const i = l.indexOf('*'); if (i >= 0) l.splice(i, 1); else { l.push('*'); if (typeof ganharXP === 'function') ganharXP(15, { lt: 1 }, 'unidade estudada'); } save('plano'); render(); },
-  'bib-lido': el => { const lei = el.dataset.lei, k = el.dataset.k, l = bibLidoLista(lei, k), i = l.indexOf(k); if (i >= 0) l.splice(i, 1); else { l.push(k); if (typeof ganharXP === 'function') ganharXP(2, {}, 'artigo'); } save('plano'); const y = window.scrollY; render(); window.scrollTo(0, y); },
+  'bib-lido': el => { const lei = el.dataset.lei, k = el.dataset.k, l = bibLidoLista(lei, k), i = lsLido(lei, k) ? 0 : -1; if (i >= 0) lsDesmarca(lei, k); else { l.push(k); _lsIdx.sig = ''; if (typeof ganharXP === 'function') ganharXP(2, {}, 'artigo'); } save('plano'); const y = window.scrollY; render(); window.scrollTo(0, y); },
   'bib-flash': el => { const lei = el.dataset.lei, k = el.dataset.k, u = lsUnidDe(lei, k) || { id: 'bib:' + lei, lei, titulo: LEI_NOME[lei] || lei }; toast(lsFlash(u, k) ? 'Virou flashcard (aba Revisar › Flashcards)' : 'Esse artigo já é um flashcard', 'azul'); save('flash'); },
-  'ls-flash': el => { const u = LS.dados.unidades.find(x => x.id === el.dataset.id); toast(lsFlash(u, el.dataset.k) ? 'Virou flashcard (aba Revisar › Flashcards)' : 'Esse artigo já é um flashcard', 'azul'); save('flash'); },
-  'ls-flash-todos': el => { const u = LS.dados.unidades.find(x => x.id === el.dataset.id); let n = 0; lsExpande(u).forEach(k => { if (lsFlash(u, k)) n++; }); save('flash'); toast(n + ' artigos viraram flashcards', 'azul'); },
+  'ls-flash': el => { const u = lsAchaU(el.dataset.id); toast(lsFlash(u, el.dataset.k) ? 'Virou flashcard (aba Revisar › Flashcards)' : 'Esse artigo já é um flashcard', 'azul'); save('flash'); },
+  'ls-flash-todos': el => { const u = lsAchaU(el.dataset.id); let n = 0; lsExpande(u).forEach(k => { if (lsFlash(u, k)) n++; }); save('flash'); toast(n + ' artigos viraram flashcards', 'azul'); },
   'ls-questoes': el => { QZ.view = 'home'; QZ.m = el.dataset.m; QZ.tema = ''; QZ.txt = el.dataset.q || ''; QZ.achadas = null; irPara('questoes'); setTimeout(() => qBusca(true), 60); },
-  'ls-art': el => { const lei = el.dataset.lei, k = el.dataset.k; const u = LS.dados && LS.dados.unidades.find(x => x.lei === lei && lsExpande(x).includes(k)); if (u) { LSU.unid = u.id; irPara('leiseca'); setTimeout(() => { const e = document.getElementById('art-' + k); if (e) e.scrollIntoView({ block: 'start' }); }, 300); } else toast('Esse artigo não faz parte do recorte do edital do TJSP.', 'azul'); }
+  'ls-art': el => { const lei = el.dataset.lei, k = el.dataset.k; const us = P.ativo === 'anpd' ? [...lsUnidades('', 'anpd'), ...lsUnidades('', 'tjsp')] : lsTodas(); const u = us.find(x => x.lei === lei && lsExpande(x).includes(k)); if (u) { LSU.unid = u.id; irPara('leiseca'); setTimeout(() => { const e = document.getElementById('art-' + k); if (e) e.scrollIntoView({ block: 'start' }); }, 300); } else toast('Esse artigo não faz parte do recorte dos editais do TJSP e da ANPD.', 'azul'); }
 };
 Object.assign(A, A_LS);
 
 /* ---------- ritmo de leitura e projeção de término (artigos do edital) ---------- */
 // P.lsLog = { 'AAAA-MM-DD': artigos marcados como lidos no dia (líquido) }. Começa a contar na v3.7.5: não há data das leituras anteriores.
-const lsTotLidos = () => LS.dados ? LS.dados.unidades.reduce((a, u) => a + lsProg(u).f, 0) : 0;
-['ls-lido', 'ls-todos', 'bib-lido'].forEach(k => { const o = A[k]; A[k] = (el, ev) => { const a = lsTotLidos(); o(el, ev); const d = lsTotLidos() - a; if (d) { const L = P.lsLog = P.lsLog || {}; L[hoje()] = (L[hoje()] || 0) + d; save('plano'); } }; });
-function lsRitmo(tot) {
-  const L = P.lsLog || {}, dias = Object.keys(L).sort(), hj = hoje();
-  if (dias.length) {
-    const ini = dias[0], span = Math.max(1, difDias(hj, ini) + 1), jan = Math.min(span, 14);
-    const lim = addDias(hj, -(jan - 1)); const soma = dias.filter(d => d >= lim).reduce((a, d) => a + L[d], 0);
-    if (span >= 3) return { r: Math.max(0, soma / jan), base: `últimos ${jan} dias (${soma} artigos)`, est: false };
+const lsTotLidos = ed => lsUnidades('', ed).reduce((a, u) => a + lsProg(u).f, 0);
+// P.lsLog (TJSP) e P.lsLogA (ANPD): artigos do edital marcados no dia. Um artigo dos dois editais conta nos dois.
+['ls-lido', 'ls-todos', 'bib-lido'].forEach(k => { const o = A[k]; A[k] = (el, ev) => { const a = lsTotLidos('tjsp'), b = lsTotLidos('anpd'); o(el, ev); _lsIdx.sig = ''; const da = lsTotLidos('tjsp') - a, db = lsTotLidos('anpd') - b; [[da, 'lsLog'], [db, 'lsLogA']].forEach(([d, c]) => { if (d) { const L = P[c] = P[c] || {}; L[hoje()] = (L[hoje()] || 0) + d; } }); if (da || db) save('plano'); }; });
+// início da contagem do ritmo e do gráfico (antes disso, o log é ignorado). Editável no card da projeção.
+const LS_INI_PAD = '2026-12-03';
+const lsIni = ed => ((P.cfg && P.cfg.lsIni) || {})[ed] || LS_INI_PAD;
+const lsLogDe = ed => (ed === 'anpd' ? P.lsLogA : P.lsLog) || {};
+function lsRitmo(tot, ed) {
+  const ini = lsIni(ed), L = lsLogDe(ed), hj = hoje(), dias = Object.keys(L).filter(d => d >= ini && d <= hj).sort();
+  const span = Math.max(1, difDias(hj, ini) + 1);
+  if (dias.length && span >= 3) {
+    const jan = Math.min(span, 14), lim = addDias(hj, -(jan - 1)), soma = dias.filter(d => d >= lim).reduce((a, d) => a + L[d], 0);
+    return { r: Math.max(0, soma / jan), base: jan < 14 ? `desde ${fmtData(ini)}: ${soma} artigos em ${jan} dias` : `últimos 14 dias (${soma} artigos)`, est: false };
   }
-  const prim = (SES || []).map(x => x.data).filter(Boolean).sort()[0];
-  if (prim && tot.f) { const span = Math.max(1, difDias(hj, prim) + 1); return { r: tot.f / span, base: `média desde o 1º registro de estudo (${fmtData(prim)}): ${tot.f} artigos em ${span} dias`, est: true }; }
+  const prim = (SES || []).map(x => x.data).filter(d => d && d >= ini).sort()[0];
+  if (prim && tot.f) { const sp = Math.max(1, difDias(hj, prim) + 1); return { r: tot.f / sp, base: `média desde o 1º registro de estudo a partir de ${fmtData(ini)} (${fmtData(prim)}): ${tot.f} artigos em ${sp} dias`, est: true }; }
   return null;
 }
-function lsProjecao(tot) {
+document.addEventListener('change', e => { const ed = e.target.dataset && e.target.dataset.lsini; if (!ed) return; const v = e.target.value; if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return; P.cfg = P.cfg || {}; P.cfg.lsIni = Object.assign({}, P.cfg.lsIni, { [ed]: v }); save('plano'); const y = window.scrollY; render(); window.scrollTo(0, y); });
+const lsIniCampo = ed => `<label class="small row" style="gap:6px;margin-top:6px;align-items:center">Contar o ritmo a partir de <input type="date" data-lsini="${ed}" value="${lsIni(ed)}" style="width:auto"></label>`;
+function lsProjecao(tot, ed) {
+  ed = ed === 'anpd' ? 'anpd' : 'tjsp';
   const falta = tot.n - tot.f; if (!falta) return '<div class="hint small" style="margin-top:10px">Todos os artigos do edital marcados como lidos.</div>';
-  const rt = lsRitmo(tot); let m = null; try { const E = P.ativo === 'tjsp' ? P.edital : (P.concursos && P.concursos.tjsp ? P.concursos.tjsp.edital : null); m = E && (E.marcos || []).filter(x => x.data && x.data >= hoje() && /prova|objetiva/i.test(x.nome)).sort((a, b) => a.data < b.data ? -1 : 1)[0]; } catch (e) { }
+  const rt = lsRitmo(tot, ed); let m = null; try { const E = P.ativo === ed ? P.edital : (P.concursos && P.concursos[ed] ? P.concursos[ed].edital : null); m = E && (E.marcos || []).filter(x => x.data && x.data >= hoje() && /prova|objetiva/i.test(x.nome)).sort((a, b) => a.data < b.data ? -1 : 1)[0]; } catch (e) { }
   const prova = m ? m.data : null, diasProva = prova ? difDias(prova, hoje()) : null;
   const precisa = diasProva > 0 ? falta / diasProva : null;
-  if (!rt || rt.r <= 0) return `<div class="card" style="margin-top:10px"><div class="label">Projeção de término</div><p class="small" style="margin:4px 0 0">Ainda sem ritmo medido. Marque artigos como lidos por alguns dias e a data prevista aparece aqui.${precisa ? ` Para terminar até a prova (${fmtData(prova)}), são <b>${Math.ceil(precisa)}</b> artigos/dia.` : ''}</p></div>`;
+  if (!rt || rt.r <= 0) return `<div class="card" style="margin-top:10px"><div class="label">Projeção de término</div><p class="small" style="margin:4px 0 0">Ainda sem ritmo medido. Marque artigos como lidos por alguns dias e a data prevista aparece aqui.${precisa ? ` Para terminar até a prova (${fmtData(prova)}), são <b>${Math.ceil(precisa)}</b> artigos/dia.` : ''}</p>${lsIniCampo(ed)}</div>`;
   const nd = Math.ceil(falta / rt.r), fim = addDias(hoje(), nd), atrasa = prova && fim > prova;
   // gráfico: artigos restantes no tempo (realizado pelo log + projeção linear)
-  const L = P.lsLog || {}, dias = Object.keys(L).sort();
-  let rest = falta; const pts = []; // reconstrói o passado a partir do log
+  const ini = lsIni(ed), L = lsLogDe(ed), dias = Object.keys(L).filter(d => d >= ini && d <= hoje()).sort();
+  let rest = falta; const pts = []; // reconstrói o passado a partir do log, só desde a data de início
   for (let i = dias.length - 1; i >= 0; i--) { pts.unshift([dias[i], rest]); rest += L[dias[i]]; }
-  if (dias.length) pts.unshift([addDias(dias[0], -1), rest]);
+  if (ini <= hoje()) pts.unshift([ini, rest]);
   if (!pts.length || pts[pts.length - 1][0] !== hoje()) pts.push([hoje(), falta]);
   const x0 = pts[0][0], xEnd = [fim, prova || fim].sort().pop(), W = 320, H = 120, pad = 26;
   const span = Math.max(1, difDias(xEnd, x0)), yMax = Math.max(...pts.map(p => p[1]));
@@ -224,7 +263,7 @@ function lsProjecao(tot) {
   return `<div class="card" style="margin-top:10px"><div class="row between"><div class="label">Projeção de término · no ritmo atual</div><span class="chip ${atrasa ? 'bad' : ''}">${fmtData(fim)}</span></div>
     ${svg}
     <p class="small" style="margin:6px 0 0">Ritmo: <b>${rt.r.toFixed(1).replace('.', ',')}</b> artigos/dia (${esc(rt.base)}). Faltam ${falta} artigos → <b>${nd} dias</b>.${prova ? ` Prova em ${fmtData(prova)} (${diasProva} dias): ${atrasa ? `<b style="color:var(--bad)">no ritmo atual não termina antes</b>; precisa de ${Math.ceil(precisa)} artigos/dia.` : `termina ${difDias(prova, fim)} dias antes.`}` : ''}</p>
-    ${rt.est ? '<p class="small muted" style="margin:4px 0 0">Estimativa provisória: o app só passou a registrar a data de cada leitura agora. Em 3 dias de uso, a conta passa a usar o seu ritmo real dos últimos 14 dias.</p>' : ''}</div>`;
+    ${rt.est ? '<p class="small muted" style="margin:4px 0 0">Estimativa provisória: o app só passou a registrar a data de cada leitura agora. Em 3 dias de uso, a conta passa a usar o seu ritmo real dos últimos 14 dias.</p>' : ''}${lsIniCampo(ed)}</div>`;
 }
 
 /* ---------- "O que diz o artigo" nas explicações das questões ---------- */

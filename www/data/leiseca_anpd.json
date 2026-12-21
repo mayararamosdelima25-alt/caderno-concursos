@@ -1,0 +1,1363 @@
+{
+"unidades": [
+{
+"id": "an01",
+"disc": "lgpd",
+"lei": "CF",
+"titulo": "Proteção de dados como direito fundamental (art. 5º, LXXIX)",
+"arts": [
+5
+],
+"resumo": "No art. 5º, o que o edital cobra é o **inciso LXXIX** (EC 115/2022): \"é assegurado, nos termos da lei, o direito à proteção dos dados pessoais, inclusive nos meios digitais\". A mesma EC incluiu a competência da União para organizar e fiscalizar a proteção de dados (art. 21, XXVI) e a competência privativa para legislar sobre o tema (art. 22, XXX), que estão na unidade da Organização do Estado."
+},
+{
+"id": "an02",
+"disc": "lgpd",
+"lei": "LGPD",
+"titulo": "LGPD · Disposições preliminares",
+"arts": [
+[
+1,
+6
+]
+],
+"resumo": ""
+},
+{
+"id": "an03",
+"disc": "lgpd",
+"lei": "LGPD",
+"titulo": "LGPD · Do tratamento de dados pessoais",
+"arts": [
+[
+7,
+16
+]
+],
+"resumo": ""
+},
+{
+"id": "an04",
+"disc": "lgpd",
+"lei": "LGPD",
+"titulo": "LGPD · Dos direitos do titular",
+"arts": [
+[
+17,
+22
+]
+],
+"resumo": ""
+},
+{
+"id": "an05",
+"disc": "lgpd",
+"lei": "LGPD",
+"titulo": "LGPD · Do tratamento de dados pessoais pelo poder público",
+"arts": [
+[
+23,
+32
+]
+],
+"resumo": ""
+},
+{
+"id": "an06",
+"disc": "lgpd",
+"lei": "LGPD",
+"titulo": "LGPD · Da transferência internacional de dados",
+"arts": [
+[
+33,
+36
+]
+],
+"resumo": ""
+},
+{
+"id": "an07",
+"disc": "lgpd",
+"lei": "LGPD",
+"titulo": "LGPD · Dos agentes de tratamento de dados pessoais",
+"arts": [
+[
+37,
+45
+]
+],
+"resumo": ""
+},
+{
+"id": "an08",
+"disc": "lgpd",
+"lei": "LGPD",
+"titulo": "LGPD · Da segurança e das boas práticas",
+"arts": [
+[
+46,
+51
+]
+],
+"resumo": ""
+},
+{
+"id": "an09",
+"disc": "lgpd",
+"lei": "LGPD",
+"titulo": "LGPD · Da fiscalização",
+"arts": [
+[
+52,
+54
+]
+],
+"resumo": ""
+},
+{
+"id": "an10",
+"disc": "lgpd",
+"lei": "LGPD",
+"titulo": "LGPD · Da Autoridade Nacional de Proteção de Dados",
+"arts": [
+[
+55,
+59
+]
+],
+"resumo": ""
+},
+{
+"id": "an11",
+"disc": "lgpd",
+"lei": "LGPD",
+"titulo": "LGPD · Disposições finais e transitórias",
+"arts": [
+[
+60,
+65
+]
+],
+"resumo": ""
+},
+{
+"id": "an12",
+"disc": "lgpd",
+"lei": "RES18",
+"titulo": "Resolução CD/ANPD nº 18/2024 · encarregado pelo tratamento de dados",
+"arts": [],
+"resumo": "Texto literal ainda não está no app: leia no site oficial (gov.br/anpd › Legislação › Resoluções). Marque a unidade como estudada quando terminar."
+},
+{
+"id": "an13",
+"disc": "lgpd",
+"lei": "L15211",
+"titulo": "Lei 15.211/2025 (ECA Digital) e Decreto 12.880/2026",
+"arts": [],
+"resumo": "Texto literal ainda não está no app: leia no site oficial (planalto.gov.br). Marque a unidade como estudada quando terminar."
+},
+{
+"id": "an14",
+"disc": "lgpd",
+"lei": "L12965",
+"titulo": "Marco Civil · Disposições preliminares; Dos direitos e garantias dos usuários",
+"arts": [
+[
+1,
+8
+]
+],
+"resumo": ""
+},
+{
+"id": "an15",
+"disc": "lgpd",
+"lei": "L12965",
+"titulo": "Marco Civil · Da provisão de conexão e de aplicações de internet",
+"arts": [
+[
+9,
+23
+]
+],
+"resumo": ""
+},
+{
+"id": "an16",
+"disc": "lgpd",
+"lei": "L12965",
+"titulo": "Marco Civil · Da atuação do poder público",
+"arts": [
+[
+24,
+28
+]
+],
+"resumo": ""
+},
+{
+"id": "an17",
+"disc": "lgpd",
+"lei": "L12965",
+"titulo": "Marco Civil · Disposições finais",
+"arts": [
+[
+29,
+32
+]
+],
+"resumo": ""
+},
+{
+"id": "an18",
+"disc": "lgpd",
+"lei": "D12975",
+"titulo": "Decretos 12.975/2026 e 12.976/2026 (Marco Civil)",
+"arts": [],
+"resumo": "Texto literal ainda não está no app: leia no site oficial (planalto.gov.br). Marque a unidade como estudada quando terminar."
+},
+{
+"id": "an19",
+"disc": "lgpd",
+"lei": "RES36",
+"titulo": "Resolução CD/ANPD nº 36/2026 · Regimento Interno da ANPD",
+"arts": [],
+"resumo": "Texto literal ainda não está no app: leia no site oficial (gov.br/anpd › Legislação › Resoluções). Marque a unidade como estudada quando terminar."
+},
+{
+"id": "an20",
+"disc": "etica",
+"lei": "D1171",
+"titulo": "Decreto 1.171/1994 · Código de Ética do Servidor Federal",
+"arts": [],
+"resumo": "Texto literal ainda não está no app: leia no site oficial (planalto.gov.br). Marque a unidade como estudada quando terminar."
+},
+{
+"id": "an21",
+"disc": "etica",
+"lei": "L8112",
+"titulo": "Lei 8.112 · deveres e proibições (arts. 116 e 117)",
+"arts": [
+[
+116,
+117
+]
+],
+"resumo": "Item 2 de Ética: deveres profissionais. Os demais artigos da Lei 8.112 estão em Direito Administrativo."
+},
+{
+"id": "an22",
+"disc": "etica",
+"lei": "L12813",
+"titulo": "Lei 12.813/2013 · conflito de interesses (arts. 3º a 5º, 8º e 10)",
+"arts": [],
+"resumo": "Texto literal ainda não está no app: leia no site oficial (planalto.gov.br). Marque a unidade como estudada quando terminar."
+},
+{
+"id": "an23",
+"disc": "etica",
+"lei": "L9784",
+"titulo": "Lei 9.784 · impedimento e suspeição (arts. 18 a 21)",
+"arts": [
+[
+18,
+21
+]
+],
+"resumo": "Item 3.2 de Ética. O resto da Lei 9.784 está em Direito Administrativo."
+},
+{
+"id": "an24",
+"disc": "reg",
+"lei": "L13848",
+"titulo": "Agências Reguladoras · Disposições preliminares",
+"arts": [
+[
+1,
+3
+]
+],
+"resumo": ""
+},
+{
+"id": "an25",
+"disc": "reg",
+"lei": "L13848",
+"titulo": "Agências Reguladoras · Do processo decisório das agências reguladoras",
+"arts": [
+[
+4,
+13
+]
+],
+"resumo": ""
+},
+{
+"id": "an26",
+"disc": "reg",
+"lei": "L13848",
+"titulo": "Agências Reguladoras · Da prestação de contas e do controle social",
+"arts": [
+[
+14,
+24
+]
+],
+"resumo": ""
+},
+{
+"id": "an27",
+"disc": "reg",
+"lei": "L13848",
+"titulo": "Agências Reguladoras · Da interação entre as agências reguladoras e os órgãos de defesa da concorrência; Da articulação entre agências reguladoras",
+"arts": [
+[
+25,
+30
+]
+],
+"resumo": ""
+},
+{
+"id": "an28",
+"disc": "reg",
+"lei": "L13848",
+"titulo": "Agências Reguladoras · Da articulação das agências reguladoras com os órgãos de defesa do consumidor e do meio ambiente; Da interação operacional entre as agências reguladoras federais e as agências reguladoras ou os órgãos de regulação estaduais, distritais e municipais",
+"arts": [
+[
+31,
+35
+]
+],
+"resumo": ""
+},
+{
+"id": "an29",
+"disc": "reg",
+"lei": "L13848",
+"titulo": "Agências Reguladoras · Disposições finais e transitórias",
+"arts": [
+[
+36,
+53
+]
+],
+"resumo": ""
+},
+{
+"id": "an30",
+"disc": "reg",
+"lei": "LINDB2030",
+"titulo": "LINDB · arts. 20 a 30 (segurança jurídica na aplicação do direito público)",
+"arts": [],
+"resumo": "O PDF da LINDB que está no app vai só até o art. 19. Texto literal ainda não está no app: leia no site oficial (planalto.gov.br). Marque a unidade como estudada quando terminar."
+},
+{
+"id": "an31",
+"disc": "reg",
+"lei": "L13874",
+"titulo": "Lei 13.874/2019 · Liberdade Econômica",
+"arts": [],
+"resumo": "Texto literal ainda não está no app: leia no site oficial (planalto.gov.br). Marque a unidade como estudada quando terminar."
+},
+{
+"id": "an32",
+"disc": "adm",
+"lei": "L8112",
+"titulo": "Lei 8.112 · Disposições preliminares",
+"arts": [
+[
+1,
+4
+]
+],
+"resumo": ""
+},
+{
+"id": "an33",
+"disc": "adm",
+"lei": "L8112",
+"titulo": "Lei 8.112 · Do provimento",
+"arts": [
+[
+5,
+32
+]
+],
+"resumo": ""
+},
+{
+"id": "an34",
+"disc": "adm",
+"lei": "L8112",
+"titulo": "Lei 8.112 · Da vacância; Da remoção e da redistribuição; Da substituição",
+"arts": [
+[
+33,
+39
+]
+],
+"resumo": ""
+},
+{
+"id": "an35",
+"disc": "adm",
+"lei": "L8112",
+"titulo": "Lei 8.112 · Do vencimento e da remuneração",
+"arts": [
+[
+40,
+48
+]
+],
+"resumo": ""
+},
+{
+"id": "an36",
+"disc": "adm",
+"lei": "L8112",
+"titulo": "Lei 8.112 · Das vantagens",
+"arts": [
+[
+49,
+"76-A"
+]
+],
+"resumo": ""
+},
+{
+"id": "an37",
+"disc": "adm",
+"lei": "L8112",
+"titulo": "Lei 8.112 · Das férias",
+"arts": [
+[
+77,
+80
+]
+],
+"resumo": ""
+},
+{
+"id": "an38",
+"disc": "adm",
+"lei": "L8112",
+"titulo": "Lei 8.112 · Das licenças",
+"arts": [
+[
+81,
+92
+]
+],
+"resumo": ""
+},
+{
+"id": "an39",
+"disc": "adm",
+"lei": "L8112",
+"titulo": "Lei 8.112 · Dos afastamentos; Das concessões",
+"arts": [
+[
+93,
+99
+]
+],
+"resumo": ""
+},
+{
+"id": "an40",
+"disc": "adm",
+"lei": "L8112",
+"titulo": "Lei 8.112 · Do tempo de serviço",
+"arts": [
+[
+100,
+103
+]
+],
+"resumo": ""
+},
+{
+"id": "an41",
+"disc": "adm",
+"lei": "L8112",
+"titulo": "Lei 8.112 · Do direito de petição",
+"arts": [
+[
+104,
+115
+]
+],
+"resumo": ""
+},
+{
+"id": "an42",
+"disc": "adm",
+"lei": "L8112",
+"titulo": "Lei 8.112 · Do regime disciplinar",
+"arts": [
+[
+118,
+142
+]
+],
+"resumo": ""
+},
+{
+"id": "an43",
+"disc": "adm",
+"lei": "L8112",
+"titulo": "Lei 8.112 · PAD: disposições gerais e afastamento preventivo",
+"arts": [
+[
+143,
+147
+]
+],
+"resumo": ""
+},
+{
+"id": "an44",
+"disc": "adm",
+"lei": "L8112",
+"titulo": "Lei 8.112 · PAD: processo disciplinar",
+"arts": [
+[
+148,
+182
+]
+],
+"resumo": ""
+},
+{
+"id": "an45",
+"disc": "adm",
+"lei": "L8112",
+"titulo": "Lei 8.112 · Seguridade social: disposições gerais",
+"arts": [
+[
+183,
+185
+]
+],
+"resumo": ""
+},
+{
+"id": "an46",
+"disc": "adm",
+"lei": "L8112",
+"titulo": "Lei 8.112 · Seguridade social: benefícios",
+"arts": [
+[
+186,
+229
+]
+],
+"resumo": ""
+},
+{
+"id": "an47",
+"disc": "adm",
+"lei": "L8112",
+"titulo": "Lei 8.112 · Da assistência à saúde; Do custeio; Da contratação temporária (Título VII)",
+"arts": [
+[
+230,
+235
+]
+],
+"resumo": ""
+},
+{
+"id": "an48",
+"disc": "adm",
+"lei": "L8112",
+"titulo": "Lei 8.112 · Disposições gerais (Título VIII)",
+"arts": [
+[
+236,
+242
+]
+],
+"resumo": ""
+},
+{
+"id": "an49",
+"disc": "adm",
+"lei": "L8112",
+"titulo": "Lei 8.112 · Disposições transitórias e finais",
+"arts": [
+[
+243,
+253
+]
+],
+"resumo": ""
+},
+{
+"id": "an50",
+"disc": "adm",
+"lei": "L8429",
+"titulo": "Improbidade · Das disposições gerais",
+"arts": [
+[
+1,
+3
+],
+[
+7,
+"8-A"
+]
+],
+"resumo": ""
+},
+{
+"id": "an51",
+"disc": "adm",
+"lei": "L8429",
+"titulo": "Improbidade · Dos atos de improbidade administrativa; Das penas; Da declaração de bens",
+"arts": [
+[
+9,
+13
+]
+],
+"resumo": ""
+},
+{
+"id": "an52",
+"disc": "adm",
+"lei": "L8429",
+"titulo": "Improbidade · Do procedimento administrativo e do processo judicial",
+"arts": [
+[
+14,
+"18-A"
+]
+],
+"resumo": ""
+},
+{
+"id": "an53",
+"disc": "adm",
+"lei": "L8429",
+"titulo": "Improbidade · Das disposições penais",
+"arts": [
+[
+19,
+22
+]
+],
+"resumo": ""
+},
+{
+"id": "an54",
+"disc": "adm",
+"lei": "L8429",
+"titulo": "Improbidade · Da prescrição; Das disposições finais",
+"arts": [
+[
+23,
+25
+]
+],
+"resumo": ""
+},
+{
+"id": "an55",
+"disc": "adm",
+"lei": "L9784",
+"titulo": "Lei 9.784 · Disposições gerais",
+"arts": [
+[
+1,
+4
+]
+],
+"resumo": ""
+},
+{
+"id": "an56",
+"disc": "adm",
+"lei": "L9784",
+"titulo": "Lei 9.784 · Do início do processo; Dos interessados",
+"arts": [
+[
+5,
+10
+]
+],
+"resumo": ""
+},
+{
+"id": "an57",
+"disc": "adm",
+"lei": "L9784",
+"titulo": "Lei 9.784 · Da competência",
+"arts": [
+[
+11,
+17
+]
+],
+"resumo": ""
+},
+{
+"id": "an58",
+"disc": "adm",
+"lei": "L9784",
+"titulo": "Lei 9.784 · Da forma, tempo e lugar dos atos do processo",
+"arts": [
+[
+22,
+25
+]
+],
+"resumo": ""
+},
+{
+"id": "an59",
+"disc": "adm",
+"lei": "L9784",
+"titulo": "Lei 9.784 · Da comunicação dos atos",
+"arts": [
+[
+26,
+28
+]
+],
+"resumo": ""
+},
+{
+"id": "an60",
+"disc": "adm",
+"lei": "L9784",
+"titulo": "Lei 9.784 · Da instrução; Do dever de decidir",
+"arts": [
+[
+29,
+49
+]
+],
+"resumo": ""
+},
+{
+"id": "an61",
+"disc": "adm",
+"lei": "L9784",
+"titulo": "Lei 9.784 · Da decisão coordenada; Da motivação; Da desistência e outros casos de extinção do processo",
+"arts": [
+"49-A",
+[
+50,
+52
+]
+],
+"resumo": ""
+},
+{
+"id": "an62",
+"disc": "adm",
+"lei": "L9784",
+"titulo": "Lei 9.784 · Da anulação, revogação e convalidação",
+"arts": [
+[
+53,
+55
+]
+],
+"resumo": ""
+},
+{
+"id": "an63",
+"disc": "adm",
+"lei": "L9784",
+"titulo": "Lei 9.784 · Do recurso administrativo e da revisão; Dos prazos; Das sanções",
+"arts": [
+[
+56,
+68
+]
+],
+"resumo": ""
+},
+{
+"id": "an64",
+"disc": "adm",
+"lei": "L9784",
+"titulo": "Lei 9.784 · Das disposições finais",
+"arts": [
+[
+69,
+70
+]
+],
+"resumo": ""
+},
+{
+"id": "an65",
+"disc": "adm",
+"lei": "L12527",
+"titulo": "LAI · Disposições gerais",
+"arts": [
+[
+1,
+5
+]
+],
+"resumo": ""
+},
+{
+"id": "an66",
+"disc": "adm",
+"lei": "L12527",
+"titulo": "LAI · Do acesso a informações e da sua divulgação",
+"arts": [
+[
+6,
+9
+]
+],
+"resumo": ""
+},
+{
+"id": "an67",
+"disc": "adm",
+"lei": "L12527",
+"titulo": "LAI · Do procedimento de acesso à informação",
+"arts": [
+[
+10,
+20
+]
+],
+"resumo": ""
+},
+{
+"id": "an68",
+"disc": "adm",
+"lei": "L12527",
+"titulo": "LAI · Das restrições de acesso à informação",
+"arts": [
+[
+21,
+31
+]
+],
+"resumo": ""
+},
+{
+"id": "an69",
+"disc": "adm",
+"lei": "L12527",
+"titulo": "LAI · Das responsabilidades",
+"arts": [
+[
+32,
+34
+]
+],
+"resumo": ""
+},
+{
+"id": "an70",
+"disc": "adm",
+"lei": "L12527",
+"titulo": "LAI · Disposições finais e transitórias",
+"arts": [
+[
+35,
+47
+]
+],
+"resumo": ""
+},
+{
+"id": "an71",
+"disc": "adm",
+"lei": "D7724",
+"titulo": "Decreto 7.724 · Disposições gerais; Da abrangência; Da transparência ativa",
+"arts": [
+[
+1,
+8
+]
+],
+"resumo": ""
+},
+{
+"id": "an72",
+"disc": "adm",
+"lei": "D7724",
+"titulo": "Decreto 7.724 · Da transparência passiva",
+"arts": [
+[
+9,
+24
+]
+],
+"resumo": ""
+},
+{
+"id": "an73",
+"disc": "adm",
+"lei": "D7724",
+"titulo": "Decreto 7.724 · Das informações classificadas em grau de sigilo",
+"arts": [
+[
+25,
+45
+]
+],
+"resumo": ""
+},
+{
+"id": "an74",
+"disc": "adm",
+"lei": "D7724",
+"titulo": "Decreto 7.724 · Da comissão mista de reavaliação de informações classificadas",
+"arts": [
+[
+46,
+54
+]
+],
+"resumo": ""
+},
+{
+"id": "an75",
+"disc": "adm",
+"lei": "D7724",
+"titulo": "Decreto 7.724 · Das informações pessoais; Das entidades privadas sem fins lucrativos; Das responsabilidades",
+"arts": [
+[
+55,
+66
+]
+],
+"resumo": ""
+},
+{
+"id": "an76",
+"disc": "adm",
+"lei": "D7724",
+"titulo": "Decreto 7.724 · Do monitoramento da aplicação da lei",
+"arts": [
+[
+67,
+70
+]
+],
+"resumo": ""
+},
+{
+"id": "an77",
+"disc": "adm",
+"lei": "D7724",
+"titulo": "Decreto 7.724 · Disposições transitórias e finais",
+"arts": [
+[
+71,
+76
+]
+],
+"resumo": ""
+},
+{
+"id": "an78",
+"disc": "adm",
+"lei": "D7845",
+"titulo": "Decreto 7.845/2012 · informação classificada",
+"arts": [],
+"resumo": "Texto literal ainda não está no app: leia no site oficial (planalto.gov.br). Marque a unidade como estudada quando terminar."
+},
+{
+"id": "an79",
+"disc": "adm",
+"lei": "L9986",
+"titulo": "Lei 9.986/2000 · dirigentes das agências reguladoras",
+"arts": [],
+"resumo": "Texto literal ainda não está no app: leia no site oficial (planalto.gov.br). Marque a unidade como estudada quando terminar."
+},
+{
+"id": "an80",
+"disc": "const",
+"lei": "CF",
+"titulo": "Organização político-administrativa e União (arts. 18 a 21)",
+"arts": [
+[
+18,
+21
+]
+],
+"resumo": ""
+},
+{
+"id": "an81",
+"disc": "const",
+"lei": "CF",
+"titulo": "Competências da União: legislativas e comuns (arts. 22 a 24)",
+"arts": [
+[
+22,
+24
+]
+],
+"resumo": ""
+},
+{
+"id": "an82",
+"disc": "const",
+"lei": "CF",
+"titulo": "Administração pública: disposições gerais (art. 37 e 38)",
+"arts": [
+[
+37,
+38
+]
+],
+"resumo": ""
+},
+{
+"id": "an83",
+"disc": "const",
+"lei": "CF",
+"titulo": "Servidores públicos (arts. 39 a 41)",
+"arts": [
+[
+39,
+41
+]
+],
+"resumo": ""
+},
+{
+"id": "an84",
+"disc": "const",
+"lei": "L15352",
+"titulo": "Lei 15.352/2026 · carreira e estrutura da ANPD",
+"arts": [],
+"resumo": "Texto literal ainda não está no app: leia no site oficial (planalto.gov.br). Marque a unidade como estudada quando terminar."
+},
+{
+"id": "an85",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Disposições preliminares, princípios e definições",
+"arts": [
+[
+1,
+6
+]
+],
+"resumo": ""
+},
+{
+"id": "an86",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Dos agentes públicos",
+"arts": [
+[
+7,
+10
+]
+],
+"resumo": ""
+},
+{
+"id": "an87",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Do processo licitatório",
+"arts": [
+[
+11,
+17
+]
+],
+"resumo": ""
+},
+{
+"id": "an88",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Da instrução do processo licitatório",
+"arts": [
+[
+18,
+27
+]
+],
+"resumo": ""
+},
+{
+"id": "an89",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Das modalidades de licitação",
+"arts": [
+[
+28,
+32
+]
+],
+"resumo": ""
+},
+{
+"id": "an90",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Dos critérios de julgamento",
+"arts": [
+[
+33,
+39
+]
+],
+"resumo": ""
+},
+{
+"id": "an91",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Disposições setoriais; Da divulgação do edital de licitação",
+"arts": [
+[
+40,
+54
+]
+],
+"resumo": ""
+},
+{
+"id": "an92",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Da apresentação de propostas e lances; Do julgamento",
+"arts": [
+[
+55,
+61
+]
+],
+"resumo": ""
+},
+{
+"id": "an93",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Da habilitação; Do encerramento da licitação",
+"arts": [
+[
+62,
+71
+]
+],
+"resumo": ""
+},
+{
+"id": "an94",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Da contratação direta; Das alienações",
+"arts": [
+[
+72,
+77
+]
+],
+"resumo": ""
+},
+{
+"id": "an95",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Dos instrumentos auxiliares",
+"arts": [
+[
+78,
+88
+]
+],
+"resumo": ""
+},
+{
+"id": "an96",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Da formalização dos contratos",
+"arts": [
+[
+89,
+95
+]
+],
+"resumo": ""
+},
+{
+"id": "an97",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Das garantias; Da alocação de riscos; Das prerrogativas da administração",
+"arts": [
+[
+96,
+104
+]
+],
+"resumo": ""
+},
+{
+"id": "an98",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Da duração dos contratos",
+"arts": [
+[
+105,
+114
+]
+],
+"resumo": ""
+},
+{
+"id": "an99",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Da execução dos contratos",
+"arts": [
+[
+115,
+123
+]
+],
+"resumo": ""
+},
+{
+"id": "an100",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Da alteração dos contratos e dos preços; Das hipóteses de extinção dos contratos; Do recebimento do objeto do contrato",
+"arts": [
+[
+124,
+140
+]
+],
+"resumo": ""
+},
+{
+"id": "an101",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Dos pagamentos",
+"arts": [
+[
+141,
+146
+]
+],
+"resumo": ""
+},
+{
+"id": "an102",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Da nulidade dos contratos",
+"arts": [
+[
+147,
+150
+]
+],
+"resumo": ""
+},
+{
+"id": "an103",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Dos meios alternativos de resolução de controvérsias",
+"arts": [
+[
+151,
+154
+]
+],
+"resumo": ""
+},
+{
+"id": "an104",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Das infrações e sanções administrativas",
+"arts": [
+[
+155,
+163
+]
+],
+"resumo": ""
+},
+{
+"id": "an105",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Das impugnações, dos pedidos de esclarecimento e dos recursos",
+"arts": [
+[
+164,
+168
+]
+],
+"resumo": ""
+},
+{
+"id": "an106",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Do controle das contratações; Do portal nacional de contratações públicas (pncp)",
+"arts": [
+[
+169,
+176
+]
+],
+"resumo": ""
+},
+{
+"id": "an107",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Das alterações legislativas",
+"arts": [
+[
+177,
+180
+]
+],
+"resumo": ""
+},
+{
+"id": "an108",
+"disc": "gespub",
+"lei": "L14133",
+"titulo": "Lei 14.133 · Disposições transitórias e finais",
+"arts": [
+[
+181,
+194
+]
+],
+"resumo": ""
+},
+{
+"id": "an109",
+"disc": "polpub",
+"lei": "L14129",
+"titulo": "Lei 14.129/2021 · Governo Digital",
+"arts": [],
+"resumo": "Texto literal ainda não está no app: leia no site oficial (planalto.gov.br). Marque a unidade como estudada quando terminar."
+}
+]
+}
