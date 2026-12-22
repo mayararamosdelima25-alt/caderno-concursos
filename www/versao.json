@@ -1,1 +1,5 @@
-{"versao": "3.7.8", "apk": "https://github.com/mayararamosdelima25-alt/caderno-concursos/releases/download/app-latest/caderno-concursos.apk", "notas": "Lei seca: nova aba Edital ANPD, no mesmo formato do Edital TJSP (unidades por capítulo, progresso por matéria e projeção até a prova de 18/04/2027). Artigos que estão nos dois editais contam nos dois. A projeção de término agora começa a contar em 03/12/2026 (a data é editável no próprio card) e ignora as leituras anteriores."}
+{
+  "versao": "3.8.0",
+  "apk": "https://github.com/mayararamosdelima25-alt/caderno-concursos/releases/download/app-latest/caderno-concursos.apk",
+  "notas": "Plano ANPD refeito a partir da sua apostila: 800 subitens, de 23/12 a 11/03, com o último mês para revisão e questões (Plano do TJSP intacto). Edital ANPD em blocos e subitens, ligado ao Plano. 462 perguntas de compreensão feitas pela IA, marcadas como tal. Novo motivo de erro \"Exceção à regra geral\". Criação de baralhos novos nos flashcards."
+}

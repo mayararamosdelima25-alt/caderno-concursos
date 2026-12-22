@@ -131,6 +131,6 @@ const APPLY = {
   discursiva: d => { if (d && Array.isArray(d.tentativas)) DS = Object.assign({ casos: [] }, d); }
 };
 
-const QPFX = ['oab', 'anp', 'fcc', 'dir', 'ver', 'ceb', 'mat', 'ves', 'trf', 'por', 'dec', 'dal', 'tqi', 'fab', 'fsj', 'pcs', 'fgv', 'pgd', 'agr', 'dic', 'peg', 'vei', 'iad', 'nll', 'prf', 'ins', 'vun', 'vpp', 'aul', 'jos', 'rfa', 'rfb', 'sre', 'eqv', 'dfp', 'nbt', 'ex1', 'apr', 'dpd', 'pgf', 'pcd'], QST = {};
+const QPFX = ['oab', 'anp', 'fcc', 'dir', 'ver', 'ceb', 'mat', 'ves', 'trf', 'por', 'dec', 'dal', 'tqi', 'fab', 'fsj', 'pcs', 'fgv', 'pgd', 'agr', 'dic', 'peg', 'vei', 'iad', 'nll', 'prf', 'ins', 'vun', 'vpp', 'aul', 'jos', 'rfa', 'rfb', 'sre', 'eqv', 'dfp', 'nbt', 'ex1', 'apr', 'dpd', 'pgf', 'pcd', 'iac'], QST = {};
 QPFX.forEach(p => { QST[p] = {}; DOCS['qs_' + p] = () => ({ d: QST[p] }); APPLY['qs_' + p] = d => { if (d && d.d && typeof d.d === 'object') QST[p] = d.d; }; });
 

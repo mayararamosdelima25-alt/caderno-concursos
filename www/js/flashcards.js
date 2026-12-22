@@ -63,8 +63,9 @@ function fcProximoCartao(deck) {
   if (f.learn.length) return f.learn[0]; // aprendendo, ainda não venceu: mostra antes, como o Anki faz no fim da fila
   return null;
 }
+const fcNomesDecks = () => [...new Set(FC.cards.map(fcDeck).concat(FC.decks || []))].sort((a, b) => a.localeCompare(b, 'pt'));
 function fcDecks() {
-  const m = {}; FC.cards.forEach(c => { const d = fcDeck(c); (m[d] = m[d] || []).push(c); });
+  const m = {}; (FC.decks || []).forEach(d => { m[d] = []; }); FC.cards.forEach(c => { const d = fcDeck(c); (m[d] = m[d] || []).push(c); });
   return Object.keys(m).sort((a, b) => a.localeCompare(b, 'pt')).map(d => { const f = fcFila(d); return { nome: d, total: m[d].length, novos: f.novos.length, learn: f.learn.length, rev: f.rev.length }; });
 }
 let FS = { view: 'home', deck: '', atual: null, mostra: false, cont: 0, feitos: 0, t0: 0, busca: '', bdeck: '', edit: null, msg: '', base: null };
@@ -97,10 +98,10 @@ RENDER.flashcards = () => {
     <div class="card tile"><div class="label">Retenção (30 dias)</div><div class="big">${ret == null ? '—' : ret + '%'}</div><div class="sub">revisões lembradas · meta 85–90%</div></div>
     <div class="card tile"><div class="label">Cartões</div><div class="big">${tot}</div><div class="sub">${FC.cards.filter(c => c.st === 'review' && c.ivl >= 21).length} maduros (≥21 dias)</div></div>
   </div>
-  <div class="row"><button class="btn primary" data-act="fc-estudar" data-deck="" ${hoje ? '' : 'disabled'}>Estudar todos os baralhos</button><button class="btn" data-act="fc-add">Novo cartão</button><button class="btn" data-act="fc-browse">Ver e editar cartões</button><span class="small muted">${esc(FS.msg)}</span></div>
+  <div class="row"><button class="btn primary" data-act="fc-estudar" data-deck="" ${hoje ? '' : 'disabled'}>Estudar todos os baralhos</button><button class="btn" data-act="fc-add">Novo cartão</button><button class="btn" data-act="fc-deck-novo">Novo baralho</button><button class="btn" data-act="fc-browse">Ver e editar cartões</button><span class="small muted">${esc(FS.msg)}</span></div>
   <div id="fc-form"></div>
   <div class="card"><h3>Baralhos</h3>
-    ${ds.length ? `<div class="scroll-x"><table><thead><tr><th>Baralho</th><th style="text-align:right">Novos</th><th style="text-align:right">Aprend.</th><th style="text-align:right">Revisar</th><th></th></tr></thead><tbody>${ds.map(d => `<tr><td><b>${esc(d.nome)}</b><div class="small muted">${d.total} cartões</div></td><td class="num" style="text-align:right;color:var(--accent)">${d.novos}</td><td class="num" style="text-align:right;color:var(--bad)">${d.learn}</td><td class="num" style="text-align:right;color:var(--good)">${d.rev}</td><td style="text-align:right"><button class="btn sm ${d.novos + d.learn + d.rev ? 'primary' : ''}" data-act="fc-estudar" data-deck="${esc(d.nome)}" ${d.novos + d.learn + d.rev ? '' : 'disabled'}>Estudar</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Nenhum cartão ainda. Comece adicionando um baralho pronto abaixo, crie os seus ou transforme erros do caderno em cartões.</div>'}
+    ${ds.length ? `<div class="scroll-x"><table><thead><tr><th>Baralho</th><th style="text-align:right">Novos</th><th style="text-align:right">Aprend.</th><th style="text-align:right">Revisar</th><th></th></tr></thead><tbody>${ds.map(d => `<tr><td><b>${esc(d.nome)}</b><div class="small muted">${d.total} cartões</div></td><td class="num" style="text-align:right;color:var(--accent)">${d.novos}</td><td class="num" style="text-align:right;color:var(--bad)">${d.learn}</td><td class="num" style="text-align:right;color:var(--good)">${d.rev}</td><td style="text-align:right">${d.total ? `<button class="btn sm ${d.novos + d.learn + d.rev ? 'primary' : ''}" data-act="fc-estudar" data-deck="${esc(d.nome)}" ${d.novos + d.learn + d.rev ? '' : 'disabled'}>Estudar</button>` : `<button class="btn sm primary" data-act="fc-add" data-deck="${esc(d.nome)}">Adicionar cartão</button> <button class="btn sm" data-act="fc-deck-del" data-deck="${esc(d.nome)}">Excluir</button>`}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Nenhum cartão ainda. Comece adicionando um baralho pronto abaixo, crie os seus ou transforme erros do caderno em cartões.</div>'}
   </div>
   <div class="card"><h3>Previsão de revisões, próximos 7 dias</h3>${colunas(prev, { h: 110, num: true })}</div>
   <div class="card stack"><h3>Baralhos prontos</h3><p class="small ink2" style="margin:0">Escritos a partir dos resumos da aba Teoria e da lei seca. Ao adicionar, os cartões entram como novos (${FC.cfg.novosDia} novos por dia, ajustável abaixo). Adicionar de novo não duplica.</p>
@@ -151,10 +152,11 @@ function fcBrowse() {
     ${L.slice(0, 100).map(c => FS.edit === c.id ? fcFormHtml(c) : `<div class="card"><div class="row between" style="align-items:flex-start"><div style="min-width:0"><div>${fcFrente(c.f)}</div><div class="small muted" style="margin-top:4px">${fcVerso(c.b).slice(0, 300)}</div><div class="small muted" style="margin-top:4px">${esc(fcDeck(c))} · ${stn(c)} · facilidade ${Math.round(c.ef * 100)}% · ${c.lapses || 0} lapsos</div></div><div class="row"><button class="btn sm" data-act="fc-edit" data-id="${c.id}">Editar</button></div></div></div>`).join('')}
   </div>`;
 }
-function fcFormHtml(c) {
-  const ds = [...new Set(FC.cards.map(fcDeck))].sort();
+function fcFormHtml(c, deck) {
+  const ds = fcNomesDecks(), atual = c ? fcDeck(c) : (deck || FS.deck || (ds[0] || 'Geral'));
+  if (!ds.includes(atual)) ds.unshift(atual);
   return `<div class="card stack" style="background:var(--paper)"><h3>${c ? 'Editar cartão' : 'Novo cartão'}</h3>
-    <div class="fields"><label class="f">Baralho<input type="text" id="fcf-deck" list="fcf-dl" value="${esc(c ? fcDeck(c) : (FS.deck || (ds[0] || 'Geral')))}"><datalist id="fcf-dl">${ds.map(d => `<option value="${esc(d)}">`).join('')}</datalist></label><label class="f">Etiquetas (opcional)<input type="text" id="fcf-tags" value="${esc(c ? c.tags : '')}" placeholder="ex.: art5 vunesp"></label>
+    <div class="fields"><label class="f">Baralho<select id="fcf-deck">${ds.map(d => `<option value="${esc(d)}" ${d === atual ? 'selected' : ''}>${esc(d)}</option>`).join('')}<option value="__novo">+ Novo baralho…</option></select></label><label class="f" id="fcf-novo-l" style="display:none">Nome do novo baralho<input type="text" id="fcf-novo" placeholder="Ex.: ANPD · ECA Digital"></label><label class="f">Etiquetas (opcional)<input type="text" id="fcf-tags" value="${esc(c ? c.tags : '')}" placeholder="ex.: art5 vunesp"></label>
     <label class="f wide">Frente (pergunta). Lacuna: escreva {{assim}}<textarea id="fcf-f">${esc(c ? c.f : '')}</textarea></label>
     <label class="f wide">Verso (resposta)<textarea id="fcf-b">${esc(c ? c.b : '')}</textarea></label></div>
     <div class="row"><button class="btn primary" data-act="fc-salva" data-id="${c ? c.id : ''}">Salvar</button>${c ? `<button class="btn" data-act="fc-susp" data-id="${c.id}">${c.susp ? 'Reativar' : 'Suspender'}</button><button class="btn" data-act="fc-reset" data-id="${c.id}">Voltar a novo</button><button class="btn danger" data-act="fc-del" data-id="${c.id}">Excluir</button>` : ''}<button class="btn" data-act="fc-cancela">Cancelar</button><span class="small muted" id="fcf-msg"></span></div></div>`;
@@ -176,14 +178,20 @@ const A_FC = {
   'fc-resp': el => { fcResponder(FS.atual, +el.dataset.q); FS.cont++; FS.feitos++; fcProxEstudo(); },
   'fc-fim': () => { FS.view = 'home'; FS.atual = null; FS.edit = null; render(); },
   'fc-reg': () => { const min = Math.max(1, Math.round((Date.now() - FS.t0) / 60000)); FS.view = 'home'; abrirRegistro({ cat: 'Revisão', disc: 'rev', min, topico: 'Flashcards', material: 'Flashcards do app' }); },
-  'fc-add': () => { const e = $('#fc-form'); if (e) e.innerHTML = fcFormHtml(null); },
+  'fc-add': el => { const e = $('#fc-form'); if (e) { e.innerHTML = fcFormHtml(null, el && el.dataset && el.dataset.deck); e.scrollIntoView({ block: 'nearest' }); } },
+  'fc-deck-novo': () => { const e = $('#fc-form'); if (e) e.innerHTML = `<div class="card stack" style="background:var(--paper)"><h3>Novo baralho</h3><label class="f">Nome<input type="text" id="fcd-nome" placeholder="Ex.: ANPD · Lei 15.211 (ECA Digital)"></label><div class="row"><button class="btn primary" data-act="fc-deck-cria">Criar baralho</button><button class="btn" data-act="fc-cancela">Cancelar</button></div></div>`; const i = $('#fcd-nome'); if (i) i.focus(); },
+  'fc-deck-cria': () => { const n = ($('#fcd-nome') || {}).value; const nome = String(n || '').trim().replace(/\s+/g, ' '); if (!nome) return; if (fcNomesDecks().some(d => d.toLowerCase() === nome.toLowerCase())) { FS.msg = 'Já existe um baralho com esse nome.'; render(); return; } FC.decks = (FC.decks || []).concat(nome); save('flash'); FS.msg = 'Baralho "' + nome + '" criado. Adicione cartões a ele.'; render(); },
+  'fc-deck-del': el => { const d = el.dataset.deck; if (FC.cards.some(c => fcDeck(c) === d)) return; FC.decks = (FC.decks || []).filter(x => x !== d); save('flash'); render(); },
   'fc-cancela': () => { FS.edit = null; const e = $('#fc-form'); if (e) e.innerHTML = ''; if (FS.view !== 'home') render(); },
   'fc-browse': () => { FS.view = 'cartoes'; render(); },
   'fc-edit': el => { FS.edit = el.dataset.id; render(); },
   'fc-edit-atual': () => { FS.view = 'cartoes'; FS.edit = FS.atual.id; FS.busca = ''; FS.bdeck = ''; FC.cards.splice(FC.cards.indexOf(FS.atual), 1); FC.cards.unshift(FS.atual); render(); },
   'fc-susp-atual': () => { FS.atual.susp = true; save('flash'); fcProxEstudo(); },
   'fc-salva': el => {
-    const f = $('#fcf-f').value.trim(), b = $('#fcf-b').value.trim(), deck = $('#fcf-deck').value.trim() || 'Geral', tags = $('#fcf-tags').value.trim();
+    const sel = $('#fcf-deck').value, novo = ($('#fcf-novo') || {}).value || '';
+    const f = $('#fcf-f').value.trim(), b = $('#fcf-b').value.trim(), deck = (sel === '__novo' ? novo.trim().replace(/\s+/g, ' ') : sel.trim()) || 'Geral', tags = $('#fcf-tags').value.trim();
+    if (sel === '__novo' && !novo.trim()) { const m = $('#fcf-msg'); if (m) m.textContent = 'Dê um nome ao novo baralho.'; return; }
+    if (!fcNomesDecks().includes(deck)) FC.decks = (FC.decks || []).concat(deck);
     if (!f || (!b && !fcCloze(f))) { $('#fcf-msg').textContent = 'Preencha frente e verso (ou use uma lacuna {{...}}).'; return; }
     if (el.dataset.id) { const c = FC.cards.find(x => x.id === el.dataset.id); Object.assign(c, { f, b, deck, tags }); FS.edit = null; }
     else { FC.cards.push(fcNovo({ f, b, deck, tags })); FS.msg = 'Cartão criado em "' + deck + '".'; }
@@ -223,3 +231,5 @@ document.addEventListener('change', e => {
   if (t.dataset.fcc) { const k = t.dataset.fcc; FC.cfg[k] = k === 'passos' ? (t.value.split(/[\s,;]+/).map(Number).filter(x => x > 0).length ? t.value.split(/[\s,;]+/).map(Number).filter(x => x > 0) : [1, 10]) : Math.max(0, +t.value || 0); save('flash'); }
   if (t.dataset.fcb) { FS[t.dataset.fcb] = t.value; render(); }
 });
+
+document.addEventListener('change', e => { if (e.target.id !== 'fcf-deck') return; const l = $('#fcf-novo-l'); if (l) { l.style.display = e.target.value === '__novo' ? '' : 'none'; if (e.target.value === '__novo') $('#fcf-novo').focus(); } });

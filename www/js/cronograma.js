@@ -3,18 +3,19 @@
    Progresso: minutos registrados no bloco (cronômetro ou registro manual) ou marcação "feito". */
 const CR = { dados: null, carregando: false, ver: null };
 const CR_FASES = [
-  { ini: '2026-12-13', fim: '2027-02-21', nome: '1ª passada do OJ + conteúdo da ANPD', desc: 'Até 21/12: 6 h por dia. A partir de 22/12 (edital da ANPD): dia útil com os blocos do OJ (cerca de 4 h 45) e seis blocos da ANPD (6 h 30: Proteção de Dados, Regulação/Ética/Adm., Riscos/Metodologia/Const., Políticas Digitais/Gestão Pública, Português Cebraspe e redação, questões). Sábado: bateria ou simulado da ANPD. Domingo: bateria ou simulado do OJ + 1 h de lei seca da ANPD. Folgas em 24, 25, 30 e 31/12 e 01/01.' },
+  { ini: '2026-12-13', fim: '2027-02-21', nome: '1ª passada do OJ + conteúdo da ANPD', desc: 'Até 21/12: 6 h por dia. A partir de 22/12 (edital da ANPD): dia útil com os blocos do OJ (cerca de 4 h 45) e a ANPD em subitens da sua apostila (cerca de 6 h 30 por dia útil, de 23/12 a 11/03), em cinco frentes paralelas: Proteção de Dados; Regulação, Ética e Dir. Adm.; Riscos, Metodologia e Const./Adm.; Políticas Digitais e Gestão Pública; Português. Fecha o dia com 30 min de perguntas de compreensão (IA) e itens C/E. Sábado: bateria ou simulado da ANPD. Domingo: bateria ou simulado do OJ + 1 h de lei seca da ANPD. Folgas em 24, 25, 30 e 31/12 e 01/01.' },
   { ini: '2027-02-22', fim: '2027-03-14', nome: 'Revisão do OJ + conteúdo da ANPD', desc: 'Os blocos do OJ revisam artigos já vistos (flashcards, caderno de erros e questões VUNESP); a ANPD segue com conteúdo novo até 12/03. Véspera em 13/03 e prova do OJ em 14/03 à tarde, sem ANPD nesses dois dias.' },
   { ini: '2027-03-15', fim: '2027-03-17', nome: 'Buffer da ANPD', desc: 'Três dias para recuperar sessões atrasadas da ANPD. Em dia? Baterias C/E, lei seca e discursiva.' },
   { ini: '2027-03-18', fim: '2027-04-18', nome: 'Reta final da ANPD', desc: 'Só revisão e questões, sem conteúdo novo: lei seca, Proteção de Dados, dois blocos de específicos, básicos, Português, discursiva, 30 itens mistos e caderno de erros (12 h). Simulado completo de 5 h aos sábados, à tarde. Prova da ANPD em 18/04/2027 (domingo, tarde).' }
 ];
-const CR_V = 4; // versão do Plano (OJ + ANPD Cargo 3, edital de 2026): ao mudar, as fases são refeitas
+const CR_V = 5; // versão do Plano (OJ + ANPD Cargo 3, edital de 2026): ao mudar, as fases são refeitas
 const crOn = () => !!(P.crono && P.crono.on);
 const crId = (d, i) => 'cr-' + d + '-' + i;
 const crDia = d => CR.dados && CR.dados.dias.find(x => x.d === d);
 async function crCarrega() {
   if (CR.dados || CR.carregando) return; CR.carregando = true;
   try { CR.dados = await (await fetch('data/cronograma_tjsp.json')).json(); } catch (e) { CR.erro = 'Não consegui carregar o Plano.'; }
+  if (typeof lsCarregaA === 'function') lsCarregaA();
   CR.carregando = false;
   if (CR.dados && !P.crono) P.crono = { on: true, feitos: {}, dia: '' };
   if (crSinc()) { save('plano'); }
@@ -22,7 +23,7 @@ async function crCarrega() {
 }
 function crFasesApp() {
   const T = [bk('port', 'Português (45 min)', 45), bk('rev', 'OJ 1 · lei seca do dia (50 min)', 50), bk('rev', 'OJ 2 · lei seca do dia (50 min)', 50), bk('rev', 'OJ 3 · lei seca do dia (50 min)', 50), bk('const', 'CF/Adm (30 min)', 30), bk('rl', 'Gerais do OJ (30 min)', 30), bk('rev', 'Revisão e flashcards (30 min)', 30),
-    bk('lgpd', 'ANPD A · Proteção de Dados, ECA Digital, MCI e ANPD (75 min)', 75), bk('reg', 'ANPD B · Regulação, Ética e Dir. Adm. (75 min)', 75), bk('riscos', 'ANPD C · Riscos, Metodologia e Const./Adm. (90 min)', 90), bk('polpub', 'ANPD D · Políticas Digitais e Gestão Pública (75 min)', 75), bk('port', 'ANPD E · Português Cebraspe e redação (45 min)', 45), bk('rev', 'ANPD F · questões e caderno de erros (30 min)', 30)];
+    bk('lgpd', 'ANPD A · Proteção de Dados: subitens da apostila (55 min)', 55), bk('reg', 'ANPD B · Regulação, Ética e Dir. Adm.: subitens (95 min)', 95), bk('riscos', 'ANPD C · Riscos, Metodologia e Const./Adm.: subitens (110 min)', 110), bk('polpub', 'ANPD D · Políticas Digitais e Gestão Pública: subitens (80 min)', 80), bk('port', 'ANPD E · Português Cebraspe (25 min)', 25), bk('rev', 'ANPD F · compreensão (IA), C/E e caderno de erros (30 min)', 30)];
   return CR_FASES.map((f, i) => ({ id: 'crono', v: CR_V, nome: f.nome, semanas: Math.ceil((difDias(f.fim, f.ini) + 1) / 7), desc: f.desc + ' Os blocos de cada dia vêm do Plano.', blocos: T }));
 }
 function crSinc() { // monta o ciclo de hoje a partir da planilha; true se mudou algo
@@ -46,7 +47,8 @@ function crSinc() { // monta o ciclo de hoje a partir da planilha; true se mudou
 function crProxDiaEstudo(d) { return CR.dados ? CR.dados.dias.find(x => x.d >= d && x.i.some(it => it.m > 0)) : null; }
 function crItemDeId(id) { const m = String(id).match(/^cr-(\d{4}-\d{2}-\d{2})-(\d+)$/), dia = m && crDia(m[1]); return dia ? dia.i[+m[2]] : null; }
 function crMinMap() { const m = {}; SES.forEach(s => { if (s.bloco && /^cr-/.test(s.bloco)) m[s.bloco] = (m[s.bloco] || 0) + (s.min || 0); }); return m; }
-function crFeito(d, i, it, mm) { const id = crId(d, i); return !!(P.crono.feitos[id] || (it.m > 0 && (mm[id] || 0) >= it.m)); }
+const crApFeito = it => !!(it.a && typeof AP !== 'undefined' && AP.sub[it.a] && apSubFeito(AP.sub[it.a].s)); // subitem da apostila concluído (aqui ou no Edital ANPD)
+function crFeito(d, i, it, mm) { const id = crId(d, i); return !!(P.crono.feitos[id] || (it.m > 0 && (mm[id] || 0) >= it.m) || crApFeito(it)); }
 function crPendentes(ate) { // itens de dias anteriores a "ate" ainda não feitos
   const mm = crMinMap(), out = [];
   (CR.dados ? CR.dados.dias : []).forEach(x => { if (x.d >= ate || x.d < '2026-12-13') return; x.i.forEach((it, i) => { if (it.m > 0 && !crFeito(x.d, i, it, mm)) out.push({ d: x.d, i, it }); }); });
@@ -99,7 +101,7 @@ function crItemHtml(d, i, it, mm, ehHoje) {
     <button class="btn sm ${ok ? 'primary' : ''}" data-act="cr-feito" data-id="${id}" aria-label="${ok ? 'Desmarcar' : 'Marcar como feito'}" title="Marcar como feito (sem registrar tempo)" style="min-width:36px">${ok ? '✓' : ''}</button>
     <div style="flex:1;min-width:0"><div style="${ok ? 'text-decoration:line-through;color:var(--muted)' : ''}"><i class="dot" style="--c:${discCor(it.d)};margin-right:6px"></i>${esc(it.t)}</div>
       <div class="small muted">${esc(discNome(it.d))} · ${fmtMin(it.m)}${f ? ` · ${fmtMin(f)} registrados` : ''}</div></div>
-    <div class="row" style="gap:4px">${it.l ? `<button class="btn sm ghost" data-act="cr-lei" data-lei="${it.l[0]}" data-k="${esc(it.l[1])}" data-bloco="${ok ? '' : id}" data-disc="${it.d}" title="Abre a lei seca e liga o cronômetro neste bloco">Lei seca</button>` : ''}${ok ? '' : T.on && T.bloco === id ? '<span class="chip on">estudando</span>' : `<button class="btn sm primary" data-act="t-inicia" data-disc="${it.d}" data-bloco="${id}">Iniciar</button>`}</div></div>`;
+ <div class="row" style="gap:4px">${it.a ? `<button class="btn sm ghost" data-act="cr-ap" data-a="${esc(it.a)}" data-bloco="${ok ? '' : id}" data-disc="${it.d}" title="Abre o subitem no Edital ANPD e liga o cronômetro neste bloco">Abrir</button>` : ''}${it.l ? `<button class="btn sm ghost" data-act="cr-lei" data-lei="${it.l[0]}" data-k="${esc(it.l[1])}" data-bloco="${ok ? '' : id}" data-disc="${it.d}" title="Abre a lei seca e liga o cronômetro neste bloco">Lei seca</button>` : ''}${ok ? '' : T.on && T.bloco === id ? '<span class="chip on">estudando</span>' : `<button class="btn sm primary" data-act="t-inicia" data-disc="${it.d}" data-bloco="${id}">Iniciar</button>`}</div></div>`;
 }
 function crCardHoje() {
   if (!CR.dados) { crCarrega(); return ''; }
@@ -141,11 +143,14 @@ const _crPlano = RENDER.plano; RENDER.plano = () => { crInit(); if (CR.dados && 
 Object.assign(A, {
   'cr-feito': el => {
     const id = el.dataset.id, it = crItemDeId(id); if (!it) return;
-    if (P.crono.feitos[id]) { // desmarcar: tira o tempo que o ✓ lançou
+    if (!P.crono.feitos[id] && crApFeito(it)) { apMarca(it.a, false); save('plano'); const y = window.scrollY; render(); window.scrollTo(0, y); return; } // feito pelo Edital ANPD: desmarca lá
+    if (P.crono.feitos[id]) {
+      if (it.a && crApFeito(it)) apMarca(it.a, false); // desmarcar: tira o tempo que o ✓ lançou
       delete P.crono.feitos[id]; for (let k = SES.length - 1; k >= 0; k--) if (SES[k].bloco === id && SES[k].auto === 'cr') SES.splice(k, 1);
       save('sessoes'); save('plano'); const y = window.scrollY; render(); window.scrollTo(0, y); return;
     }
     P.crono.feitos[id] = 1;
+    if (it.a && (!it.p || it.p[0] === it.p[1])) apMarca(it.a, true); // última parte: o subitem fica feito no Edital ANPD
     if (T.on && T.bloco === id) { save('plano'); A['t-para'](); return; } // cronômetro neste bloco: para e abre o registro com o tempo real
     const ja = crMinMap()[id] || 0;
     if (ja < it.m) { SES.push({ id: uid('s'), ciclo: P.ciclo.numero, data: hoje(), cat: 'Teoria', disc: it.d, bloco: id, min: it.m - ja, topico: it.t.split(' — ')[0].slice(0, 140), topicoId: '', material: 'Plano (marcado como concluído)', fim: false, ac: '', er: '', p0: '', p1: '', nota: '', conta: true, auto: 'cr', revs: (P.cfg.rev || []).map(n => ({ id: uid('r'), int: n, due: addDias(hoje(), n), feita: null })) }); SES.sort((a, b) => a.data < b.data ? 1 : a.data > b.data ? -1 : 0); save('sessoes'); }
@@ -160,6 +165,11 @@ Object.assign(A, {
     else { const fs = fasesTJSP6(); if (P.ativo === 'tjsp') P.fases = fs; else if (P.concursos && P.concursos.tjsp) P.concursos.tjsp.fases = fs; const f = P.fases[faseAtual().i] || P.fases[0]; P.ciclo.numero++; P.ciclo.blocos = comIds(f.blocos); P.ciclo.faseAplicada = f.id; }
     save('plano'); render();
   },
+  'cr-ap': async el => {
+    if (el.dataset.bloco && !(T.on && T.bloco === el.dataset.bloco)) iniciarTimer(el.dataset.disc, el.dataset.bloco);
+    await lsCarregaA(); const x = AP.sub[el.dataset.a]; if (!x) return;
+    LSU.modo = 'anpd'; LSU.apB = x.b.id; LSU.unid = x.s.lei ? x.s.id : null; irPara('leiseca'); window.scrollTo(0, 0);
+  },
   'cr-lei': async el => {
     const lei = el.dataset.lei, k = String(el.dataset.k).toUpperCase();
     if (el.dataset.bloco && !(T.on && T.bloco === el.dataset.bloco)) iniciarTimer(el.dataset.disc, el.dataset.bloco);
@@ -169,3 +179,5 @@ Object.assign(A, {
     else { LSU.modo = 'bib'; LSU.unid = null; LSU.lei = lei; LSU.q = 'art. ' + k; irPara('leiseca'); }
   }
 });
+
+if (typeof lsLogWrap === 'function') lsLogWrap('cr-feito');

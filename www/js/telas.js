@@ -880,7 +880,7 @@ function qBloco(q, sel, rev, act) {
   const me = Array.isArray(q.x);
   const alts = me ? q.x.map((t, i) => [i, t, 'ABCDE'[i]]) : [['C', 'Certo', 'C'], ['E', 'Errado', 'E']];
   const cert = q.g;
-  return `${q.ob ? `<div class="hint warn small" style="margin-bottom:8px"><b>Questão desatualizada.</b> ${esc(q.ob)}</div>` : ''}${q.bt ? `<details open class="q-bt"><summary>Texto-base</summary><div>${qH(q.bt)}</div></details>` : ''}<div class="q-enun">${qH(q.e)}</div>
+  return `${q.f === 'ia-compreensao' ? `<div class="hint small" style="margin-bottom:8px;border-left:4px solid var(--accent)"><b>Questão de compreensão feita pela IA</b>, não é questão de banca. Testa se você entendeu a ficha "${esc(q.s)}" e como ela se liga a outros tópicos do edital ANPD.</div>` : ''}${q.ob ? `<div class="hint warn small" style="margin-bottom:8px"><b>Questão desatualizada.</b> ${esc(q.ob)}</div>` : ''}${q.bt ? `<details open class="q-bt"><summary>Texto-base</summary><div>${qH(q.bt)}</div></details>` : ''}<div class="q-enun">${qH(q.e)}</div>
   <div class="small muted" style="margin:6px 0 10px">${esc(q.m)} · ${esc(q.t)}${q.s ? ' · ' + esc(q.s) : ''}${q.b ? ' · ' + esc(q.b) : ''}${q.a ? ' · ' + q.a : ''}</div>
   ${alts.map(([k, t, l]) => { let c = !rev && sel === k ? 'sel' : ''; if (rev) { if (k === cert) c = 'ok'; else if (sel === k) c = 'no'; } return `<div class="alt ${c}" data-tq="q:${QZ.run ? QZ.run.id : ''}:${esc(q.i)}" ${rev ? '' : `data-act="${act}" data-k="${k}" role="button" tabindex="0"`}><b>${l}</b><span>${me ? qH(t) : ''}${me ? '' : esc(t)}</span></div>`; }).join('')}`;
 }
@@ -1470,7 +1470,7 @@ function cardEscolherBloco() {
 let CD = { itens: [], provas: {} };
 DOCS.caderno = () => CD;
 APPLY.caderno = d => { if (d && Array.isArray(d.itens)) CD = Object.assign({ provas: {} }, d); };
-const MOTIVOS = [['conteudo', 'Não sabia o conteúdo'], ['esqueci', 'Esqueci (já tinha estudado)'], ['confundi', 'Confundi conceitos parecidos'], ['literal', 'Lei seca / literalidade'], ['interp', 'Interpretei mal o enunciado'], ['pegadinha', 'Pegadinha da banca'], ['atencao', 'Desatenção / leitura rápida'], ['calculo', 'Erro de cálculo'], ['tempo', 'Falta de tempo'], ['chute', 'Acertei no chute'], ['qerro', 'Questão com erro (não conta nas estatísticas)']];
+const MOTIVOS = [['conteudo', 'Não sabia o conteúdo'], ['esqueci', 'Esqueci (já tinha estudado)'], ['confundi', 'Confundi conceitos parecidos'], ['literal', 'Lei seca / literalidade'], ['interp', 'Interpretei mal o enunciado'], ['pegadinha', 'Pegadinha da banca'], ['excecao', 'Exceção à regra geral (jurisprudência do STF/STJ, exceção legal)'], ['atencao', 'Desatenção / leitura rápida'], ['calculo', 'Erro de cálculo'], ['tempo', 'Falta de tempo'], ['chute', 'Acertei no chute'], ['qerro', 'Questão com erro (não conta nas estatísticas)']];
 const MOT = Object.fromEntries(MOTIVOS);
 // "Questão com erro": a questão saiu errada na importação (gabarito, texto etc.). Fica no caderno, mas sai das estatísticas e da revisão. Desmarcar desfaz.
 const cdConta = x => x.motivo !== 'qerro';
@@ -1485,7 +1485,7 @@ function cdNovo(o) {
 }
 function cdDeBanco(q, resp, res) {
   const me = Array.isArray(q.x);
-  return cdNovo({ origem: 'banco', qid: 'bq:' + q.i, disc: QDISC(q.m), mat: q.m, tema: q.t || '', banca: [q.b, q.a].filter(Boolean).join(' '), enun: q.e, bt: q.bt || '', alts: me ? q.x.slice() : null, gab: me ? 'ABCDE'[q.g] : q.g, minha: resp === undefined ? '' : (me ? 'ABCDE'[resp] : resp), res, expl: '', rq: (q.r || '') + (q.ia ? '\n\nComentário da IA: ' + q.ia : ''), fonte: qFonteLinha(q).replace(/<[^>]+>/g, '') });
+  return cdNovo({ origem: 'banco', qid: 'bq:' + q.i, disc: q.d || QDISC(q.m), mat: q.m, tema: q.t || '', banca: [q.b, q.a].filter(Boolean).join(' '), enun: q.e, bt: q.bt || '', alts: me ? q.x.slice() : null, gab: me ? 'ABCDE'[q.g] : q.g, minha: resp === undefined ? '' : (me ? 'ABCDE'[resp] : resp), res, expl: '', rq: (q.r || '') + (q.ia ? '\n\nComentário da IA: ' + q.ia : ''), fonte: qFonteLinha(q).replace(/<[^>]+>/g, '') });
 }
 function cdDeSim(q, resp) {
   return cdNovo({ origem: 'simulado', qid: 'sq:' + q.id, disc: q.disc, mat: discNome(q.disc), tema: q.top || '', banca: q.banca || '', enun: q.enun, alts: q.tipo === 'ME' ? q.alts.slice() : null, gab: q.resp, minha: resp || '', res: resp ? 'erro' : 'branco', expl: q.com || '' });
@@ -1815,3 +1815,8 @@ document.addEventListener('change', e => { if (e.target.id === 'conc-troca') tro
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) irPara(b.dataset.tab); });
 
 document.addEventListener('input', e => { if (e.target.matches && e.target.matches('input[data-tn]')) { const t = $('#qz-tn-tot'); if (t) t.textContent = [...document.querySelectorAll('#view input[data-tn]')].reduce((s, x) => s + Math.max(0, Math.round(+x.value) || 0), 0); } });
+
+/* Questões de compreensão (IA) por bloco da apostila ANPD */
+const IA_SLUG = 'compreensao-anpd-ia';
+function iaQtdBloco(id) { const L = QZ.dados[IA_SLUG]; if (!L) { if (!QZ._iaLoad) { QZ._iaLoad = 1; qCarrega([IA_SLUG]).then(() => aba === 'leiseca' && render()); } return 0; } return L.filter(q => q.ap === id).length; }
+A['ia-bloco'] = async el => { await qCarrega([IA_SLUG]); const L = (QZ.dados[IA_SLUG] || []).filter(q => q.ap === el.dataset.id); if (!L.length) return; QZ.modo = 'imediato'; irPara('questoes'); qPratica(L.slice()); window.scrollTo(0, 0); };
