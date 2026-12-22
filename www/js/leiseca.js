@@ -1,7 +1,7 @@
 /* ================= LEI SECA DO EDITAL (TJSP) + TEXTO DOS ARTIGOS NAS QUESTÕES ================= */
 const LS = { dados: null, leis: {}, carregando: {}, erro: '' };
-const LEI_ARQ = { CF: 'data/cf.json', CPC: 'data/cpc.json', CP: 'data/cp.json', L8112: 'data/l8112.json', L9784: 'data/l9784.json', L14133: 'data/l14133.json', CPP: 'data/cpp.json', CC: 'data/cc.json', LINDB: 'data/lindb.json', L9099: 'data/l9099.json', L10261: 'data/l10261.json', L8429: 'data/l8429.json', L6830: 'data/l6830.json', CNJ354: 'data/cnj354.json', L11608: 'data/l11608.json', NSCGJ: 'data/nscgj.json', L13146: 'data/l13146.json', LGPD: 'data/lgpd.json', L12965: 'data/l12965.json', L12527: 'data/l12527.json', D7724: 'data/d7724.json', L10871: 'data/l10871.json', D10411: 'data/d10411.json', L13848: 'data/l13848.json', ISO27001: 'data/iso27001.json', ISO27002: 'data/iso27002.json', ISO27701: 'data/iso27701.json' }; // leis com texto literal no app
-const LEI_NOME = { CF: 'Constituição Federal', CPC: 'CPC', CP: 'Código Penal', CPP: 'CPP', CC: 'Código Civil', CLT: 'CLT', CTN: 'CTN', CDC: 'CDC', ECA: 'ECA', LINDB: 'LINDB', LGPD: 'LGPD (Lei 13.709/2018)', L9099: 'Lei 9.099/95', L10261: 'Estatuto SP (Lei 10.261/68)', L8429: 'Lei 8.429/92', L6830: 'Lei 6.830/80', CNJ354: 'Res. CNJ 354/2020', L11608: 'Lei 11.608/2003', NSCGJ: 'NSCGJ', L13146: 'Lei 13.146/2015', L8112: 'Lei 8.112/90', L9784: 'Lei 9.784/99', L14133: 'Lei 14.133/21', L12965: 'Lei 12.965/14 (Marco Civil)', L12527: 'Lei 12.527/11 (LAI)', D7724: 'Decreto 7.724/12 (regulamento da LAI)', L10871: 'Lei 10.871/04', D10411: 'Decreto 10.411/20 (AIR)', L13848: 'Lei 13.848/19 (Agências Reguladoras)', ISO27001: 'ISO/IEC 27001:2022', ISO27002: 'ISO/IEC 27002:2022 (prévia)', ISO27701: 'ISO/IEC 27701:2019 (prévia)', RES18: 'Res. CD/ANPD 18/2024', L15211: 'Lei 15.211/25 (ECA Digital)', D12975: 'Decretos 12.975 e 12.976/26', RES36: 'Res. CD/ANPD 36/2026', D1171: 'Decreto 1.171/94', L12813: 'Lei 12.813/13', LINDB2030: 'LINDB (arts. 20 a 30)', L13874: 'Lei 13.874/19', D7845: 'Decreto 7.845/12', L9986: 'Lei 9.986/00', L15352: 'Lei 15.352/26', L14129: 'Lei 14.129/21' };
+const LEI_ARQ = { CF: 'data/cf.json', CPC: 'data/cpc.json', CP: 'data/cp.json', L8112: 'data/l8112.json', L9784: 'data/l9784.json', L14133: 'data/l14133.json', CPP: 'data/cpp.json', CC: 'data/cc.json', LINDB: 'data/lindb.json', L9099: 'data/l9099.json', L10261: 'data/l10261.json', L8429: 'data/l8429.json', L6830: 'data/l6830.json', CNJ354: 'data/cnj354.json', L11608: 'data/l11608.json', NSCGJ: 'data/nscgj.json', L13146: 'data/l13146.json', LGPD: 'data/lgpd.json', L12965: 'data/l12965.json', L12527: 'data/l12527.json', D7724: 'data/d7724.json', L10871: 'data/l10871.json', D10411: 'data/d10411.json', L13848: 'data/l13848.json', ISO27001: 'data/iso27001.json', ISO27002: 'data/iso27002.json', ISO27701: 'data/iso27701.json', L12813: 'data/l12813.json', L13874: 'data/l13874.json', L9986: 'data/l9986.json', L15211: 'data/l15211.json', L15352: 'data/l15352.json' }; // leis com texto literal no app
+const LEI_NOME = { CF: 'Constituição Federal', CPC: 'CPC', CP: 'Código Penal', CPP: 'CPP', CC: 'Código Civil', CLT: 'CLT', CTN: 'CTN', CDC: 'CDC', ECA: 'ECA', LINDB: 'LINDB', LGPD: 'LGPD (Lei 13.709/2018)', L9099: 'Lei 9.099/95', L10261: 'Estatuto SP (Lei 10.261/68)', L8429: 'Lei 8.429/92', L6830: 'Lei 6.830/80', CNJ354: 'Res. CNJ 354/2020', L11608: 'Lei 11.608/2003', NSCGJ: 'NSCGJ', L13146: 'Lei 13.146/2015', L8112: 'Lei 8.112/90', L9784: 'Lei 9.784/99', L14133: 'Lei 14.133/21', L12965: 'Lei 12.965/14 (Marco Civil)', L12527: 'Lei 12.527/11 (LAI)', D7724: 'Decreto 7.724/12 (regulamento da LAI)', L10871: 'Lei 10.871/04', D10411: 'Decreto 10.411/20 (AIR)', L13848: 'Lei 13.848/19 (Agências Reguladoras)', ISO27001: 'ISO/IEC 27001:2022', ISO27002: 'ISO/IEC 27002:2022 (prévia)', ISO27701: 'ISO/IEC 27701:2019 (prévia)', RES18: 'Res. CD/ANPD 18/2024', L15211: 'Lei 15.211/25 (ECA Digital)', L12813: 'Lei 12.813/13 (Conflito de interesses)', L13874: 'Lei 13.874/19 (Liberdade Econômica)', L9986: 'Lei 9.986/00 (pessoal das agências)', L15352: 'Lei 15.352/26 (ANPD agência)', D12975: 'Decretos 12.975 e 12.976/26', RES36: 'Res. CD/ANPD 36/2026', D1171: 'Decreto 1.171/94', L12813: 'Lei 12.813/13', LINDB2030: 'LINDB (arts. 20 a 30)', L13874: 'Lei 13.874/19', D7845: 'Decreto 7.845/12', L9986: 'Lei 9.986/00', L15352: 'Lei 15.352/26', L14129: 'Lei 14.129/21' };
 const doLei = l => { const n = LEI_NOME[l] || l; return (/^(Lei|Res\.|Constituição|NSCGJ|ISO)/.test(n) ? 'da ' : 'do ') + (l === 'CF' ? 'Constituição' : n); };
 const artKey = (k, s) => k + (s ? '-' + String(s).toUpperCase() : '');
 const artRot = (lei, k, s) => { const a = (LS.leis[lei] || {})[artKey(k, s)]; return a && a.r ? 'item ' + a.r : 'art. ' + fmtArt(k, s); };
@@ -45,7 +45,8 @@ function apMarca(id, on) { // marca/desmarca um subitem (com artigos: todos os a
   if (s.lei) { const u = lsAchaU(id); if (!u) return; if (on) { const l = lsLidos(id); lsExpande(u).forEach(k => { if (!lsLido(u.lei, k)) l.push(k); }); } else lsExpande(u).forEach(k => { if (lsLido(u.lei, k)) lsDesmarca(u.lei, k); }); _lsIdx.sig = ''; }
   else { P.apFeitos = P.apFeitos || {}; if (on) P.apFeitos[id] = hoje(); else delete P.apFeitos[id]; }
 }
-const apTot = () => AP.dados ? AP.dados.blocos.reduce((a, b) => { b.subs.forEach(s => { a.n++; if (apSubFeito(s)) a.f++; }); return a; }, { n: 0, f: 0 }) : { n: 0, f: 0 };
+const apOf = b => b.subs.filter(s => !s.opc); // subitens oficiais (os 'opc' são leitura complementar e não contam)
+const apTot = () => AP.dados ? AP.dados.blocos.reduce((a, b) => { apOf(b).forEach(s => { a.n++; if (apSubFeito(s)) a.f++; }); return a; }, { n: 0, f: 0 }) : { n: 0, f: 0 };
 function lsExpande(u) { // lista de chaves de artigos de uma unidade
   const mapa = LS.leis[u.lei], out = [];
   (u.arts || []).forEach(a => {
@@ -154,6 +155,7 @@ RENDER.leiseca = () => {
   lsCarrega();
   if (!LS.dados) return `<div class="empty">${esc(LS.erro || 'Carregando a lei seca do edital…')}</div>`;
   if (LSU.unid) { const u = lsAchaU(LSU.unid); if (u || !LSU.unid.startsWith('ap') || LS.dadosA) return lsUnidadeHtml(u); lsCarregaA(); return '<div class="empty">Carregando…</div>'; }
+  if (LSU.modo === 'mat') return matHtml();
   if (LSU.modo === 'bib') return bibHtml();
   if (LSU.modo === 'jur') return jurHtml();
   const ed = LSU.modo === 'anpd' ? 'anpd' : 'tjsp', E = LS_ED[ed];
@@ -372,14 +374,14 @@ document.addEventListener('input', e => { if (e.target.id === 'jur-q') { JUR.q =
 
 /* ---------- Edital ANPD (apostila): tela principal e tela do bloco ---------- */
 const AP_ORDEM = [['port', 'Língua Portuguesa'], ['etica', 'Ética Pública e Responsabilidade Profissional'], ['reg', 'Regulação e Agências Reguladoras'], ['adm', 'Direito Administrativo'], ['lgpd', 'Proteção de Dados, Crianças e Plataformas Digitais'], ['riscos', 'Gestão de Riscos, Governança e Conformidade (P2)'], ['metod', 'Metodologia de Pesquisa (P2)'], ['polpub', 'Políticas Públicas Digitais (P2)'], ['gespub', 'Gestão Pública (P2)'], ['const', 'Direito Constitucional e Administrativo (P2)']];
-const AP_LEIS = ['CF', 'LGPD', 'L12965', 'L8112', 'L9784', 'L8429', 'L12527', 'D7724', 'L13848', 'L14133'];
-function apProgDisc(d) { const a = { n: 0, f: 0 }; (AP.dados ? AP.dados.blocos : []).forEach(b => { if (b.disc !== d) return; b.subs.forEach(s => { a.n++; if (apSubFeito(s)) a.f++; }); }); return a; }
+const AP_LEIS = Object.keys(LEI_ARQ);
+function apProgDisc(d) { const a = { n: 0, f: 0 }; (AP.dados ? AP.dados.blocos : []).forEach(b => { if (b.disc !== d) return; apOf(b).forEach(s => { a.n++; if (apSubFeito(s)) a.f++; }); }); return a; }
 function apHtml() {
   if (!AP.dados) { lsCarregaA(); return `<div class="stack">${lsModos()}<div class="empty">${esc(LS.erroA || 'Carregando o edital da ANPD…')}</div></div>`; }
   if (LSU.apB && AP.bloco[LSU.apB]) return apBlocoHtml(AP.bloco[LSU.apB]);
   AP_LEIS.forEach(l => { if (!LS.leis[l] && !LS.carregando[l]) lsCarregaLei(l).then(() => aba === 'leiseca' && render()); });
-  const B = AP.dados.blocos, tot = apTot(), bOk = B.filter(b => b.subs.every(apSubFeito)).length, cor = d => lsCorDe(d, 'anpd');
-  let px = null; B.some(b => b.subs.some(s => { if (!apSubFeito(s)) { px = { b, s }; return true; } return false; }));
+  const B = AP.dados.blocos, tot = apTot(), bOk = B.filter(b => apOf(b).every(apSubFeito)).length, cor = d => lsCorDe(d, 'anpd');
+  let px = null; B.some(b => apOf(b).some(s => { if (!apSubFeito(s)) { px = { b, s }; return true; } return false; }));
   const art = LS.dadosA.unidades.reduce((a, u) => { const p = lsProg(u); a.n += p.n; a.f += p.f; return a; }, { n: 0, f: 0 });
   return `<div class="stack">${lsModos()}
   <div class="card stack"><h2>Edital ANPD Cargo 3 · pela sua apostila</h2>
@@ -388,26 +390,27 @@ function apHtml() {
     ${lsGrafico(tot, AP_ORDEM, 'anpd')}
   </div>
   ${AP_ORDEM.map(([d, n]) => { const bs = B.filter(b => b.disc === d); if (!bs.length) return ''; const p = apProgDisc(d); return `<div class="card"><div class="row between"><h3><i class="dot" style="--c:${cor(d)};margin-right:8px"></i>${esc(n)}</h3><span class="small muted num">${p.f}/${p.n} subitens</span></div>
-    <div class="stack" style="gap:8px;margin-top:10px">${bs.map(b => { const f = b.subs.filter(apSubFeito).length, ok = f === b.subs.length; return `<button class="ls-u ${ok ? 'ok' : ''}" data-act="ap-bloco" data-id="${b.id}"><span class="ls-ic">${ok ? '✓' : b.leg ? '§' : '≡'}</span><span class="sp" style="text-align:left"><b>${esc(b.tit)}</b><span class="small muted"> · ${esc(b.prio)}${b.leg ? ' · legislação' : ''}</span><span class="barra-xp" style="margin-top:6px;display:block;height:8px"><i style="width:${pct(f, b.subs.length)}%;background:var(--accent)"></i></span></span><span class="small num muted">${f}/${b.subs.length}</span></button>`; }).join('')}</div></div>`; }).join('')}
+    <div class="stack" style="gap:8px;margin-top:10px">${bs.map(b => { const f = apOf(b).filter(apSubFeito).length, ok = f === apOf(b).length; return `<button class="ls-u ${ok ? 'ok' : ''}" data-act="ap-bloco" data-id="${b.id}"><span class="ls-ic">${ok ? '✓' : b.leg ? '§' : '≡'}</span><span class="sp" style="text-align:left"><b>${esc(b.tit)}</b><span class="small muted"> · ${esc(b.prio)}${b.leg ? ' · legislação' : ''}</span><span class="barra-xp" style="margin-top:6px;display:block;height:8px"><i style="width:${pct(f, apOf(b).length)}%;background:var(--accent)"></i></span></span><span class="small num muted">${f}/${b.subs.length}</span></button>`; }).join('')}</div></div>`; }).join('')}
   </div>`;
 }
 function apBlocoHtml(b) {
   AP_LEIS.forEach(l => { if (!LS.leis[l] && !LS.carregando[l] && b.subs.some(s => s.lei === l)) lsCarregaLei(l).then(() => aba === 'leiseca' && render()); });
-  const B = AP.dados.blocos, i = B.indexOf(b), ant = B[i - 1], prox = B[i + 1], f = b.subs.filter(apSubFeito).length;
+  const B = AP.dados.blocos, i = B.indexOf(b), ant = B[i - 1], prox = B[i + 1], f = apOf(b).filter(apSubFeito).length;
   const nIA = typeof iaQtdBloco === 'function' ? iaQtdBloco(b.id) : 0;
   return `<div class="stack">
   <div class="card stack"><div class="row between"><button class="btn sm" data-act="ap-volta">← Edital ANPD</button><span class="small muted">${esc(b.mat)}</span></div>
     <h2>${esc(b.tit)}</h2><div class="row" style="gap:6px"><span class="chip">Prioridade: ${esc(b.prio)}</span>${b.leg ? '<span class="chip">Ficha de legislação</span>' : ''}</div>
-    <div class="nivel"><div class="barra-xp"><i style="width:${pct(f, b.subs.length)}%;background:var(--accent)"></i></div><span class="num">${f}/${b.subs.length} subitens</span></div>
-    <div class="row"><button class="btn sm" data-act="t-inicia" data-disc="${b.disc}" data-bloco="">Cronometrar</button>${nIA ? `<button class="btn sm" data-act="ia-bloco" data-id="${b.id}">Compreensão (IA): ${nIA} perguntas</button>` : ''}${f < b.subs.length ? `<button class="btn sm" data-act="ap-todos" data-id="${b.id}">Marcar todos</button>` : ''}</div>
+    <div class="nivel"><div class="barra-xp"><i style="width:${pct(f, apOf(b).length)}%;background:var(--accent)"></i></div><span class="num">${f}/${apOf(b).length} subitens</span></div>
+    <div class="row"><button class="btn sm" data-act="t-inicia" data-disc="${b.disc}" data-bloco="">Cronometrar</button>${nIA ? `<button class="btn sm" data-act="ia-bloco" data-id="${b.id}">Compreensão (IA): ${nIA} perguntas</button>` : ''}${f < apOf(b).length ? `<button class="btn sm" data-act="ap-todos" data-id="${b.id}">Marcar todos</button>` : ''}</div>
   </div>
   <div class="card stack"><div class="label">Ficha da apostila</div>
     <div class="small"><b>O que estudar:</b> ${esc(b.est)}</div><div class="small"><b>O que precisa dominar:</b> ${esc(b.dom)}</div>${b.font ? `<div class="small"><b>Fontes:</b> ${esc(b.font)}</div>` : ''}
     ${b.leg ? '<div class="small muted">Leitura dirigida: objeto e finalidade, âmbito, conceitos, direitos, deveres, competências, procedimentos, prazos, sanções, exceções e relação com outras normas. Registre o artigo de cada ponto.</div>' : ''}</div>
+  ${typeof matBlocoHtml === 'function' ? matBlocoHtml(b) : ''}
   <div class="card stack"><div class="label">Subitens</div>
     ${b.subs.map(s => { const ok = apSubFeito(s), u = s.lei ? lsAchaU(s.id) : null, p = u ? lsProg(u) : null; return `<div class="row" style="border-top:1px solid var(--line);padding-top:6px;gap:8px;align-items:flex-start">
       <button class="btn sm ${ok ? 'primary' : ''}" data-act="ap-sub" data-id="${s.id}" aria-label="${ok ? 'Desmarcar' : 'Marcar como feito'}" style="min-width:36px">${ok ? '✓' : ''}</button>
-      <div style="flex:1;min-width:0"><div style="${ok ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(s.t)}</div>${p ? `<div class="small muted">${esc(LEI_NOME[s.lei] || s.lei)} · ${p.f}/${p.n} artigos lidos</div>` : ''}</div>
+      <div style="flex:1;min-width:0"><div style="${ok ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(s.t)}${s.opc ? ' <span class="chip" title="Leitura complementar: não conta para concluir o bloco">complementar · não conta</span>' : ''}</div>${p ? `<div class="small muted">${esc(LEI_NOME[s.lei] || s.lei)} · ${p.f}/${p.n} artigos lidos</div>` : ''}${typeof matSubLinks === 'function' ? matSubLinks(s.id) : ''}</div>
       ${u ? `<button class="btn sm ${ok ? '' : 'primary'}" data-act="ls-abre" data-id="${s.id}">Ler artigos</button>` : ''}</div>`; }).join('')}
   </div>
   <div class="row between">${ant ? `<button class="btn" data-act="ap-bloco" data-id="${ant.id}">← ${esc(ant.tit.slice(0, 40))}</button>` : '<span></span>'}${prox ? `<button class="btn primary" data-act="ap-bloco" data-id="${prox.id}">Próximo bloco →</button>` : ''}</div>
@@ -417,6 +420,6 @@ Object.assign(A, {
   'ap-bloco': el => { LSU.modo = 'anpd'; LSU.apB = el.dataset.id; LSU.unid = null; if (aba !== 'leiseca') irPara('leiseca'); else render(); window.scrollTo(0, 0); },
   'ap-volta': () => { LSU.apB = null; LSU.unid = null; render(); window.scrollTo(0, 0); },
   'ap-sub': el => { const x = AP.sub[el.dataset.id]; if (!x) return; const on = !apSubFeito(x.s); apMarca(el.dataset.id, on); if (on && typeof ganharXP === 'function') ganharXP(5, {}, 'subitem'); save('plano'); const y = window.scrollY; render(); window.scrollTo(0, y); },
-  'ap-todos': el => { const b = AP.bloco[el.dataset.id]; if (!b) return; b.subs.forEach(s => { if (!apSubFeito(s)) apMarca(s.id, true); }); if (typeof ganharXP === 'function') ganharXP(15, { lt: 1 }, 'bloco'); save('plano'); render(); }
+  'ap-todos': el => { const b = AP.bloco[el.dataset.id]; if (!b) return; apOf(b).forEach(s => { if (!apSubFeito(s)) apMarca(s.id, true); }); if (typeof ganharXP === 'function') ganharXP(15, { lt: 1 }, 'bloco'); save('plano'); render(); }
 });
 ['ap-sub', 'ap-todos'].forEach(lsLogWrap);
