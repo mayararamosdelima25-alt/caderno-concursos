@@ -2,7 +2,7 @@
    mat/img/<id>/<n>.jpg (slides) e pdf/<id>.pdf (arquivo original). Leitor de texto, visualizador de PDF (pdf.js) e "abrir fora do app". */
 const MAT = { d: null, por: {}, txt: {}, carregando: false, erro: false, pdf: null, _lib: null };
 let MATV = { id: '', p: 1, q: '', volta: '', vista: 'txt', np: 0 };
-const MAT_TIPO = { pdf: 'PDF', ocr: 'PDF escaneado (OCR)', mht: 'página web salva', txt: 'texto colado (sem PDF)', lei: 'lei seca' };
+const MAT_TIPO = { pdf: 'PDF', ocr: 'PDF escaneado (OCR)', mht: 'página web salva', txt: 'texto colado (sem PDF)', lei: 'lei seca', web: 'site (abre no navegador)' };
 function matCarrega() {
   if (MAT.d || MAT.carregando) return; MAT.carregando = true;
   fetch('data/materiais.json').then(r => r.json()).then(d => { MAT.d = d; d.m.forEach(m => { MAT.por[m.id] = m; }); MAT.carregando = false; if (['leiseca', 'plano', 'hoje'].includes(aba)) render(); })
@@ -11,11 +11,11 @@ function matCarrega() {
 const matAnc = sid => (MAT.d && MAT.d.a[sid]) || [];
 const matCurto = t => { const s = String(t).split(' — ')[0].split(' · ')[0]; return s.length > 42 ? s.slice(0, 40) + '…' : s; };
 const matVistaPadrao = m => (m.pdf && m.k !== 'mht' && m.k !== 'txt') || !m.n ? 'pdf' : 'txt';
-const matBtnAbre = (m, p, rot, cls) => m.l ? `<button class="${cls}" data-act="mat-lei" data-l="${m.l}">${rot}</button>` : `<button class="${cls}" data-act="mat-abre" data-m="${m.id}" data-p="${p || 1}" data-v="${matVistaPadrao(m)}" style="cursor:pointer">${rot}</button>`;
+const matBtnAbre = (m, p, rot, cls) => m.k === 'web' ? `<a class="${cls}" href="${esc(m.url)}" target="_blank" rel="noopener" style="cursor:pointer;text-decoration:none">${rot}</a>` : m.l ? `<button class="${cls}" data-act="mat-lei" data-l="${m.l}">${rot}</button>` : `<button class="${cls}" data-act="mat-abre" data-m="${m.id}" data-p="${p || 1}" data-v="${matVistaPadrao(m)}" style="cursor:pointer">${rot}</button>`;
 // "Onde estudar" de um subitem: material + página mais aderente
 function matSubLinks(sid) {
   matCarrega(); const a = matAnc(sid); if (!a.length) return '';
-  return `<div class="small" style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center"><span class="muted">Onde estudar:</span>${a.slice(0, 5).map(([id, p]) => { const m = MAT.por[id]; return m ? matBtnAbre(m, p, `${esc(matCurto(m.t))} · p. ${p}`, 'chip') : ''; }).join('')}</div>`;
+  return `<div class="small" style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center"><span class="muted">Onde estudar:</span>${a.slice(0, 5).map(([id, p]) => { const m = MAT.por[id]; return m ? matBtnAbre(m, p, m.k === 'web' ? `${esc(matCurto(m.t.split(' — ').slice(-1)[0]))} · site` : `${esc(matCurto(m.t))} · p. ${p}`, 'chip') : ''; }).join('')}</div>`;
 }
 function matLinha(m) {
   const tipo = MAT_TIPO[m.k] || m.k;
@@ -39,6 +39,7 @@ function matBlocoHtml(b) {
 // Botão do Plano (só itens da ANPD, que têm it.a)
 function matBtnPlano(sid) {
   matCarrega(); const a = matAnc(sid)[0]; if (!a) return ''; const m = MAT.por[a[0]]; if (!m) return '';
+  if (m.k === 'web') return matBtnAbre(m, 1, 'Material', 'btn sm ghost');
   return `<button class="btn sm ghost" data-act="mat-abre" data-m="${m.id}" data-p="${a[1]}" data-v="${matVistaPadrao(m)}" data-vb="${AP.sub[sid] ? AP.sub[sid].b.id : ''}" title="${esc(m.t)}, p. ${a[1]}">Material</button>`;
 }
 function matPdfLib() {

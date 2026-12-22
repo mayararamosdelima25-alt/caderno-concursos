@@ -1,5 +1,5 @@
 {
-  "versao": "3.8.1",
+  "versao": "3.8.2",
   "apk": "https://github.com/mayararamosdelima25-alt/caderno-concursos/releases/download/app-latest/caderno-concursos.apk",
-  "notas": "Biblioteca de materiais da ANPD: 63 materiais ligados aos blocos do edital, com \"Onde estudar\" (material e página) em cada subitem e botão Material no Plano. PDFs dentro do app, com visualizador e \"Abrir fora do app\". Leis novas na lei seca: 12.813, 13.874, 9.986, 15.211 e 15.352. Subitens complementares (8.112 arts. 183–253 e Decreto 7.724 arts. 25–54) não contam para fechar o bloco; CF arts. 1º a 5º e Lei 15.352 entraram como subitens. O APK ficou maior (~95 MB) por causa dos PDFs."
+  "notas": "Materiais: links dos sites de Gestão Pública, Políticas Públicas (GDPR, DSA, Online Safety Act do Reino Unido, legislação australiana) e Gestão de Riscos (TCU) ligados aos blocos; Decreto 7.845/2012 (o citado no edital) com link oficial; ressalva no Decreto 7.485/2011; EGP12 removido; Gestão do Conhecimento só em Metodologia."
 }
