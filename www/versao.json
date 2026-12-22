@@ -1,5 +1,5 @@
 {
-  "versao": "3.8.3",
+  "versao": "3.8.4",
   "apk": "https://github.com/mayararamosdelima25-alt/caderno-concursos/releases/download/app-latest/caderno-concursos.apk",
-  "notas": "Decreto 7.845/2012 na lei seca e no bloco de Acesso à Informação (arts. 1º-2º e 17 a 20 contam; o resto é complementar). Decreto 7.485/2011 removido. Cursos de AIR aparecem também nos blocos de Ética Pública."
+  "notas": "Questões: a seleção de bancas voltou a listar todas as bancas (CEBRASPE, VUNESP, FCC…), com contagem conforme as matérias marcadas. O erro vinha do banco de compreensão (IA), carregado pela lei seca da ANPD, que escondia as outras bancas."
 }

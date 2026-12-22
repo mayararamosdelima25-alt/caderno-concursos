@@ -892,7 +892,7 @@ RENDER.questoes = () => {
   const g = qStatsGerais();
   const idx = QZ.idx;
   const L = QZ.achadas;
-  const bancas = idx ? [...new Set(Object.values(QZ.dados).flat().map(q => q.b).filter(Boolean))].sort() : [];
+  const bancas = idx ? [...new Set([...(idx.m || []).flatMap(e => Object.keys(e.b || {})), ...Object.values(QZ.dados).flat().map(q => q.b)].filter(Boolean))].sort() : [];
   const temasDatalist = idx ? [...new Set(idx.t.map(x => x[1]))].sort().map(t => `<option value="${esc(t)}"></option>`).join('') : '';
   const resumo = L ? qResumo(L) : [];
   const total = idx ? idx.m.reduce((s, x) => s + x.n, 0) : 0;
@@ -1049,7 +1049,10 @@ function qBancaPadrao() {
 }
 function qBancaChips(bancas) {
   qBancaPadrao(); if (!bancas.length) return '';
-  const n = {}; Object.values(QZ.dados).flat().forEach(q => { if (!q.sem) { const b = q.b || '—'; n[b] = (n[b] || 0) + 1; } });
+  // contagem pelo índice (todas as matérias, carregadas ou não), restrita às matérias marcadas; sem índice, usa o que está carregado
+  const n = {}, im = QZ.idx && QZ.idx.m && QZ.idx.m.every(e => e.b) ? QZ.idx.m : null;
+  if (im) { const ms = new Set(QZ.ms || []); im.filter(e => !ms.size || ms.has(e.m)).forEach(e => Object.entries(e.b).forEach(([b, k]) => { n[b] = (n[b] || 0) + k; })); }
+  else Object.values(QZ.dados).flat().forEach(q => { if (!q.sem) { const b = q.b || '—'; n[b] = (n[b] || 0) + 1; } });
   const ord = Object.keys(n).sort((a, b) => n[b] - n[a]), top = ord.filter(b => n[b] >= 20 || QZ.bancas.includes(b)), resto = ord.filter(b => !top.includes(b));
   const ch = b => `<button class="chip ${QZ.bancas.includes(b) ? 'on' : ''}" data-act="qz-bt" data-b="${esc(b)}" style="cursor:pointer">${b === '—' ? 'sem banca' : esc(b)} <span class="muted num">${n[b]}</span></button>`;
   const pad = P.ativo === 'anpd' ? 'CEBRASPE' : P.ativo === 'tjsp' ? 'VUNESP' : '';
