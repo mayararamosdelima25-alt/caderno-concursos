@@ -20,7 +20,7 @@ function matSubLinks(sid) {
 function matLinha(m) {
   const tipo = MAT_TIPO[m.k] || m.k;
   const bts = m.l ? `<button class="btn sm" data-act="mat-lei" data-l="${m.l}">Abrir lei</button>`
-    : `${m.n ? `<button class="btn sm" data-act="mat-abre" data-m="${m.id}" data-v="txt">Texto</button>` : ''}${m.pdf ? `<button class="btn sm" data-act="mat-abre" data-m="${m.id}" data-v="pdf">PDF</button>` : ''}${m.url ? `<a class="btn sm" href="${esc(m.url)}" target="_blank" rel="noopener">Site</a>` : ''}`;
+    : `${m.n && !m.pdf ? `<button class="btn sm" data-act="mat-abre" data-m="${m.id}" data-v="txt">Texto</button>` : ''}${m.pdf ? `<button class="btn sm" data-act="mat-abre" data-m="${m.id}" data-v="pdf">PDF</button>` : ''}${m.url ? `<a class="btn sm" href="${esc(m.url)}" target="_blank" rel="noopener">Site</a>` : ''}`;
   return `<div class="row between" style="gap:8px;border-top:1px solid var(--line);padding-top:6px;align-items:flex-start"><span class="small" style="flex:1;min-width:0"><b>${esc(m.t)}</b> <span class="muted">· ${esc(tipo)}${m.n ? ' · ' + m.n + ' p.' : ''}</span></span><span class="row" style="gap:4px;flex-wrap:nowrap">${bts}</span></div>`;
 }
 // Card "Materiais recomendados" na ficha do bloco
@@ -63,20 +63,24 @@ async function matPdfDesenha() {
   } catch (e) { if (err) err.textContent = 'Não consegui mostrar o PDF aqui. Use "Abrir fora do app".'; }
 }
 async function matFora(id) {
-  const url = 'pdf/' + id + '.pdf', Cap = window.Capacitor, FS_ = Cap && Cap.Plugins && Cap.Plugins.Filesystem, Sh = Cap && Cap.Plugins && Cap.Plugins.Share;
-  if (FS_ && Sh && Cap.isNativePlatform && Cap.isNativePlatform()) {
+  const url = 'pdf/' + id + '.pdf', Cap = window.Capacitor, FS_ = Cap && Cap.Plugins && Cap.Plugins.Filesystem, Sh = Cap && Cap.Plugins && Cap.Plugins.Share, FO = Cap && Cap.Plugins && Cap.Plugins.FileOpener;
+  if (FS_ && (FO || Sh) && Cap.isNativePlatform && Cap.isNativePlatform()) {
     try {
       toast('Preparando o PDF…', 'azul');
       const b = await (await fetch(url)).blob();
       const b64 = await new Promise((ok, er) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = er; r.readAsDataURL(b); });
       const nome = id + '.pdf'; await FS_.writeFile({ path: nome, data: b64, directory: 'CACHE' });
       const u = await FS_.getUri({ path: nome, directory: 'CACHE' });
-      await Sh.share({ title: (MAT.por[id] || {}).t || nome, url: u.uri, dialogTitle: 'Abrir o PDF com…' });
+      // "Abrir com" (ACTION_VIEW): o Android oferece "Sempre", e o app escolhido vira o padrão para PDFs
+      let aberto = false;
+      if (FO) { try { await FO.open({ filePath: u.uri, contentType: 'application/pdf', openWithDefault: true }); aberto = true; } catch (e) { if (/cancel/i.test(String(e && (e.message || e)))) return; } }
+      if (!aberto && Sh) await Sh.share({ title: (MAT.por[id] || {}).t || nome, url: u.uri, dialogTitle: 'Abrir o PDF com…' });
     } catch (e) { if (!/cancel/i.test(String(e && (e.message || e)))) toast('Não consegui abrir fora do app.', 'azul'); }
   } else window.open(url, '_blank', 'noopener');
 }
 function matHtml() {
   matCarrega(); const m = MAT.por[MATV.id];
+  if (m && m.pdf) MATV.vista = 'pdf'; // documento com PDF: só PDF (o texto extraído fica para busca e âncoras)
   if (!m) return `<div class="empty">${MAT.d ? 'Material não encontrado.' : 'Carregando…'}</div>`;
   if (MATV.vista === 'txt' && m.n && !MAT.txt[m.id]) { fetch('mat/' + m.id + '.json').then(r => r.json()).then(j => { MAT.txt[m.id] = j.p; if (LSU.modo === 'mat') render(); }).catch(() => { MAT.txt[m.id] = []; render(); }); }
   const pags = MAT.txt[m.id], N = MATV.vista === 'pdf' ? (MATV.np || m.n || 1) : (m.n || 1); MATV.p = Math.min(Math.max(1, MATV.p), N);
@@ -96,7 +100,7 @@ function matHtml() {
   return `<div class="stack">
   <div class="card stack"><div class="row between"><button class="btn sm" data-act="mat-volta">← ${MATV.volta && AP.bloco[MATV.volta] ? esc(AP.bloco[MATV.volta].tit.slice(0, 34)) : 'Edital ANPD'}</button><span class="small muted">${esc(MAT_TIPO[m.k] || m.k)}</span></div>
     <h2 style="margin:0">${esc(m.t)}</h2>
-    <div class="row" style="gap:6px;flex-wrap:wrap">${m.n ? `<button class="st ${MATV.vista === 'txt' ? 'on' : ''}" data-act="mat-vista" data-v="txt">Texto</button>` : ''}${m.pdf ? `<button class="st ${MATV.vista === 'pdf' ? 'on' : ''}" data-act="mat-vista" data-v="pdf">PDF</button><button class="btn sm" data-act="mat-fora" data-m="${m.id}">Abrir fora do app</button>` : ''}${m.url ? `<a class="btn sm" href="${esc(m.url)}" target="_blank" rel="noopener">Site oficial</a>` : ''}</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap">${m.pdf ? `<button class="btn sm" data-act="mat-fora" data-m="${m.id}">Abrir fora do app</button><span class="small muted">Na 1ª vez, escolha seu app de notas e toque em "Sempre".</span>` : ''}${m.url ? `<a class="btn sm" href="${esc(m.url)}" target="_blank" rel="noopener">Site oficial</a>` : ''}</div>
     ${MATV.vista === 'txt' && m.n ? `<div class="row" style="gap:6px"><input id="mat-q" type="search" placeholder="Buscar neste material" value="${esc(MATV.q)}" style="flex:1"><button class="btn sm" data-act="mat-busca">Buscar</button></div>` : ''}
     ${m.k === 'txt' ? '<div class="small muted">Sem PDF: você enviou este material como texto colado. A numeração é de trechos do texto, não de páginas do livro.</div>' : ''}
     ${usos.length ? `<details><summary class="small"><b>Onde este material cobre o edital</b> (${usos.length} subitens)</summary><div class="stack" style="gap:4px;margin-top:6px">${usos.map(u => `<button class="ls-u" data-act="mat-ir" data-p="${u.p}" style="text-align:left"><span class="sp small"><b>p. ${u.p}</b> · ${esc(u.x.b.tit)} › ${esc(u.x.s.t)}</span></button>`).join('')}</div></details>` : ''}

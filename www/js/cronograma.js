@@ -94,13 +94,24 @@ proxTopicoHtml = function (disc) {
   return _crPth(disc);
 };
 
+// próximo item de discursiva a partir de hoje (dia, índice): é onde aparece a discursiva a refazer
+function crProxDisc() {
+  const h = hoje(); if (!CR.dados) return null;
+  for (const dia of CR.dados.dias) { if (dia.d < h) continue; const k = (dia.i || []).findIndex(x => /^Discursiva/i.test(x.t || '')); if (k >= 0) return dia.d + '|' + k; }
+  return null;
+}
+function crRefazHtml(d, i, it) {
+  if (typeof dsRefazer !== 'function' || !/^Discursiva/i.test(it.t || '') || crProxDisc() !== d + '|' + i) return '';
+  const rf = dsRefazer(); if (!rf.length) return ''; const t = rf[0];
+  return `<div class="hint small" style="margin-top:6px;border-left:4px solid var(--bad)"><b>Refazer também:</b> ${esc(t.titulo)} (correção ${String(t.nf).replace('.', ',')}/10 em ${fmtDataCurta(t.data)})${rf.length > 1 ? ` · +${rf.length - 1} na lista da aba Discursiva` : ''} <button class="btn sm" data-act="ds-treina" data-id="${esc(t.casoId)}" style="margin-left:6px">Refazer</button></div>`;
+}
 function crItemHtml(d, i, it, mm, ehHoje) {
   const id = crId(d, i), ok = crFeito(d, i, it, mm), f = mm[id] || 0;
   if (!it.m) return `<div class="row" style="border-top:1px solid var(--line);padding-top:6px"><span class="muted">${esc(it.t)}</span></div>`;
   return `<div class="row" style="border-top:1px solid var(--line);padding-top:6px;gap:8px;align-items:flex-start">
     <button class="btn sm ${ok ? 'primary' : ''}" data-act="cr-feito" data-id="${id}" aria-label="${ok ? 'Desmarcar' : 'Marcar como feito'}" title="Marcar como feito (sem registrar tempo)" style="min-width:36px">${ok ? '✓' : ''}</button>
     <div style="flex:1;min-width:0"><div style="${ok ? 'text-decoration:line-through;color:var(--muted)' : ''}"><i class="dot" style="--c:${discCor(it.d)};margin-right:6px"></i>${esc(it.t)}</div>
-      <div class="small muted">${esc(discNome(it.d))} · ${fmtMin(it.m)}${f ? ` · ${fmtMin(f)} registrados` : ''}</div></div>
+      <div class="small muted">${esc(discNome(it.d))} · ${fmtMin(it.m)}${f ? ` · ${fmtMin(f)} registrados` : ''}</div>${crRefazHtml(d, i, it)}</div>
  <div class="row" style="gap:4px">${it.a ? `<button class="btn sm ghost" data-act="cr-ap" data-a="${esc(it.a)}" data-bloco="${ok ? '' : id}" data-disc="${it.d}" title="Abre o subitem no Edital ANPD e liga o cronômetro neste bloco">Abrir</button>${typeof matBtnPlano === 'function' ? matBtnPlano(it.a) : ''}` : ''}${it.l ? `<button class="btn sm ghost" data-act="cr-lei" data-lei="${it.l[0]}" data-k="${esc(it.l[1])}" data-bloco="${ok ? '' : id}" data-disc="${it.d}" title="Abre a lei seca e liga o cronômetro neste bloco">Lei seca</button>` : ''}${ok ? '' : T.on && T.bloco === id ? '<span class="chip on">estudando</span>' : `<button class="btn sm primary" data-act="t-inicia" data-disc="${it.d}" data-bloco="${id}">Iniciar</button>`}</div></div>`;
 }
 function crCardHoje() {

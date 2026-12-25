@@ -316,6 +316,7 @@ main{padding-bottom:20px}
 .art.lido{border-color:#A7E4BA;background:#FBFEFC}
 .art-t{white-space:normal;font-weight:600;overflow-wrap:anywhere}
 .art-n{color:var(--azul-d)}
+.art-rub{font-size:.85em;font-style:italic;color:var(--muted)}
 .art-box{border:2px solid #CFE3FB;background:#F5F9FF;border-radius:14px;padding:10px 12px;margin-top:10px}
 .art-box summary{font-weight:900;color:var(--azul-d);margin:0;font-size:.9rem}
 .art-box .art-t{margin-top:6px;line-height:1.6}

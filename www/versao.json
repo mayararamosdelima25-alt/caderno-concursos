@@ -1,5 +1,5 @@
 {
-  "versao": "3.8.4",
+  "versao": "3.8.5",
   "apk": "https://github.com/mayararamosdelima25-alt/caderno-concursos/releases/download/app-latest/caderno-concursos.apk",
-  "notas": "Questões: a seleção de bancas voltou a listar todas as bancas (CEBRASPE, VUNESP, FCC…), com contagem conforme as matérias marcadas. O erro vinha do banco de compreensão (IA), carregado pela lei seca da ANPD, que escondia as outras bancas."
+  "notas": "Discursiva: à mão não conta palavras; nota da correção detalhada (0–10) — abaixo de 9 entra em \"Para refazer\" e aparece no próximo dia de discursiva do Plano. Caderno de erros: resultado no fim (acertos, erros, nota Cebraspe, por tema e as que errou de novo). Lei seca: epígrafes e \"Art.\" em azul corrigidos; números de rodapé removidos; caputs do CC reconstituídos. Materiais com PDF abrem só em PDF; \"Abrir fora do app\" permite escolher um app padrão (\"Sempre\")."
 }

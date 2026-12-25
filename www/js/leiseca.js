@@ -205,7 +205,7 @@ function bibBotoes(lei, a) {
   return `<div class="row" style="margin-top:8px"><button class="btn sm ${lido ? '' : 'primary'}" data-act="bib-lido" data-lei="${lei}" data-k="${esc(k)}">${lido ? '✓ Lido' : 'Marcar como lido'}</button><button class="btn sm" data-act="bib-flash" data-lei="${lei}" data-k="${esc(k)}">Virar flashcard</button>${m ? `<button class="btn sm" data-act="ls-questoes" data-m="${esc(m)}" data-q="art ${a.k}">Questões do art. ${fmtArt(a.k, a.s)}</button>` : ''}${mnBotoes(lei, k)}</div>`;
 }
 const lsBusca = u => { const a = u.arts[0]; const n = Array.isArray(a) ? a[0] : a; return n ? 'art ' + parseInt(n) : ''; };
-function lsTexto(t) { return esc(t).replace(/^(Art\. [\d\.]+[º]?(?:-[A-Z])?|(?:A\.)?\d{1,2}(?:\.\d{1,2}){0,3}(?= [A-Z]))/, '<b class="art-n">$1</b>').replace(/\n/g, '<br>').replace(/(^|<br>)(§ ?\d+[º]?|Parágrafo único\.)/g, '$1<b>$2</b>'); }
+function lsTexto(t) { const m = /^\[([^\]\n]*)\]\n/.exec(t || ''); if (m) return `<span class="art-rub">${esc(m[1])}</span><br>` + lsTexto(t.slice(m[0].length)); return esc(t).replace(/^(Art\. [\d\.]+[º]?(?:-[A-Z])?|(?:A\.)?\d{1,2}(?:\.\d{1,2}){0,3}(?= [A-Z]))/, '<b class="art-n">$1</b>').replace(/\n/g, '<br>').replace(/(^|<br>)(§ ?\d+[º]?|Parágrafo único\.)/g, '$1<b>$2</b>'); }
 function lsFlash(u, k) {
   const a = (LS.leis[u.lei] || {})[k]; if (!a) return false; const key = 'ls:' + u.lei + ':' + k;
   if (FC.cards.some(c => c.base === key)) return false;

@@ -654,6 +654,15 @@ function dsCarrega() {
   if (DSX || DSXload) return; DSXload = true;
   fetch('data/discursiva.json').then(r => r.json()).then(j => { DSX = j; (j.casos || []).forEach(c => { if (!CASOS.some(x => x.id === c.id)) CASOS.push(c); }); if (aba === 'discursiva') render(); }).catch(() => { DSX = { guias: [], modelos: {}, casos: [] }; });
 }
+const dsMao = t => !!(t && (t.mao || /^\(escrito à mão\)/.test(t.texto || '')));
+const DS_CORTE = 9; // correção detalhada abaixo de 9/10 → refazer
+const dsPalavras = t => dsMao(t) ? 'à mão' : t.palavras;
+// casos a refazer: a tentativa mais recente do caso tem nota de correção < 9 (a mais recente primeiro)
+function dsRefazer() {
+  const ult = {}; (DS.tentativas || []).forEach((t, k) => { const u = ult[t.casoId]; if (!u || t.data > u.t.data || (t.data === u.t.data && k > u.k)) ult[t.casoId] = { t, k }; });
+  return Object.values(ult).map(u => u.t).filter(t => typeof t.nf === 'number' && t.nf < DS_CORTE).sort((a, b) => a.data < b.data ? 1 : -1);
+}
+function dsNfHtml(t) { return typeof t.nf === 'number' ? `<span class="chip ${t.nf < DS_CORTE ? 'bad' : 'good'} num">${String(t.nf).replace('.', ',')}/10${t.nf < DS_CORTE ? ' · refazer' : ''}</span>` : '<span class="muted small">—</span>'; }
 const dsModelo = c => c && ((DSX && DSX.modelos[c.id]) || c.modelo || '');
 let DSG = {};
 function dsEstudo() {
@@ -685,7 +694,8 @@ RENDER.discursiva = () => {
       <label class="f wide">Enunciado<textarea id="dc-enun"></textarea></label><label class="f wide">Pontos esperados (um por linha)<textarea id="dc-pts"></textarea></label></div>
       <div class="row"><button class="btn" data-act="ds-caso-add">Salvar caso</button></div></div></details>
   </div>
-  <div class="card"><h3>Suas tentativas</h3>${tent.length ? `<div class="scroll-x"><table><thead><tr><th>Data</th><th>Caso</th><th>Rubrica</th><th>Pontos</th><th>Palavras</th><th></th></tr></thead><tbody>${tent.slice().reverse().slice(0, 20).map(t => `<tr><td>${fmtDataCurta(t.data)}</td><td>${esc(t.titulo)}</td><td class="num">${t.nota}%</td><td class="num">${t.cob}%</td><td class="num">${t.palavras}</td><td><button class="btn sm" data-act="ds-ver" data-id="${t.id}">Ver</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Nenhuma tentativa ainda. Comece pelo caso 1.</div>'}</div>
+  ${(() => { const rf = dsRefazer(); return rf.length ? `<div class="card stack" style="border-left:4px solid var(--bad)"><h3 style="margin:0">Para refazer (correção abaixo de ${DS_CORTE})</h3><p class="small muted" style="margin:0">Aparecem também no próximo dia de discursiva do Plano. Saem da lista quando a nova tentativa tiver correção ${DS_CORTE} ou mais.</p>${rf.map(t => `<div class="row between"><span><b>${esc(t.titulo)}</b> <span class="small muted">· ${fmtDataCurta(t.data)} · ${String(t.nf).replace('.', ',')}/10</span></span><button class="btn primary sm" data-act="ds-treina" data-id="${t.casoId}">Refazer</button></div>`).join('')}</div>` : ''; })()}
+  <div class="card"><h3>Suas tentativas</h3>${tent.length ? `<div class="scroll-x"><table><thead><tr><th>Data</th><th>Caso</th><th>Rubrica</th><th>Pontos</th><th>Correção</th><th>Palavras</th><th></th></tr></thead><tbody>${tent.slice().reverse().slice(0, 20).map(t => `<tr><td>${fmtDataCurta(t.data)}</td><td>${esc(t.titulo)}</td><td class="num">${t.nota}%</td><td class="num">${t.cob}%</td><td>${dsNfHtml(t)}</td><td class="num">${dsPalavras(t)}</td><td><button class="btn sm" data-act="ds-ver" data-id="${t.id}">Ver</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Nenhuma tentativa ainda. Comece pelo caso 1.</div>'}</div>
   </div>`;
 };
 function dsTreino() {
@@ -702,17 +712,23 @@ function dsTreino() {
 function dsAuto() {
   const c = todosCasos().find(x => x.id === DSU.caso); const w = DSU.texto.trim() ? DSU.texto.trim().split(/\s+/).length : 0;
   return `<div class="stack">
-  <div class="card stack"><h2>Autoavaliação: ${esc(c.titulo)}</h2><div class="small muted num">${w} palavras · ~${Math.round(w / 11)} linhas · ${fmtMin(Math.max(1, Math.round((Date.now() - DSU.t0) / 60000)))}</div>
+  <div class="card stack"><h2>Autoavaliação: ${esc(c.titulo)}</h2><div class="small muted num">${dsMao(DSU) ? 'escrita à mão' : `${w} palavras · ~${Math.round(w / 11)} linhas`} · ${fmtMin(Math.max(1, Math.round((Date.now() - DSU.t0) / 60000)))}</div>
     <div class="label">Pontos esperados: marque os que você cobriu</div>
     ${c.pontos.map((p, i) => `<label class="chk"><input type="checkbox" data-act="ds-pt" data-i="${i}" ${DSU.pts.includes(i) ? 'checked' : ''}><span>${esc(p)}</span></label>`).join('')}</div>
   <div class="card stack"><div class="label">Rubrica: 0 ausente, 1 parcial, 2 completo</div>
     ${RUB.map(([k, n, d]) => `<div><b>${n}</b><div class="small muted">${d}</div><div class="row" style="margin-top:4px">${[0, 1, 2].map(v => `<button class="chip ${DSU.rub[k] === v ? 'on' : ''}" data-act="ds-rub" data-k="${k}" data-v="${v}" style="cursor:pointer;min-width:44px;justify-content:center">${v}</button>`).join('')}</div></div>`).join('')}
+    ${dsNfForm(DSU.nf, DSU.nfObs)}
     <label class="chk"><input type="checkbox" id="ds-reg" ${DSU.reg ? 'checked' : ''}>Registrar no histórico e no ciclo</label>
     ${c.ceb ? dsCebHtml(c) : ''}
     <div class="row"><button class="btn primary" data-act="ds-salva">Salvar tentativa</button><button class="btn" data-act="ds-volta">Voltar ao texto</button></div></div>
   ${dsModelo(c) ? `<details class="card"><summary style="margin:0">Comparar com a resposta-modelo</summary><div style="white-space:pre-wrap;line-height:1.6;margin-top:8px;font-family:Georgia,serif">${esc(dsModelo(c))}</div></details>` : ''}
   </div>`;
 }
+function dsNfForm(nf, obs) {
+  return `<div class="card stack" style="background:var(--paper)"><b>Nota da correção detalhada (opcional)</b><div class="small muted">A nota de uma correção mais minuciosa (ex.: a do Claude, com português e conteúdo), de 0 a 10. Abaixo de ${DS_CORTE}, a questão entra na lista para refazer. Pode lançar depois, em "Ver".</div>
+    <div class="fields"><label class="f">Nota (0 a 10)<input type="text" inputmode="decimal" id="ds-nf" value="${typeof nf === 'number' ? String(nf).replace('.', ',') : ''}" placeholder="Ex.: 3,3"></label><label class="f wide">O que a correção apontou<textarea id="ds-nfobs" placeholder="Principais erros de português e de conteúdo, para lembrar na próxima tentativa">${esc(obs || '')}</textarea></label></div></div>`;
+}
+function dsLeNf() { const e = $('#ds-nf'); if (!e) return {}; const v = e.value.trim().replace(',', '.'), n = v === '' ? undefined : Math.max(0, Math.min(10, Math.round(+v * 10) / 10)); return { nf: Number.isFinite(n) ? n : undefined, nfObs: ($('#ds-nfobs') || {}).value || '' }; }
 function dsCeb(c) { const nc = 20 * (DSU.pts.length / Math.max(1, c.pontos.length)), tl = Math.max(1, +DSU.tl || 20), ne = +DSU.ne || 0; return { nc: Math.round(nc * 100) / 100, nota: Math.max(0, Math.round((nc - 4 * ne / tl) * 100) / 100), desc: Math.round(4 * ne / tl * 100) / 100 }; }
 function dsCebHtml(c) { const r = dsCeb(c); return `<div class="card stack" style="background:var(--paper)"><b>Nota estimada no padrão Cebraspe</b><div class="small muted">NPD = NC − 4 × NE ÷ TL. NC aqui = 20 × fração dos aspectos do espelho que você marcou acima (estimativa; o corretor dá faixas por aspecto).</div>
     <div class="fields"><label class="f">Erros de língua (NE)<input type="number" id="ds-ne" min="0" value="${DSU.ne || 0}"></label><label class="f">Linhas escritas (TL, máx. 20)<input type="number" id="ds-tl" min="1" max="20" value="${DSU.tl || 20}"></label></div>
@@ -721,18 +737,20 @@ function dsCebHtml(c) { const r = dsCeb(c); return `<div class="card stack" styl
 function dsVer() {
   const t = DS.tentativas.find(x => x.id === DSU.ver); const c = todosCasos().find(x => x.id === t.casoId);
   return `<div class="stack"><div class="card stack"><div class="row between"><h2>${esc(t.titulo)}</h2><button class="btn sm" data-act="ds-sai">Voltar</button></div>
-    <div class="small muted">${fmtData(t.data)} · rubrica ${t.nota}% · pontos ${t.cob}% · ${t.palavras} palavras</div>
+    <div class="small muted">${fmtData(t.data)} · rubrica ${t.nota}% (app) · pontos ${t.cob}% (app) · ${dsMao(t) ? 'escrita à mão' : t.palavras + ' palavras'}</div>
+    <div class="row" style="gap:8px"><span class="small"><b>Correção detalhada:</b></span>${dsNfHtml(t)}</div>
     <div class="card" style="background:var(--paper);white-space:pre-wrap">${esc(t.texto)}</div>
     ${c ? `<div class="label">Pontos esperados</div>${c.pontos.map((p, i) => `<div class="row" style="align-items:flex-start"><span class="chip ${(t.pts || []).includes(i) ? 'good' : 'warn'}">${(t.pts || []).includes(i) ? 'coberto' : 'faltou'}</span><span class="sp small">${esc(p)}</span></div>`).join('')}` : ''}
     ${dsModelo(c) ? `<details><summary>Resposta-modelo</summary><div class="card" style="background:var(--paper);white-space:pre-wrap;line-height:1.6;margin-top:8px">${esc(dsModelo(c))}</div></details>` : ''}
+    ${dsNfForm(t.nf, t.nfObs)}<div class="row"><button class="btn primary sm" data-act="ds-nf-salva" data-id="${t.id}">Salvar nota da correção</button></div>
     <div class="row"><button class="btn danger sm" data-act="ds-del" data-id="${t.id}">Excluir tentativa</button></div></div></div>`;
 }
 RENDER.discursiva_depois = () => { clearInterval(dsInt); if (DSU.view !== 'treino') return; const upd = () => { const e = $('#ds-clock'); if (e) e.textContent = fmtRel(Date.now() - DSU.t0); else clearInterval(dsInt); }; upd(); dsInt = setInterval(upd, 1000); };
 let dsInt = null;
 const A_DS = {
-  'ds-treina': (el) => { DSU = Object.assign(DSU, { view: 'treino', caso: el.dataset.id, t0: Date.now(), texto: '', rub: {}, pts: [], reg: true, msg: '', ne: 0, tl: 20 }); render(); },
+  'ds-treina': (el) => { DSU = Object.assign(DSU, { view: 'treino', caso: el.dataset.id, t0: Date.now(), texto: '', rub: {}, pts: [], reg: true, msg: '', ne: 0, tl: 20, mao: false, nf: undefined, nfObs: '' }); if (aba !== 'discursiva') { irPara('discursiva'); window.scrollTo(0, 0); return; } render(); },
   'ds-esq': () => { const t = $('#ds-txt'); if (!t.value.trim()) { t.value = ESQ; DSU.texto = ESQ; } },
-  'ds-fim': (el) => { DSU.texto = el.dataset.mao ? '(escrito à mão)\n' + $('#ds-txt').value : $('#ds-txt').value; DSU.view = 'auto'; render(); },
+  'ds-fim': (el) => { DSU.mao = !!el.dataset.mao; DSU.texto = el.dataset.mao ? '(escrito à mão)\n' + $('#ds-txt').value : $('#ds-txt').value; DSU.view = 'auto'; render(); },
   'ds-estudo': (el) => { DSU.caso = el.dataset.id; DSU.view = 'estudo'; render(); window.scrollTo(0, 0); },
   'ds-guia': (el) => { DSG[el.dataset.id] = !DSG[el.dataset.id]; render(); },
   'ds-volta': () => { DSU.view = 'treino'; render(); },
@@ -744,7 +762,8 @@ const A_DS = {
     const c = todosCasos().find(x => x.id === DSU.caso); DSU.reg = $('#ds-reg').checked;
     const soma = RUB.reduce((a, [k]) => a + (DSU.rub[k] || 0), 0), w = DSU.texto.trim() ? DSU.texto.trim().split(/\s+/).length : 0;
     const min = Math.max(1, Math.round((Date.now() - DSU.t0) / 60000));
-    DS.tentativas.push({ id: uid('d'), data: hoje(), casoId: c.id, titulo: c.titulo, eixo: c.eixo, texto: DSU.texto, palavras: w, min, rub: Object.assign({}, DSU.rub), pts: DSU.pts.slice(), nota: Math.round(100 * soma / (RUB.length * 2)), cob: pct(DSU.pts.length, c.pontos.length), ceb: c.ceb ? dsCeb(c).nota : undefined });
+    const nfv = dsLeNf(), mao = dsMao(DSU);
+    DS.tentativas.push({ id: uid('d'), data: hoje(), casoId: c.id, titulo: c.titulo, eixo: c.eixo, texto: DSU.texto, palavras: mao ? null : w, mao: mao ? 1 : undefined, nf: nfv.nf, nfObs: nfv.nfObs || undefined, min, rub: Object.assign({}, DSU.rub), pts: DSU.pts.slice(), nota: Math.round(100 * soma / (RUB.length * 2)), cob: pct(DSU.pts.length, c.pontos.length), ceb: c.ceb ? dsCeb(c).nota : undefined });
     if (DSU.reg) {
       const mm = minPorBloco(); const bl = P.ciclo.blocos.find(b => /^Discursiva/.test(b.foco) && (mm[b.id] || 0) < b.min);
       SES.push({ id: uid('s'), ciclo: P.ciclo.numero, data: hoje(), cat: 'Discursiva', disc: c.disc || 'lgpd', bloco: bl ? bl.id : '', min, topico: c.titulo, topicoId: '', material: 'Caso de treino', fim: false, ac: '', er: '', p0: '', p1: '', nota: '', conta: !!bl, revs: [] });
@@ -752,6 +771,7 @@ const A_DS = {
     }
     save('discursiva'); DSU.view = 'home'; DSU.msg = 'Tentativa salva.'; render();
   },
+  'ds-nf-salva': (el) => { const t = DS.tentativas.find(x => x.id === el.dataset.id); if (!t) return; const v = dsLeNf(); t.nf = v.nf; t.nfObs = v.nfObs || undefined; if (dsMao(t)) { t.mao = 1; t.palavras = null; } save('discursiva'); toast(typeof t.nf === 'number' ? (t.nf < DS_CORTE ? `Nota ${String(t.nf).replace('.', ',')}: entrou na lista para refazer.` : 'Nota salva.') : 'Nota removida.', 'azul'); render(); },
   'ds-ver': (el) => { DSU.ver = el.dataset.id; DSU.view = 'ver'; render(); },
   'ds-del': (el) => { DS.tentativas = DS.tentativas.filter(t => t.id !== el.dataset.id); save('discursiva'); DSU.view = 'home'; render(); },
   'ds-caso-add': () => { const tit = $('#dc-tit').value.trim(), en = $('#dc-enun').value.trim(); if (!tit || !en) return; DS.casos.push({ id: uid('dc'), eixo: +$('#dc-eixo').value, titulo: tit, enun: en, pontos: $('#dc-pts').value.split('\n').map(s => s.trim()).filter(Boolean) }); save('discursiva'); render(); }
@@ -1552,6 +1572,7 @@ function cdCard(it) {
 }
 RENDER.caderno = () => {
   if (CU.view === 'rev') return cdRevisao();
+  if (CU.view === 'fim' && CU.res) return cdFimHtml();
   const CI = CD.itens.filter(cdConta), nqe = CD.itens.length - CI.length;
   const L = cdFiltra(), tot = CI.length, hj = CI.filter(x => !x.dom && x.prox <= hoje()).length, dom = CI.filter(x => x.dom).length;
   const pm = {}; CI.forEach(x => { const k = x.motivo || '-'; pm[k] = (pm[k] || 0) + 1; });
@@ -1605,6 +1626,29 @@ function cdRevisao() {
       <div class="row"><button class="btn primary" data-act="cdr-nota" data-ok="1">Acertei / lembrei</button><button class="btn" data-act="cdr-nota" data-ok="0">Errei de novo</button>${cdErr(it) >= 2 && !FC.cards.some(c => c.cad === it.id) ? `<button class="btn" data-act="cdr-flash">Virar flashcard (já errei ${cdErr(it)}×)</button>` : ''}</div>` : `<div class="row"><button class="btn primary" data-act="cdr-revela">${CU.sel ? 'Conferir' : 'Revelar resposta'}</button></div>`}
   </div></div>`;
 }
+// resultado da revisão do caderno de erros: mesmo formato da bateria normal
+function cdFimHtml() {
+  const R = CU.res.map(r => Object.assign({ it: cdItem(r.id) || {} }, r)), ok = R.filter(r => r.ok), er = R.filter(r => !r.ok);
+  const ce = R.filter(r => (r.it.alts ? 0 : /^[CE]$/.test(r.it.gab || '')) && (r.sel || r.ok)), ceA = ce.filter(r => r.ok).length, ceE = ce.filter(r => !r.ok).length;
+  const porTema = {}; R.forEach(r => { const t = r.it.tema || discNome(r.it.disc); const o = porTema[t] || (porTema[t] = { n: 0, a: 0 }); o.n++; if (r.ok) o.a++; });
+  return `<div class="stack">
+  <div class="card"><div class="row between"><h2 style="margin:0">Revisão do caderno de erros concluída</h2><span class="chip num">${R.length} questões · ${fmtMin(CU.fimMin || 1)}</span></div></div>
+  <div class="grid g4">
+    <div class="card tile"><div class="label">Acertos</div><div class="big" style="color:var(--good)">${ok.length}</div></div>
+    <div class="card tile"><div class="label">Erros</div><div class="big" style="color:var(--bad)">${er.length}</div><div class="sub">erradas de novo</div></div>
+    <div class="card tile"><div class="label">Aproveitamento</div><div class="big">${pct(ok.length, R.length)}%</div></div>
+    ${ce.length ? `<div class="card tile"><div class="label">Nota Cebraspe (C/E)</div><div class="big" style="color:${ceA - ceE < 0 ? 'var(--bad)' : 'inherit'}">${ceA - ceE}</div><div class="sub">${ceA} certas − ${ceE} erradas, em ${ce.length} itens Certo/Errado</div></div>` : ''}
+  </div>
+  ${CU.msg ? `<div class="hint small">${esc(CU.msg)}</div>` : ''}
+  <div class="card"><h3>Por tema</h3>${Object.entries(porTema).sort((a, b) => a[1].a / a[1].n - b[1].a / b[1].n).map(([t, v]) => `<div class="hbar"><span>${esc(t)}</span><div class="bar"><i style="width:${pct(v.a, v.n)}%"></i></div><span class="num">${v.a}/${v.n}</span></div>`).join('')}</div>
+  <div class="row">${er.length ? `<button class="btn primary" data-act="cdr-refaz">Refazer as que errei de novo (${er.length})</button>` : ''}<button class="btn" data-act="cdr-sai">Voltar ao caderno</button></div>
+  ${er.length ? `<h3 style="margin:4px 0 0">Errei de novo (${er.length})</h3>` : '<div class="empty">Você acertou todas.</div>'}
+  ${er.map(r => { const it = r.it; return `<div class="card stack"><div class="row between"><span class="chip bad">errada${cdErr(it) > 1 ? ` · ${cdErr(it)}× no total` : ''}</span><span class="small muted">${esc(discNome(it.disc))}${it.tema ? ' · ' + esc(it.tema) : ''}${it.banca ? ' · ' + esc(it.banca) : ''}</span></div>
+    ${it.enun ? `<div class="q-enun">${cdTxt(it.enun)}</div>` : '<i class="small muted">Questão lançada sem enunciado.</i>'}
+    ${cdAltsHtml(it, r.sel, true)}
+    <div class="hint"><b>Gabarito: ${esc(it.gab || '—')}.</b>${r.sel ? ` Você marcou ${esc(r.sel)}.` : ''} ${it.expl ? esc(it.expl) : '<span class="muted">Sem explicação anotada.</span>'}</div></div>`; }).join('')}
+  </div>`;
+}
 function cdFormHtml() {
   return `<div class="card stack" style="background:var(--paper)"><h3>Lançar questão</h3><div class="fields">
     <label class="f">Disciplina<select id="cf-d">${optsDisc('port')}</select></label>
@@ -1638,7 +1682,8 @@ const A_CD = {
     if ($('#cf-st').checked) { SES.unshift({ id: uid('s'), ciclo: P.ciclo.numero, data: hoje(), cat: 'Questões', disc, bloco: '', min: 0, topico: g('cf-t') || 'Questão avulsa', topicoId: '', material: g('cf-b') || 'Caderno de erros', fim: false, ac: res === 'acerto' ? '1' : '0', er: res === 'acerto' ? '0' : '1', p0: '', p1: '', nota: '', conta: false, revs: [] }); save('sessoes'); }
     CU.msg = 'Questão salva no caderno.'; render();
   },
-  'cdr-start': el => { const base = el.dataset.all ? cdFiltra() : CD.itens.filter(x => cdConta(x) && !x.dom && x.prox <= hoje()); CU.fila = qEmbaralha(base).slice(0, CD_LOTE); CU.i = 0; CU.sel = null; CU.rev = false; CU.view = 'rev'; CU.t0 = Date.now(); CU.acertos = 0; render(); },
+  'cdr-refaz': () => { const ids = new Set(CU.res.filter(r => !r.ok).map(r => r.id)); CU.fila = CD.itens.filter(x => ids.has(x.id)); CU.i = 0; CU.sel = null; CU.rev = false; CU.view = 'rev'; CU.t0 = Date.now(); CU.acertos = 0; CU.res = []; render(); window.scrollTo(0, 0); },
+  'cdr-start': el => { const base = el.dataset.all ? cdFiltra() : CD.itens.filter(x => cdConta(x) && !x.dom && x.prox <= hoje()); CU.fila = qEmbaralha(base).slice(0, CD_LOTE); CU.i = 0; CU.sel = null; CU.rev = false; CU.view = 'rev'; CU.t0 = Date.now(); CU.acertos = 0; CU.res = []; render(); },
   'cd-flash-rein': () => { let n = 0; CD.itens.filter(x => cdConta(x) && cdSugFlash(x)).forEach(it => { if (fcDoCaderno(it)) n++; }); CU.msg = `${n} questão(ões) reincidente(s) viraram flashcards (baralhos "Caderno de erros").`; render(); },
   'cdr-flash': () => { const it = CU.fila[CU.i]; if (it && fcDoCaderno(it)) toast('Virou flashcard (baralho Caderno de erros)', 'azul'); render(); },
   'cd-rep': el => { CU.rep = CU.rep === el.dataset.k ? '' : el.dataset.k; render(); },
@@ -1647,13 +1692,14 @@ const A_CD = {
   'cdr-nota': el => {
     const it = CU.fila[CU.i], ok = el.dataset.ok === '1' && (!CU.sel || CU.sel === it.gab);
     it.hist = (it.hist || []).concat([[hoje(), ok ? 1 : 0]]);
+    (CU.res || (CU.res = [])).push({ id: it.id, ok, sel: CU.sel });
     if (ok) { it.nivel = Math.min(CD_INT.length - 1, (it.nivel || 0) + 1); it.prox = addDias(hoje(), CD_INT[it.nivel]); CU.acertos++; if (it.hist.slice(-2).every(h => h[1]) && it.hist.length >= 2 && it.nivel >= 3) it.dom = true; }
     else { it.nivel = 0; it.prox = addDias(hoje(), 1); it.n = (it.n || 1) + 1; }
     save('caderno'); CU.i++; CU.sel = null; CU.rev = false;
-    if (CU.i >= CU.fila.length) { const min = Math.max(1, Math.round((Date.now() - CU.t0) / 60000)); const rest = CD.itens.filter(x => cdConta(x) && !x.dom && x.prox <= hoje()).length; CU.msg = `Revisão concluída: ${CU.acertos} de ${CU.fila.length} lembradas.${rest ? ` Ainda há ${rest} vencidas hoje (não couberam no lote de ${CD_LOTE}).` : ' Nada mais vence hoje.'} As erradas voltam amanhã; as certas, em 3 dias. Registre o tempo (${fmtMin(min)}) se quiser contar no ciclo.`; CU.view = 'home'; }
+    if (CU.i >= CU.fila.length) { const min = Math.max(1, Math.round((Date.now() - CU.t0) / 60000)); const rest = CD.itens.filter(x => cdConta(x) && !x.dom && x.prox <= hoje()).length; CU.msg = `Revisão concluída: ${CU.acertos} de ${CU.fila.length} lembradas.${rest ? ` Ainda há ${rest} vencidas hoje (não couberam no lote de ${CD_LOTE}).` : ' Nada mais vence hoje.'} As erradas voltam amanhã; as certas, em 3 dias. Registre o tempo (${fmtMin(min)}) se quiser contar no ciclo.`; CU.fimMin = min; CU.view = 'fim'; }
     render(); window.scrollTo(0, 0);
   },
-  'cdr-sai': () => { CU.view = 'home'; render(); },
+  'cdr-sai': () => { if (CU.view === 'rev' && CU.res && CU.res.length) { CU.fimMin = Math.max(1, Math.round((Date.now() - CU.t0) / 60000)); CU.msg = `Revisão encerrada antes do fim: ${CU.res.length} de ${CU.fila.length} feitas.`; CU.view = 'fim'; } else { CU.view = 'home'; CU.res = null; } render(); window.scrollTo(0, 0); },
   'conc-troca': el => trocarConcurso(el.dataset.id)
 };
 
